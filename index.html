@@ -1282,7 +1282,14 @@ $('#install').addEventListener('click',async()=>{
 });
 renderInstall();
 if('serviceWorker' in navigator&&!framed&&(location.protocol==='https:'||location.hostname==='localhost'))
-  navigator.serviceWorker.register('sw.js').catch(()=>{});
+  { // check for a new version on every launch; reload once when it takes over
+    const had=!!navigator.serviceWorker.controller;let reloaded=false;
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+      r.update().catch(()=>{});
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})});
+    }).catch(()=>{});
+  }
 
 rebuild();if(st.tab==='setup')edLoad(game.fen());think();
 }
