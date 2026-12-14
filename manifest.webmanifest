@@ -1,6 +1,6 @@
 {
-  "name": "Stockfish 19",
-  "short_name": "Stockfish",
+  "name": "Brilliancy",
+  "short_name": "Brilliancy",
   "description": "Play and analyze chess with Stockfish 19, right on your device.",
   "start_url": "./",
   "scope": "./",

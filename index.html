@@ -9,9 +9,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Stockfish">
+<meta name="apple-mobile-web-app-title" content="Brilliancy">
 <meta name="theme-color" content="#161310">
-<title>Stockfish 19</title>
+<title>Brilliancy</title>
 <meta name="claude:search" content="A chess app built around a large green board where you choose your color, strength and think time, then play against the Stockfish 19 engine in the browser or analyze positions with its top lines. Moves are marked Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss or Blunder, Stockfish can play in styles such as Aggressive, Defensive, Positional, Tactical, Quick finish, Grinder, Brilliancy or Gambiteer, the three best opening book moves are drawn as arrows, an opening explorer plays out every named line from the current position, a screenshot of a board is read into the position editor on the device, and a game-over card shows the result. Positions can be set up by hand or imported from FEN, PGN, links or a screenshot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +22,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%;overscroll-behavior:none}
+body{position:fixed;inset:0;height:auto!important}
 button,label,select,.sq{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 header,.tabs,.btn,.seg,.chips,.mat{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;overflow:hidden;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -41,7 +42,7 @@ main{flex:1;min-height:0;display:flex;gap:var(--gap);justify-content:center;alig
 .mat .adv{color:var(--ink);font-weight:700}
 .mat.pop .adv{animation:fadeUp .25s ease-out}
 .bar{width:var(--bar);flex:none;border-radius:5px;overflow:hidden;background:#2b2420;position:relative}
-.bar i{position:absolute;left:0;right:0;bottom:0;height:50%;background:#f6f1e8;transition:height .35s}
+.bar i{position:absolute;left:0;right:0;bottom:0;height:var(--w,50%);background:#f6f1e8;transition:height .35s,width .35s}
 .bar.f i{bottom:auto;top:0}
 .bar b{position:absolute;left:0;right:0;text-align:center;font:700 9px/1 Inter,sans-serif;padding:5px 0;color:#2b2420}
 .bar b.top{top:0;color:#f6f1e8}
@@ -233,20 +234,28 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
 @keyframes grow{from{transform:scaleX(0)}to{transform:none}}
 /* phone: board on top, panel fills the rest, nothing scrolls but the panel */
 @media(max-width:860px){
-  :root{--hdr:40px;--bar:12px;--mat:22px;--bs:min(calc(100vw - var(--bar) - 26px - env(safe-area-inset-left) - env(safe-area-inset-right)),calc(100dvh - var(--hdr) - 250px - 2*var(--mat) - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
-  .mat{font-size:12px}
-  header{padding:0 12px}h1{font-size:19px}
-  main{flex-direction:column;align-items:center;gap:8px;padding:0 8px max(8px,env(safe-area-inset-bottom))}
+  :root{--hdr:46px;--bar:14px;--mat:22px;--bs:min(calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right)),calc(100dvh - var(--hdr) - 260px - 2*var(--mat) - var(--bar) - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+  .mat{font-size:12px;padding-left:2px}
+  header{padding:6px 14px 0}h1{font-size:20px}
+  /* eval bar runs along the bottom of the board, white's share from the left */
+  .brow{flex-direction:column;gap:6px}
+  .bar{order:2;width:var(--bs);height:var(--bar);border-radius:4px}
+  .bar i{top:0;bottom:0;left:0;right:auto;height:auto;width:var(--w,50%)}
+  .bar.f i{left:auto;right:0}
+  .bar b{top:0;bottom:0!important;width:auto;padding:0 6px;display:flex;align-items:center;font-size:9.5px}
+  .bar b.top{left:auto;right:0}#barBot{left:0;right:auto}
+  main{flex-direction:column;align-items:center;gap:10px;padding:6px 8px max(8px,env(safe-area-inset-bottom))}
   aside{width:100%;height:auto;flex:1;min-height:0;border-radius:12px}
   .pane{padding:14px 14px 18px;gap:16px}
   .tabs button{min-height:44px;font-size:12px}
   .btn{font-size:13px;padding:6px 8px}
 }
+@media(max-width:860px) and (display-mode:standalone){header{padding-top:12px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><h1>Stockfish 19</h1><span id="engstate">Loading engine</span></header>
+<header><h1>Brilliancy</h1><span id="engstate">Loading engine</span></header>
 <main>
   <section class="stage">
     <div class="mat" id="matTop" aria-live="polite"></div>
@@ -352,7 +361,7 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
       </div>
       <div class="sect" id="appSect"><h3>App</h3>
         <button class="btn pri" id="install">Install on this device</button>
-        <p class="note" id="installNote">Adds Stockfish 19 to your home screen. It opens full screen and works offline, engine and opening book included.</p>
+        <p class="note" id="installNote">Adds Brilliancy to your home screen. It opens full screen and works offline, engine and opening book included.</p>
       </div>
       <p class="credits">Engine: Stockfish 19 (lite network, single thread) by the Stockfish developers, compiled to WebAssembly by Stockfish.js, GPL-3.0. Pieces by Colin M.L. Burnett, GPL-2.0+. The screenshot reader runs on your device and matches shapes against the cburnett, merida and mpchess (GPL), chessnut (Apache-2.0), and fantasy, celtic and spatial (MIT, Maurizio Monge) piece sets from Lichess. Move rules by chess.js (Jeff Hlywa), BSD-2-Clause. Opening book from the Lichess chess-openings list, CC0; book moves ranked by full Stockfish 19 at depth 16. Classifications come from a second Stockfish in the background. Right-click squares to mark them, right-drag to draw arrows. <a href="https://github.com/nmrugg/stockfish.js">Source</a> · <a href="Copying.txt">License</a></p>
     </div>
@@ -434,7 +443,7 @@ const setEng=(t,c)=>{const e=$('#engstate');e.textContent=t;e.className=c||''};
 try{eng=new Worker('stockfish-19-lite-single.js');eng.onmessage=e=>onLine(String(e.data));eng.onerror=()=>setEng('Engine failed to load','err');send('uci')}catch(e){setEng('Engine failed to start','err')}
 function onLine(l){
   if(l==='uciok'){send('setoption name Hash value 32');send('isready');return}
-  if(l==='readyok'&&!ready){ready=true;setEng('Engine ready','ok');if(pend){const p=pend;pend=null;run(p)}render();return}
+  if(l==='readyok'&&!ready){ready=true;setEng('Stockfish 19 ready','ok');if(pend){const p=pend;pend=null;run(p)}render();return}
   if(l.startsWith('info')&&cur&&!pend&&!cur.x){info(l);return}
   if(l.startsWith('bestmove')){
     const j=cur;busy=false;cur=null;
@@ -791,9 +800,10 @@ function drawBar(){
   let w=50;
   if(game.in_checkmate())w=game.turn()==='w'?0:100;
   else if(evalW&&!game.game_over())w=evalW.mate?(evalW.v>0?100:evalW.v<0?0:(game.turn()==='w'?0:100)):100/(1+Math.exp(-evalW.v/250));
-  bar.querySelector('i').style.height=w+'%';
+  bar.style.setProperty('--w',w+'%');
   const t=evalW&&!game.game_over()?fmt(evalW):'',up=w>=50,bottom=st.flip?!up:up;
   $('#barTop').textContent=bottom?'':t;$('#barBot').textContent=bottom?t:'';
+  for(const el of[$('#barTop'),$('#barBot')])el.style.color=up?'#2b2420':'#f6f1e8'; // dark text on white's share, light on black's
 }
 function sanLine(fen,pv){
   const g=new Chess(fen);let n=+fen.split(' ')[5],out=[],first=true;
@@ -1259,13 +1269,13 @@ function renderInstall(){
   const b=$('#install'),n=$('#installNote');
   if(standalone){$('#appSect').hidden=true;return}
   if(framed){b.hidden=true;n.textContent='To install, open the app\'s own web address in your phone\'s browser (not inside Claude), then use Install here.';return}
-  if(installEvt){b.hidden=false;n.textContent='Adds Stockfish 19 to your home screen. It opens full screen and works offline, engine and opening book included.';return}
+  if(installEvt){b.hidden=false;n.textContent='Adds Brilliancy to your home screen. It opens full screen and works offline, engine and opening book included.';return}
   b.hidden=false;
   n.textContent=ios?'On iPhone or iPad: tap the Share button in Safari, then "Add to Home Screen". It then opens full screen and works offline.'
     :'Use your browser\'s menu and choose "Install app" or "Add to Home screen". It then opens full screen and works offline.';
 }
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall()});
-addEventListener('appinstalled',()=>{installEvt=null;$('#installNote').textContent='Installed. Open Stockfish 19 from your home screen.'});
+addEventListener('appinstalled',()=>{installEvt=null;$('#installNote').textContent='Installed. Open Brilliancy from your home screen.'});
 $('#install').addEventListener('click',async()=>{
   if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r.outcome!=='accepted')renderInstall();return}
   $('#installNote').classList.remove('anim');void $('#installNote').offsetWidth;$('#installNote').classList.add('anim');

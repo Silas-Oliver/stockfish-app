@@ -1,4 +1,4 @@
-# Stockfish 19
+# Brilliancy
 
 A chess app for playing and analyzing with Stockfish 19, entirely in the browser. Install it to a phone's home screen and it works offline.
 
