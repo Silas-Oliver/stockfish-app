@@ -1,6 +1,6 @@
 /* Offline support: keeps every file the app needs on the device.
    Bump VERSION whenever a file changes so phones pick up the new copy. */
-const VERSION = 'sf19-v6';
+const VERSION = 'sf19-v7';
 const FILES = [
   './', 'index.html', 'vision.js', 'chess.min.js', 'book.json',
   'stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm',
@@ -34,6 +34,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
+  if (/\.(png|webmanifest)$/.test(url.pathname)) return; // icons and manifest: straight from the site, never through this worker
   if (req.mode === 'navigate' || FRESH.test(url.pathname)) { // online first, saved copy when offline
     const key = req.mode === 'navigate' ? 'index.html' : req;
     e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => {
