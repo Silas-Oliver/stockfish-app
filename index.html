@@ -8,9 +8,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brilliancy">
-<meta name="theme-color" content="#161310">
+<meta name="theme-color" content="#000000">
 <title>Brilliancy</title>
 <meta name="claude:search" content="A chess app built around a large green board where you choose your color, strength and think time, then play against the Stockfish 19 engine in the browser or analyze positions with its top lines. Moves are marked Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss or Blunder, Stockfish can play in styles such as Aggressive, Defensive, Positional, Tactical, Quick finish, Grinder, Brilliancy or Gambiteer, the three best opening book moves are drawn as arrows, an opening explorer plays out every named line from the current position, a screenshot of a board is read into the position editor on the device, and a game-over card shows the result. Positions can be set up by hand or imported from FEN, PGN, links or a screenshot.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -259,7 +259,7 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
   .tabs button{min-height:40px;font-size:12px}
   .btn{font-size:13px;padding:6px 8px}
 }
-@media(max-width:860px) and (display-mode:standalone){header{padding-top:26px}}
+@media(max-width:860px) and (display-mode:standalone){header{padding-top:10px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1293,8 +1293,12 @@ function fitScreen(){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   if(!(ios&&sa))return;
+  const probe=document.createElement('div');probe.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden';
+  document.body.appendChild(probe);const top=probe.offsetHeight;probe.remove();
+  document.body.style.bottom='';document.body.style.removeProperty('height');
+  if(top<=0)return; // solid status bar: the page already has exactly the space below it
   const H=innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
-  if(H>innerHeight+20){document.body.style.bottom='auto';document.body.style.setProperty('height',H+'px','important')}else{document.body.style.bottom='';document.body.style.removeProperty('height')}
+  if(H>document.body.getBoundingClientRect().height+20){document.body.style.bottom='auto';document.body.style.setProperty('height',H+'px','important')}
 }
 fitScreen();addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,300));
 

@@ -1,6 +1,6 @@
 /* Offline support: keeps every file the app needs on the device.
    Bump VERSION whenever a file changes so phones pick up the new copy. */
-const VERSION = 'sf19-v5';
+const VERSION = 'sf19-v6';
 const FILES = [
   './', 'index.html', 'vision.js', 'chess.min.js', 'book.json',
   'stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm',
@@ -8,7 +8,7 @@ const FILES = [
 ];
 const FONTS = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 // The page itself and these small files are checked online first, so changes show up at once.
-const FRESH = /(\/|index\.html|vision\.js|manifest\.webmanifest)$/;
+const FRESH = /(\/|index\.html|vision\.js|manifest\.webmanifest|\.png)$/; // icons too, so home-screen installs get the real file
 
 self.addEventListener('install', e => {
   // cache: 'reload' skips the browser's own cache, so a new version never stores old files
