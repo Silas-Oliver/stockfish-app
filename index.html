@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png?v=3" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -113,6 +113,9 @@ main{flex:1;min-height:0;display:flex;gap:var(--gap);justify-content:center;alig
 /* side panel */
 aside{width:var(--side);flex:none;height:calc(var(--bs) + 2*var(--mat));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .tabs{display:flex;flex:none;border-bottom:1px solid var(--line)}
+#grip{display:none;flex:none;align-items:center;justify-content:center;height:22px;width:100%;border:0;background:none;padding:0;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+#grip i{width:38px;height:5px;border-radius:3px;background:#5a4f47;transition:background .2s}
+#grip:hover i,#grip:focus-visible i{background:var(--mute)}
 .tabs button{flex:1;border:0;background:none;color:var(--mute);font:600 13px Inter,sans-serif;min-height:46px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative}
 .tabs button svg{width:18px;height:18px}
 .tabs button[aria-selected=true]{color:var(--ink)}
@@ -247,13 +250,16 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
   .bar.f i{left:auto;right:0}
   .bar b{top:0;bottom:0!important;width:auto;padding:0 8px;display:flex;align-items:center;font-size:9.5px}
   .bar b.top{left:auto;right:0}#barBot{left:0;right:auto}
-  main{flex-direction:column;align-items:center;gap:8px;padding:2px 0 max(8px,env(safe-area-inset-bottom))}
-  aside{width:calc(100% - 16px);height:auto;flex:1;min-height:0;border-radius:14px}
+  main{flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:2px 0 6px;position:relative}
+  aside{position:absolute;left:8px;right:8px;bottom:6px;width:auto;height:auto;min-height:0;border-radius:16px;z-index:20;
+    top:calc(2px + 2*var(--mat) + var(--bs) + var(--bar) + 8px);transition:top .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s}
+  aside.big{top:2px;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+  #grip{display:flex}
   .pane{padding:14px 14px 18px;gap:16px}
-  .tabs button{min-height:44px;font-size:12px}
+  .tabs button{min-height:40px;font-size:12px}
   .btn{font-size:13px;padding:6px 8px}
 }
-@media(max-width:860px) and (display-mode:standalone){header{padding-top:12px}}
+@media(max-width:860px) and (display-mode:standalone){header{padding-top:26px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -275,7 +281,8 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
     </div>
     <div class="mat" id="matBot" aria-live="polite"></div>
   </section>
-  <aside>
+  <aside id="side">
+    <button id="grip" aria-label="Expand panel" aria-expanded="false"><i></i></button>
     <div class="tabs" role="tablist">
       <button role="tab" data-t="play" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>Play</button>
       <button role="tab" data-t="an" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M6 16v-5M11 16V6M16 16v-8M21 16v-3"/></svg>Analyze</button>
@@ -1263,6 +1270,34 @@ $('#copyPgn').addEventListener('click',()=>{const g=new Chess(startFen);if(start
 
 if(st.xpOpen)$('#xp').open=true;
 $('#toAn').addEventListener('click',()=>{const g={s:startFen,h:hist.slice(),p:pos};switchMode('an');startFen=g.s;hist=g.h;pos=g.p;resultClosed='';rebuild();st.tab='an';save();think()});
+/* ---------- phone panel: tap or swipe the handle to expand / collapse ---------- */
+{
+  const side=$('#side'),grip=$('#grip');
+  const setBig=v=>{side.classList.toggle('big',v);grip.setAttribute('aria-expanded',v);grip.setAttribute('aria-label',v?'Collapse panel':'Expand panel')};
+  let y0=null,moved=false;
+  grip.addEventListener('pointerdown',e=>{y0=e.clientY;moved=false;grip.setPointerCapture(e.pointerId)});
+  grip.addEventListener('pointermove',e=>{if(y0!==null&&Math.abs(e.clientY-y0)>12)moved=true});
+  grip.addEventListener('pointerup',e=>{if(y0===null)return;const dy=e.clientY-y0;y0=null;
+    if(moved&&Math.abs(dy)>24)setBig(dy<0);else setBig(!side.classList.contains('big'))});
+  grip.addEventListener('pointercancel',()=>{y0=null});
+  grip.addEventListener('click',e=>{if(e.detail===0)setBig(!side.classList.contains('big'))}); // keyboard/assistive taps
+  // swipe down on the tab row also collapses; swipe up expands
+  let t0=null;const tabs=side.querySelector('.tabs');
+  tabs.addEventListener('touchstart',e=>{t0=e.touches[0].clientY},{passive:true});
+  tabs.addEventListener('touchend',e=>{if(t0===null)return;const dy=e.changedTouches[0].clientY-t0;t0=null;if(Math.abs(dy)>30)setBig(dy<0)},{passive:true});
+  // moves are made on the board, so tapping it brings the board back
+  $('#board').addEventListener('pointerdown',()=>{if(side.classList.contains('big'))setBig(false)});
+}
+/* iOS home-screen apps can report a viewport shorter than the screen: use the full screen height */
+function fitScreen(){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(!(ios&&sa))return;
+  const H=innerWidth<innerHeight?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+  if(H>innerHeight+20){document.body.style.bottom='auto';document.body.style.setProperty('height',H+'px','important')}else{document.body.style.bottom='';document.body.style.removeProperty('height')}
+}
+fitScreen();addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,300));
+
 /* ---------- installable app ---------- */
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let framed=true;try{framed=window.top!==window}catch(e){}
