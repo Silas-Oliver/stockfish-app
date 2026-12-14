@@ -1,6 +1,6 @@
 /* Offline support: keeps every file the app needs on the device.
    Bump VERSION whenever a file changes so phones pick up the new copy. */
-const VERSION = 'sf19-v3';
+const VERSION = 'sf19-v4';
 const FILES = [
   './', 'index.html', 'vision.js', 'chess.min.js', 'book.json',
   'stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm',
