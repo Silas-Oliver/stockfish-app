@@ -1,7 +1,7 @@
 // The review's chess board: the same board as the main app's (../../../index.html), with the same
 // colors, pieces, slide, lift, dots, arrows and badge. Colors come from the app's own variables.
 import { Chess, type Move, type Square } from 'chess.js'
-import { PIECE, mark, type Mark } from './art'
+import { Look, mark, pieceImg, type Mark } from './art'
 
 export type Tone = 'green' | 'red' | 'orange' | 'blue'
 export interface Arrow { from: string; to: string; tone: Tone }
@@ -14,11 +14,11 @@ export interface View {
   tints?: Tint[]
   movable?: 'w' | 'b' | 'both' | null
 }
-const RGB: Record<Tone, string> = { green: '#7fb04a', red: '#eb6150', orange: '#ffaa00', blue: '#4d8fd6' }
+const RGB: Record<Tone, string> = { get green() { return Look.L.arrow }, red: '#eb6150', orange: '#ffaa00', blue: '#4d8fd6' }
 const FILES = 'abcdefgh'
 const NAMES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
-const img = (t: string) => `<i class="pc" style='background-image:${PIECE[t]}'></i>`
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+const img = (t: string) => `<i class="pc" style="${pieceImg(t)}"></i>`
+const still = () => !Look.ms() || matchMedia('(prefers-reduced-motion: reduce)').matches
 function read(fen: string) {
   const m = new Map<string, string>()
   fen.split(' ')[0].split('/').forEach((row, r) => { let f = 0; for (const ch of row) { if (/\d/.test(ch)) f += +ch; else { m.set(FILES[f] + (8 - r), (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase()); f++ } } })
@@ -80,7 +80,7 @@ export class Board {
     this.draw()
     if (moved && had && !this.quiet && !still()) for (const [f, t] of slides(old, this.pcs)) {
       const A = this.xy(f), B = this.xy(t)
-      this.pic(t)?.animate([{ transform: `translate(${(A[0] - B[0]) * 100}%,${(A[1] - B[1]) * 100}%) scale(1.06)`, zIndex: 6 }, { transform: 'none', zIndex: 6 }], { duration: 200, easing: 'cubic-bezier(.3,.7,.4,1)' })
+      this.pic(t)?.animate([{ transform: `translate(${(A[0] - B[0]) * 100}%,${(A[1] - B[1]) * 100}%) scale(1.06)`, zIndex: 6 }, { transform: 'none', zIndex: 6 }], { duration: Look.ms(), easing: 'cubic-bezier(.3,.7,.4,1)' })
     }
     this.badge()
   }
@@ -101,8 +101,9 @@ export class Board {
     })
     this.arrows(v.arrows ?? [])
   }
+  redraw() { this.bdg.dataset.k = '-'; this.ar.dataset.h = '-'; if (this.view.fen) { this.draw(); this.badge() } }
   private badge() {
-    const v = this.view, b = this.bdg, key = v.mark && v.last ? v.mark + v.last.to + v.fen + this.flipped : ''
+    const v = this.view, b = this.bdg, key = v.mark && Look.shows(v.mark) && v.last ? v.mark + v.last.to + v.fen + this.flipped : ''
     if (b.dataset.k === key) return
     b.dataset.k = key; b.hidden = !key; if (!key) return
     const [x, y] = this.xy(v.last!.to)

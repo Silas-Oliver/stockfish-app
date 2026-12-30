@@ -1,9 +1,8 @@
 // Brilliancy's Game Review: a screen of the app itself, opened over the board.
 import { Chess, type Color, type Move } from 'chess.js'
 import css from './review.css?inline'
-import { dropPack, hasPack, loadPack, play, rest, wake, type Snd } from './sounds'
 import { Board, type Arrow, type Tint, type View } from './board'
-import { COACHES, COLOR, IC, PIECE, fig, mark, type Cls, type Mark } from './art'
+import { COLOR, IC, Look, Sounds, fig, mark, pieceImg, type Cls, type Mark } from './art'
 import { NAME, facts, headline, moveOf, talk, type Hint, type Talk, type Tok } from './coach'
 import { analyse, live, loadGame, openings, stopAnalysis, toEval, warmPool, type Game, type Line, type Report } from './core'
 import { buildMoveAnalyses, winPct } from '../lib/analysis/classify'
@@ -19,10 +18,10 @@ interface Step { m: Move; fen: string }
 interface TNode { id: number; m: Move | null; fen: string; up: TNode | null; kids: TNode[]; ev: EvalResult | null; ply: number }
 interface Puz { fen: string; best: string; played?: string; ply: number; cls: Cls }
 interface Drill { kind: 'tactics' | 'strategy' | 'opening' | 'endgame'; list: Puz[]; i: number; fen: string; prev: Move | null; state: 'ask' | 'right' | 'wrong' | 'wait' | 'done' | 'shown'; say: Tok[]; head: string; mk: Mark | null; hint: number; you: Color; ev: EvalResult | null; line: Move[]; solved: number; start: string; arrows?: Arrow[] }
-export interface OpenOptions { pgn?: string | null; you?: Color | null; dots?: boolean; coords?: boolean; onClose?: () => void }
+export interface OpenOptions { load?: boolean; pgn?: string | null; you?: Color | null; dots?: boolean; coords?: boolean; onClose?: () => void }
 
 // ---------- settings ----------
-const DEF = { voice: false, face: true, arrows: 'both', as: 'both', bar: 'top', depth: 15, badges: true, autoShow: true, delay: 1, time: false, sound: true, auto: false, coach: 'theo', stops: ['Book', 'Brilliant', 'Great', 'Tricky', 'Mistake', 'Miss', 'Blunder'] as string[] }
+const DEF = { voice: false, face: true, arrows: 'both', as: 'both', bar: 'top', depth: 15, badges: true, autoShow: true, delay: 1, time: false, auto: false, stops: ['Book', 'Brilliant', 'Great', 'Tricky', 'Mistake', 'Miss', 'Blunder'] as string[] }
 type Settings = typeof DEF
 const SKEY = 'brilliancy.review'
 const set: Settings = { ...DEF }
@@ -43,12 +42,8 @@ const gameOver = (fen: string) => { const c = new Chess(fen); return c.isCheckma
 const overEval = (fen: string): EvalResult | null => { const o = gameOver(fen); if (!o) return null; return { cp: o === '1-0' ? 10000 : o === '0-1' ? -10000 : 0, mate: null, bestMoveSan: null, pv: null, secondBestCp: null, secondBestMoveSan: null, thirdBestCp: null, thirdBestMoveSan: null } }
 
 // ---------- sounds ----------
-const sound = (n: Snd) => { if (set.sound) void play(n) }
-const tick = (m: Move) => { const me = (view === 'drill' ? D?.you : youC()) ?? 'w'; sound(m.san.includes('#') ? 'end' : m.san.includes('+') ? 'check' : m.promotion ? 'promote' : m.captured ? 'capture' : m.san.startsWith('O-O') ? 'castle' : m.color === me ? 'move' : 'reply') }
-const packSheet = async () => {
-  const on = await hasPack()
-  sheet('Sound Pack', `<p style="line-height:21px;color:#c3c2c1;margin-bottom:16px">${on ? 'Your own sounds are on.' : 'Use your own sounds: pick a .zip or the sound files themselves.'} They stay on this device.</p><label class="go" style="display:grid;place-items:center;position:relative">${on ? 'Choose Different Sounds' : 'Choose File'}<input type="file" data-pack multiple accept=".zip,application/zip,audio/*" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>${on ? `<button class="sec" style="margin-top:10px" data-a="packoff">Use Built-in Sounds</button>` : ''}`, { id: 'pack' + on })
-}
+const sound = (n: string) => Sounds.play(n)
+const tick = (m: Move) => Sounds.move(m, m.color === ((view === 'drill' ? D?.you : youC()) ?? 'w'))
 
 // ---------- state ----------
 let holder: HTMLElement, root: HTMLElement | null = null, bd: Board, G: Game | null = null, R: Report | null = null, onClose: (() => void) | undefined
@@ -89,13 +84,13 @@ function shell() {
   root.addEventListener('click', click); addEventListener('keydown', keys, true)
   swipe($('.strip')); dragCoach($('.coach'))
 }
-const TITLES: Record<Screen, string> = { load: 'Game Review', busy: 'Game Review', sum: 'Game Review', rev: 'Game Review', ana: 'Analysis', take: 'Takeaways', drill: 'Practice' }
+const TITLES: Record<Screen, string> = { load: 'Pick a Game', busy: 'Game Review', sum: 'Game Review', rev: 'Game Review', ana: 'Analysis', take: 'Takeaways', drill: 'Practice' }
 function render() {
   if (!root) return
   root.dataset.v = view === 'busy' || view === 'load' || view === 'take' ? 'sum' : view
   root.classList.toggle('flip', bd.flipped)
-  const lens = view === 'ana' || view === 'load' || view === 'busy', title = view === 'drill' && D ? { tactics: 'Puzzles', strategy: 'Strategy', opening: 'Opening', endgame: 'Endgame' }[D.kind] : TITLES[view]
-  const hd = `<button data-a="back" aria-label="${view === 'sum' || view === 'load' || view === 'busy' ? 'Close' : 'Back'}">${view === 'sum' || view === 'load' || view === 'busy' ? IC.close : IC.back}</button><h1>${view === 'ana' ? IC.lens : ''}${title}</h1><div>${lens ? '' : `<button data-a="lens" aria-label="Analysis">${IC.lens}</button>`}<button data-a="gear" aria-label="Settings">${IC.gear}</button></div>`
+  const lens = view === 'ana' || view === 'load' || view === 'busy', leave = view === 'load' || !picked && (view === 'sum' || view === 'busy'), title = view === 'drill' && D ? { tactics: 'Puzzles', strategy: 'Strategy', opening: 'Opening', endgame: 'Endgame' }[D.kind] : TITLES[view]
+  const hd = `<button data-a="back" aria-label="${leave ? 'Close' : 'Back'}">${leave ? IC.close : IC.back}</button><h1>${view === 'ana' ? IC.lens : ''}${title}</h1><div>${lens ? '' : `<button data-a="lens" aria-label="Analysis">${IC.lens}</button>`}<button data-a="gear" aria-label="Settings">${IC.gear}</button></div>`
   put('.hd', hd)
   if (view === 'rev') review(); else if (view === 'ana') analysis(); else if (view === 'drill') drill(); else pane()
 }
@@ -109,12 +104,12 @@ function evalBar(e: EvalResult | null, over?: string | null) {
 const tok = (t: Tok[], chips: boolean) => t.map((x, i) => (typeof x === 'string' ? sanText(x) : chips ? `<span role="button" tabindex="0" class="hi ${pinned === x.h ? 'on' : ''}" data-hi="${i}">${esc(x.t)}</span>` : esc(x.t))).join('')
 const sanText = (s: string) => esc(s)
 function bubble(o: { head?: string; mk?: Mark | null; ev?: string; blk?: boolean; body: string; key: string; dots?: boolean }) {
-  const face = set.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${(COACHES.find(c => c.id === set.coach) ?? COACHES[0]).svg}</button>` : ''
+  const face = set.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${Look.coach()}</button>` : ''
   const h = `${face}<div class="bub">${o.head ? `<div class="bh">${o.mk ? mark(o.mk) : ''}<span>${o.head}</span>${o.ev ? `<em class="${o.blk ? 'blk' : ''}">${o.ev}</em>` : ''}</div>` : ''}${o.body}</div>`
   const c = $('.coach'); c.classList.toggle('noface', !set.face); const fit = () => { // the bubble never covers the evaluation bar: long comments get tighter instead
     const b = $('.bub'), room = c.getBoundingClientRect().bottom - $('.ev').getBoundingClientRect().bottom - parseFloat(getComputedStyle(b).bottom) - 8, x = b.querySelector('.bt')
-    b.style.maxHeight = ''; b.classList.remove('t1', 't2', 't3', 't4'); x?.classList.remove('more')
-    for (const t of ['t1', 't2', 't3', 't4']) { if (b.offsetHeight <= room) break; b.classList.add(t) }
+    b.style.maxHeight = ''; b.classList.remove('t1', 't2', 't3', 't4', 't5'); x?.classList.remove('more')
+    for (const t of ['t1', 't2', 't3', 't4', 't5']) { if (b.offsetHeight <= room) break; b.classList.add(t) }
     b.style.maxHeight = `${Math.max(56, room)}px`; x?.classList.toggle('more', x.scrollHeight > x.clientHeight + 4)
   }
   if (put('.coach', h) && seen !== o.key) { $('.bub').classList.add('pop'); collapsed = false; c.style.transform = ''; seen = o.key; if (set.voice && !o.dots) speak($('.bub')) }
@@ -143,7 +138,7 @@ function review() {
     if (sub === 'show') { shown = si === steps.length - 1 ? s.after ?? s.before : si === 0 && showFrom !== 'best' ? s.after : showFrom === 'best' ? s.before : s.after; lm = steps[si].m; mk = null }
     else { shown = e; if (sub === 'best') lm = best; hint = pinned ?? (/coach|both/.test(set.arrows) ? t.hint : hint) }
     if (!sub && /best|both/.test(set.arrows) && !pinned) {
-      if (exp && s.after) { const n = moveOf(s.m.after, s.after.bestMoveSan); if (n) hint = { ...hint, arrows: [{ from: n.from, to: n.to, tone: 'blue' }] } }
+      if (exp && s.after) { const n = moveOf(s.m.after, s.after.bestMoveSan); if (n) hint = { ...hint, arrows: [{ from: n.from, to: n.to, tone: 'green' }] } }
       else if (!retry && !isBest && best && s.cls !== 'Book' && s.cls !== 'Forced') hint = { ...hint, arrows: [...hint.arrows, { from: best.from, to: best.to, tone: 'green' }] }
     }
   }
@@ -198,14 +193,20 @@ function list() {
   if (put('.list', h)) toView('.list .on')
 }
 function toView(sel: string) { const o = root!.querySelector<HTMLElement>(sel), l = $('.list'); if (!o) return; const a = o.getBoundingClientRect(), b = l.getBoundingClientRect(); if (a.top < b.top + 30 || a.bottom > b.bottom - 30) l.scrollTop += a.top - b.top - b.height / 2 }
+/** A player's square: their own picture from Customize, the robot for Stockfish, else a pawn in their color. */
+function face(c: Color): string {
+  const bot = /^Stockfish\b/.test(c === 'w' ? G!.white : G!.black), src = bot ? Look.url('engine') : youC() === c ? Look.url('you') : null
+  return src ? `<img src="${src}" alt="">` : bot ? Look.IC.bot : `<i style="${pieceImg(c + 'p')}"></i>`
+}
 function players() {
   if (!G || getComputedStyle($('.pb')).display === 'none') return
   const fen = fenNow(), cnt: Record<string, number> = {}; for (const c of fen.split(' ')[0]) if (/[a-z]/i.test(c)) cnt[c] = (cnt[c] ?? 0) + 1
-  const full: Record<string, number> = { p: 8, n: 2, b: 2, r: 2, q: 1 }, V: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 }, miss = (c: Color) => Object.keys(full).flatMap(p => Array(Math.max(0, full[p] - (cnt[c === 'w' ? p.toUpperCase() : p] ?? 0))).fill(p) as string[])
+  const full: Record<string, number> = { p: 8, b: 2, n: 2, r: 2, q: 1 }, V: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9 }, miss = (c: Color) => Object.keys(full).flatMap(p => Array(Math.max(0, full[p] - (cnt[c === 'w' ? p.toUpperCase() : p] ?? 0))).fill(p) as string[])
   const pts = (c: Color) => Object.keys(full).reduce((s, p) => s + V[p] * (cnt[c === 'w' ? p.toUpperCase() : p] ?? 0), 0), diff = pts('w') - pts('b')
-  const one = (c: Color) => { const o: Color = c === 'w' ? 'b' : 'w', d = c === 'w' ? diff : -diff, last = [...Array(ply).keys()].reverse().find(i => G!.moves[i].color === c), ck = last != null ? G!.clocks[last] : null, el = c === 'w' ? G!.wElo : G!.bElo; return `<div class="av"><i style='background-image:${PIECE[c + 'p']}'></i></div><div>${esc(c === 'w' ? G!.white : G!.black)} ${el ? `<small>(${el})</small>` : ''}<div class="cap">${miss(o).map(p => fig(p, o === 'w')).join('')}${d > 0 ? `<small>+${d}</small>` : ''}</div></div>${ck != null ? `<div class="ck ${fen.split(' ')[1] === c ? 'on' : ''}">${formatClock(ck)}</div>` : ''}` }
+  const one = (c: Color) => { const o: Color = c === 'w' ? 'b' : 'w', d = c === 'w' ? diff : -diff, last = [...Array(ply).keys()].reverse().find(i => G!.moves[i].color === c), ck = last != null ? G!.clocks[last] : null, el = c === 'w' ? G!.wElo : G!.bElo; return `<div class="av">${face(c)}</div><div>${esc(c === 'w' ? G!.white : G!.black)} ${el ? `<small>(${el})</small>` : ''}<div class="cap">${caps(miss(o), o)}${d > 0 ? `<small>+${d}</small>` : ''}</div></div>${ck != null ? `<div class="ck ${fen.split(' ')[1] === c ? 'on' : ''}">${formatClock(ck)}</div>` : ''}` }
   put('.pb[data-p=t]', one(bd.flipped ? 'w' : 'b')); put('.pb[data-p=b]', one(bd.flipped ? 'b' : 'w'))
 }
+const caps = (l: string[], c: Color) => [...new Set(l)].map(t => `<span>${l.filter(x => x === t).map(() => `<i style="background-image:var(--m${c}${t})"></i>`).join('')}</span>`).join('')
 // ---------- graph ----------
 function graph(sel: string) {
   const el = $(sel); if (!G || !R || getComputedStyle(el).display === 'none' && sel === '.deskg') return
@@ -213,13 +214,13 @@ function graph(sel: string) {
   let d = `M0 ${H}L${P[0].join(' ')}`; for (let i = 1; i < P.length; i++) { const [a, b] = [P[i - 1], P[i]], x = (a[0] + b[0]) / 2; d += `C${x.toFixed(1)} ${a[1].toFixed(1)} ${x.toFixed(1)} ${b[1].toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}` }
   const dots = R.rows.map((r, i) => (KEYS.includes(r.cls) || i === R!.bookPly - 1 ? `<div class="gd" style="left:${((i + 1) / n) * 100}%;top:${Math.min(94, Math.max(6, P[i + 1][1]))}%;background:${COLOR[r.cls]}"></div>` : '')).join('')
   const c = ply && R.rows[ply - 1] ? COLOR[R.rows[ply - 1].cls] : '#fff'
-  const h = `<div class="graph ${sel === '.pane' ? 'wipe' : ''}" data-graph><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}L${W} ${H}Z" fill="#fff"/><path d="M0 50H${W}" stroke="#8e8e93" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>${dots}${view === 'rev' ? `<div class="gl" style="left:${(ply / n) * 100}%;background:${c}"></div>` : ''}</div>`
+  const h = `<div class="graph ${sel === '.pane' ? 'wipe' : ''}" data-graph><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}L${W} ${H}Z" fill="var(--evw)"/><path d="M0 50H${W}" stroke="#8e8e93" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>${dots}${view === 'rev' ? `<div class="gl" style="left:${(ply / n) * 100}%;background:${c}"></div>` : ''}</div>`
   if (sel === '.deskg') put(sel, h)
   return h
 }
 
 // ---------- summary, loading and takeaways ----------
-const coachRow = (body: string) => `<div class="cr ${set.face ? '' : 'noface'}">${set.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${(COACHES.find(c => c.id === set.coach) ?? COACHES[0]).svg}</button>` : ''}<div class="bub pop">${body}</div></div>`
+const coachRow = (body: string) => `<div class="cr ${set.face ? '' : 'noface'}">${set.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${Look.coach()}</button>` : ''}<div class="bub pop">${body}</div></div>`
 function pane() {
   const f = $('.foot'); f.hidden = false
   if (view === 'busy') { f.hidden = true; put('.pane', coachRow(`<div class="bt">${['Let me take a look at your game…', 'Checking every move with Stockfish…', 'Almost there. Looking for the key moments…'][Math.min(2, Math.floor(progress * 3))]}</div><div class="pg" role="progressbar" aria-valuenow="${Math.round(progress * 100)}"><i style="transform:scaleX(${progress})"></i></div>`)); sideBoard(); return }
@@ -227,7 +228,7 @@ function pane() {
   if (view === 'take') { takeaways(); return }
   if (!G || !R) return
   const w = R.w, b = R.b
-  const A = (c: Color) => `<div><span>${esc(c === 'w' ? G!.white : G!.black)}</span><div class="av ${youC() === c ? 'me' : ''}"><i style='background-image:${PIECE[c + 'p']}'></i></div></div>`
+  const A = (c: Color) => `<div><span>${esc(c === 'w' ? G!.white : G!.black)}</span><div class="av ${youC() === c ? 'me' : ''}">${face(c)}</div></div>`
   const pill = (v: string, c: string) => `<div class="pill ${c}">${v}</div>`, two = (l: string, x: string, y: string) => `<div class="row"><span>${l}</span>${x}<i></i>${y}</div>`
   const cnt = (c: Color, k: Cls) => R!.rows.filter((r, i) => r.cls === k && G!.moves[i].color === c).length
   const row = (k: Cls) => `<div class="row cl"><span>${k}</span><span class="n" style="color:${COLOR[k]}">${cnt('w', k)}</span>${mark(k)}<span class="n" style="color:${COLOR[k]}">${cnt('b', k)}</span></div>`
@@ -293,7 +294,7 @@ function takeaways() {
 function loader() {
   const u = readStorage(USERNAME_KEY) ?? '', y = $('.pane').scrollTop, cu = root!.querySelector<HTMLInputElement>('#gru')?.value ?? u, cp = root!.querySelector<HTMLTextAreaElement>('#grp')?.value ?? ''
   const res = (g: ChessComGame) => { const w = g.white.username.toLowerCase() === u.toLowerCase(), r = (w ? g.white : g.black).result; return r === 'win' ? 'w' : /agreed|repetition|stalemate|insufficient|50move|timevsinsufficient/.test(r) ? 'd' : 'l' }
-  put('.pane', coachRow('<div class="bt">Which game should we look at?</div>') + `<label class="lb" for="gru">Chess.com username</label><div style="display:grid;grid-template-columns:1fr 92px;gap:8px"><input class="fld" id="gru" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username"><button class="sec" data-a="recent" ${loadBusy ? 'disabled' : ''}>${loadBusy ? '…' : 'Find'}</button></div>${loadErr ? `<div class="err" role="alert">${esc(loadErr)}</div>` : ''}${recent ? recent.map((g, i) => `<button class="gm" data-gm="${i}"><i class="${res(g)}">${{ w: '+', d: '=', l: '–' }[res(g)]}</i><span>${esc(g.white.username)} vs ${esc(g.black.username)}<small>${g.time_class[0].toUpperCase() + g.time_class.slice(1)} · ${new Date(g.end_time * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></span></button>`).join('') || '<div class="err" style="color:#989795">No games in the last two months.</div>' : ''}<label class="lb" for="grp">Or paste a PGN or Chess.com link</label><textarea class="fld" id="grp" placeholder="1. e4 e5 2. Nf3 …"></textarea>`)
+  put('.pane', coachRow('<div class="bt">Which game should we look at?</div>') + `<label class="lb" for="gru">Chess.com username</label><div style="display:grid;grid-template-columns:1fr 92px;gap:8px"><input class="fld" id="gru" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username"><button class="sec" data-a="recent" ${loadBusy ? 'disabled' : ''}>${loadBusy ? '…' : 'Find'}</button></div>${loadErr ? `<div class="err" role="alert">${esc(loadErr)}</div>` : ''}${recent ? recent.map((g, i) => `<button class="gm" data-gm="${i}"><i class="${res(g)}">${{ w: '+', d: '=', l: '–' }[res(g)]}</i><span>${esc(g.white.username)} vs ${esc(g.black.username)}<small>${g.time_class[0].toUpperCase() + g.time_class.slice(1)} · ${new Date(g.end_time * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></span></button>`).join('') || '<div class="err" style="color:var(--mute)">No games in the last two months.</div>' : ''}<label class="lb" for="grp">Or paste a PGN or Chess.com link</label><textarea class="fld" id="grp" placeholder="1. e4 e5 2. Nf3 …"></textarea>`)
   $<HTMLInputElement>('#gru').value = cu; $<HTMLTextAreaElement>('#grp').value = cp; $('.pane').scrollTop = y
   put('.foot', '<button class="go" data-a="load">Review Game</button>')
 }
@@ -318,7 +319,7 @@ async function begin(pgn: string, you: Color | null) {
   if (!r || me !== token || !root) return
   R = r; const n = g.fens.length - 1; if (!R.evals[n]) R.evals[n] = overEval(g.fens[n]); view = 'sum'; render()
 }
-let pTxt = 0
+let pTxt = 0, picked = false
 
 // ---------- moving through the game ----------
 const halt = () => { clearTimeout(timer); playing = false }
@@ -417,7 +418,7 @@ function anaLive() {
   const over = gameOver(cur.fen), n0 = new Chess(cur.fen).moveNumber(), w = cur.fen.split(' ')[1] === 'w'
   evalBar(cur.ev, over)
   put('.lines', over ? `<div class="ln"><em>${over}</em><div>${over === '½-½' ? 'Draw' : 'Checkmate'}</div></div>` : [0, 1].map(k => { const l = lines[k]; if (!l) return `<div class="ln"><em>…</em><div></div></div>`; const e = toEval([l]); return `<div class="ln"><em class="${isBlk(e) ? 'blk' : ''}">${evText(e)}</em><div>${l.san.map((s, i) => `${(i + (w ? 0 : 1)) % 2 === 0 || !i ? `<span>${n0 + Math.floor((i + (w ? 0 : 1)) / 2)}${(i + (w ? 0 : 1)) % 2 ? '...' : '.'}</span>` : ''}<button data-line="${k},${i}">${san({ san: s, color: (i % 2 === 0) === w ? 'w' : 'b' })}</button>`).join('')}</div></div>` }).join(''))
-  const b = lines[0]?.uci[0], arrows: Arrow[] = b && set.arrows !== 'off' && !bot ? [{ from: b.slice(0, 2), to: b.slice(2, 4), tone: 'blue' }] : []
+  const b = lines[0]?.uci[0], arrows: Arrow[] = b && set.arrows !== 'off' && !bot ? [{ from: b.slice(0, 2), to: b.slice(2, 4), tone: 'green' }] : []
   bd.set({ fen: cur.fen, last: cur.m, arrows, movable: bot ? (bot === 'w' ? 'b' : 'w') : 'both' })
 }
 function analysis() {
@@ -457,7 +458,7 @@ function drill() {
   const b = puz ? moveOf(d.fen, d.list[d.i].best) : null, ar: Arrow[] = d.arrows ?? [], tints: Tint[] = d.hint && b ? [toTint({ sq: b.from, tone: 'green' })] : []
   bd.set({ fen: d.fen, last: d.prev, mark: d.state === 'right' ? 'Right' : d.state === 'wrong' ? 'Wrong' : null, arrows: d.hint > 1 && b ? [{ from: b.from, to: b.to, tone: 'green' }] : ar, tints, movable: d.state === 'ask' && !over ? d.you : null })
   evalBar(d.ev, over); players();
-  put('.strip', `<span></span><div style="text-align:center;color:#c3c2c1;font-weight:600">${puz ? `${d.i + 1} of ${n}<div style="display:flex;gap:6px;justify-content:center;margin-top:9px">${d.list.map((_, i) => `<i style="width:${i === d.i ? 20 : 8}px;height:8px;border-radius:4px;background:${i < d.i || (i === d.i && d.state === 'right') ? '#81b64c' : i === d.i ? '#fff' : '#4b4847'};transition:.25s"></i>`).join('')}</div>` : `${d.you === 'w' ? 'You are White' : 'You are Black'}${d.line.length ? ` · ${Math.ceil(d.line.length / 2)} move${d.line.length > 2 ? 's' : ''}` : ''}`}</div><span></span>`)
+  put('.strip', `<span></span><div style="text-align:center;color:var(--t2);font-weight:600">${puz ? `${d.i + 1} of ${n}<div style="display:flex;gap:6px;justify-content:center;margin-top:9px">${d.list.map((_, i) => `<i style="width:${i === d.i ? 20 : 8}px;height:8px;border-radius:4px;background:${i < d.i || (i === d.i && d.state === 'right') ? 'var(--g)' : i === d.i ? 'var(--ink)' : 'var(--raise)'};transition:.25s"></i>`).join('')}</div>` : `${d.you === 'w' ? 'You are White' : 'You are Black'}${d.line.length ? ` · ${Math.ceil(d.line.length / 2)} move${d.line.length > 2 ? 's' : ''}` : ''}`}</div><span></span>`)
   const lastP = d.i === n - 1
   put('.acts', puz ? btn('dhint', IC.hint, 'Hint', d.state !== 'ask' || d.hint > 1) + btn('dsolve', IC.hand, 'Solution', d.state === 'right' || d.state === 'shown') + btn('dagain', IC.retry, 'Retry', d.state === 'ask') + `<button class="go" data-a="dnext">${lastP ? 'Finish' : 'Next'}</button>`
     : btn('dhint2', IC.hint, 'Hint', d.state !== 'ask') + btn('dundo', IC.undo, 'Undo', d.line.length < 2 || d.state === 'wait') + btn('drestart', IC.retry, 'Restart') + '<button class="go" data-a="dend">Finish</button>')
@@ -511,19 +512,19 @@ function settings() {
   const tg = (k: keyof Settings, l: string) => `<button class="set" role="switch" aria-checked="${set[k]}" data-tg="${k}">${l}<span class="tg"></span></button>`
   const sel = (k: keyof Settings, l: string, o: [string | number, string][]) => `<label class="set">${l}<em>${o.find(x => String(x[0]) === String(set[k]))?.[1] ?? ''}${IC.sort}</em><select data-sel="${k}">${o.map(x => `<option value="${x[0]}" ${String(x[0]) === String(set[k]) ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></label>`
   sheet('Settings', tg('voice', 'Voice') + tg('face', 'Show Coach Avatar') + sel('arrows', 'Arrows', [['coach', "Coach's Arrows"], ['best', 'Best Move'], ['both', "Coach's Arrows + Best Move"], ['off', 'Off']]) + sel('as', 'Reviewing as', [['both', 'Both'], ['me', 'Myself'], ['w', 'White'], ['b', 'Black']]) + sel('bar', 'Eval Bar Location', [['top', 'Top'], ['off', 'Off']]) +
-    `<div class="set">Chess Engine<em>Stockfish 19</em></div>` + sel('depth', 'Strength', [[12, 'Fast'], [15, 'Standard'], [18, 'Deep']]) + tg('badges', 'Show Move Classification On Board') + tg('autoShow', 'Autoplay Show Moves') + sel('delay', 'Delay Between Moves', [[0.5, '0.5 seconds'], [1, '1 second'], [2, '2 seconds'], [3, '3 seconds']]) + tg('time', 'Show Time Spent On Move') + tg('sound', 'Sound') + `<button class="set" data-a="pack">Sound Pack<em>${IC.right}</em></button>` +
-    `<button class="set" data-a="stops">Pause On<em>${set.stops.length} types${IC.right}</em></button><button class="set" data-a="coaches">Coach<em>${COACHES.find(c => c.id === set.coach)?.name}${IC.right}</em></button>`, { full: true, id: 'set' })
+    `<div class="set">Chess Engine<em>Stockfish 19</em></div>` + sel('depth', 'Strength', [[12, 'Fast'], [15, 'Standard'], [18, 'Deep']]) + tg('badges', 'Show Move Classification On Board') + tg('autoShow', 'Autoplay Show Moves') + sel('delay', 'Delay Between Moves', [[0.5, '0.5 seconds'], [1, '1 second'], [2, '2 seconds'], [3, '3 seconds']]) + tg('time', 'Show Time Spent On Move') + `<button class="set" role="switch" aria-checked="${Look.L.sound}" data-snd>Sound<span class="tg"></span></button><button class="set" data-a="custom">Customize<em>${IC.right}</em></button>` +
+    `<button class="set" data-a="stops">Pause On<em>${set.stops.length} types${IC.right}</em></button><button class="set" data-a="coaches">Coach<em>${IC.right}</em></button>`, { full: true, id: 'set' })
 }
 const ALL: Cls[] = ['Book', 'Brilliant', 'Great', 'Tricky', 'Best', 'Excellent', 'Good', 'Inaccuracy', 'Mistake', 'Miss', 'Blunder']
 const stops = () => sheet('Pause On', ALL.map(k => `<button class="set" role="switch" aria-checked="${set.stops.includes(k)}" data-stop="${k}"><span style="display:flex;gap:12px;align-items:center;flex:1">${mark(k)}${k === 'Book' ? 'Last Book Move' : k}</span><span class="tg"></span></button>`).join(''), { full: true, id: 'stops' })
-const coaches = () => sheet('Choose Your Coach', `<div class="coaches">${COACHES.map(c => `<button class="cc ${c.id === set.coach ? 'on' : ''}" data-coach="${c.id}">${c.svg}${c.name}<span>${c.note}</span></button>`).join('')}</div>`, { id: 'coach' })
+const coaches = () => { unsheet(); Look.open('coach') }
 const options = () => sheet('Options', `<button class="opt" data-a="flip">${IC.flip}Flip board</button><button class="opt" data-a="reset">${IC.retry}Reset analysis</button><button class="opt" data-a="bot">${IC.bot}${bot ? 'Stop playing Stockfish' : 'Finish vs Stockfish'}</button><button class="opt" data-a="share">${IC.share}Share game</button><button class="opt" data-a="new">${IC.plus}Load another game</button>`, { id: 'opt' })
 async function shareGame() { const t = G!.pgn; unsheet(); try { if (navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ title: `${G!.white} vs ${G!.black}`, text: t }); else { await navigator.clipboard.writeText(t); toast('Game copied') } } catch { /* cancelled */ } }
 
 // ---------- input ----------
 const ACT: Record<string, () => void> = {
-  pack: () => void packSheet(), packoff: () => void dropPack().then(() => { toast('Built-in sounds are back'); return packSheet() }),
-  back: () => { if (view === 'sum' || view === 'load' || view === 'busy') { if (view === 'load' && G && R) { view = 'sum'; render() } else close() } else if (view === 'rev') { if (mode !== 'idle' || sub) resume(); else { halt(); clear(); view = 'sum'; render() } } else if (view === 'ana') { live.stop(); clear(); view = anaBack === 'drill' ? 'take' : anaBack; render() } else if (view === 'drill') { live.stop(); D = null; bd.flip(youC() === 'b'); view = 'take'; render() } else { view = 'sum'; render() } },
+  custom: () => { unsheet(); Look.open() },
+  back: () => { if (view === 'sum' || view === 'load' || view === 'busy') { if (view === 'load' && G && R && !picked) { view = 'sum'; render() } else if (view !== 'load' && picked) { token++; stopAnalysis(); G = null; R = null; view = 'load'; render() } else close() } else if (view === 'rev') { if (mode !== 'idle' || sub) resume(); else { halt(); clear(); view = 'sum'; render() } } else if (view === 'ana') { live.stop(); clear(); view = anaBack === 'drill' ? 'take' : anaBack; render() } else if (view === 'drill') { live.stop(); D = null; bd.flip(youC() === 'b'); view = 'take'; render() } else { view = 'sum'; render() } },
   lens: analysisFrom, gear: settings, start: () => { clear(); ply = 0; view = 'rev'; render(); if (set.auto) auto(); else timer = window.setTimeout(() => { if (view === 'rev' && ply === 0 && mode === 'idle') next() }, 350) },
   chev: () => { expanded = !expanded; const y = $('.pane').scrollTop; root!.querySelectorAll('.fold').forEach(f => f.classList.toggle('op', expanded)); $('.chev').classList.toggle('up', expanded); $('.chev').setAttribute('aria-label', expanded ? 'Show fewer move types' : 'Show all move types'); $('.pane').scrollTop = y; last.delete('.pane') },
   take: () => { view = 'take'; render(); $('.pane').scrollTop = 0 }, done: () => close(), new: () => { unsheet(); halt(); live.stop(); view = 'load'; loadErr = ''; render() },
@@ -557,17 +558,15 @@ function click(e: Event) {
   else if (d.t) { const f = (n: TNode): TNode | null => { if (n.id === +d.t!) return n; for (const k of n.kids) { const r = f(k); if (r) return r } return null }; jump(f(tree)) }
   else if (d.line) { const [k, i] = d.line.split(',').map(Number), l = lines[k].san.slice(0, i + 1); for (const s of l) { const m = new Chess(cur.fen).move(s), x = cur.kids.find(q => q.m!.san === m.san); if (x) cur = x; else { const n: TNode = { id: ids++, m, fen: m.after, up: cur, kids: [], ev: null, ply: cur.ply + 1 }; cur.kids.push(n); cur = n } } tick(cur.m!); lines = []; think(); render() }
   else if (d.ex) { const m = new Chess(cur.fen).move(d.ex); tick(m); addNode(m) } else if (d.gm) { const g = recent![+d.gm], u = (readStorage(USERNAME_KEY) ?? '').toLowerCase(); void begin(g.pgn, g.white.username.toLowerCase() === u ? 'w' : 'b') }
-  else if (d.tg) { const k = d.tg as 'voice'; set[k] = !set[k]; keep(); if (d.tg === 'sound' && !set.sound) rest(); if (k === 'voice' && !set.voice) try { speechSynthesis.cancel() } catch { /* none */ } settings(); apply() }
+  else if (d.tg) { const k = d.tg as 'voice'; set[k] = !set[k]; keep(); if (k === 'voice' && !set.voice) try { speechSynthesis.cancel() } catch { /* none */ } settings(); apply() }
+  else if ('snd' in d) { Look.set({ sound: !Look.L.sound }); settings() }
   else if (d.stop) { set.stops = set.stops.includes(d.stop) ? set.stops.filter(x => x !== d.stop) : [...set.stops, d.stop]; keep(); stops() }
-  else if (d.coach) { set.coach = d.coach; keep(); last.delete('.coach'); last.delete('.pane'); unsheet(); render() }
 }
 function apply() { $('.ev').style.visibility = set.bar === 'off' ? 'hidden' : ''; if (G && R) render() }
 function change(e: Event) {
-  const f = e.target as HTMLInputElement
-  if (f.dataset?.pack != null) { const l = [...(f.files ?? [])]; f.value = ''; if (l.length) loadPack(l).catch(() => 0).then(n => { if (!root) return; toast(n ? `${n} sounds loaded` : 'No chess sounds found in that file'); if (n) { set.sound = true; keep(); sound('move') } return packSheet() }); return }
   const s = e.target as HTMLSelectElement; const k = s.dataset?.sel as keyof Settings | undefined; if (!k) return; (set as Record<string, unknown>)[k] = typeof DEF[k] === 'number' ? +s.value : s.value; keep(); if (k === 'depth' && G) { unsheet(); void begin(G.pgn, G.you); return } settings(); apply() }
 function keys(e: KeyboardEvent) {
-  if (!root || e.metaKey || e.ctrlKey || e.altKey) return; const t = e.composedPath()[0] as HTMLElement; if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) && e.key !== 'Escape') return
+  if (!root || Look.isOpen() || e.metaKey || e.ctrlKey || e.altKey) return; const t = e.composedPath()[0] as HTMLElement; if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) && e.key !== 'Escape') return
   const sh = root.querySelector('.shade'); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (sh) { unsheet(); render() } else ACT.back(); return } if (sh) return
   const k = e.key; e.stopPropagation(); if (view === 'rev') { if (k === 'ArrowLeft') step(-1); else if (k === 'ArrowRight') step(1); else if (k === 'ArrowUp') ACT.first(); else if (k === 'ArrowDown') ACT.last(); else if (k === ' ' && t.tagName !== 'BUTTON') ACT.next(); else return; e.preventDefault() } else if (view === 'ana') { if (k === 'ArrowLeft') jump(cur.up); else if (k === 'ArrowRight') jump(cur.kids[0]); else return; e.preventDefault() }
 }
@@ -588,14 +587,16 @@ function dragCoach(el: HTMLElement) {
 
 // ---------- open and close ----------
 export function open(o: OpenOptions = {}) {
-  if (root) return; onClose = o.onClose; last.clear(); seen = ''; shell(); bd.dots = o.dots ?? true; bd.coords = o.coords ?? true; { const w = () => { if (set.sound) wake() }; for (const e of ['pointerup', 'click', 'keydown']) root!.addEventListener(e, w, true) } root!.addEventListener('change', change); addEventListener('resize', resized)
+  if (root) return; picked = !o.pgn; onClose = o.onClose; last.clear(); seen = ''; shell(); bd.dots = o.dots ?? true; bd.coords = o.coords ?? true; root!.addEventListener('change', change); addEventListener('resize', resized); addEventListener('look', relook)
   $('.ev').style.visibility = set.bar === 'off' ? 'hidden' : ''; warmPool()
-  if (o.pgn) void begin(o.pgn, o.you ?? null); else { G = null; R = null; view = 'load'; loadErr = ''; render() }
+  if (o.pgn) void begin(o.pgn, o.you ?? null); else { G = null; R = null; view = 'load'; loadErr = ''; render(); if (o.load && readStorage(USERNAME_KEY) && !recent) void findRecent() }
   root!.tabIndex = -1; root!.focus({ preventScroll: true })
 }
+// Something was changed in Customize: redraw everything with it.
+const relook = () => { if (!root) return; last.clear(); bd.redraw(); const s = root.querySelector('.shade'); render(); if (s) root.append(s) }
 const resized = () => { if (root) { last.delete('.strip'); render() } }
 export function close() {
   if (!root) return; halt(); token++; stopAnalysis(); live.kill(); try { speechSynthesis.cancel() } catch { /* none */ }
-  const r = root, h = holder; root = null; rest(); removeEventListener('keydown', keys, true); removeEventListener('resize', resized); r.classList.add('bye'); setTimeout(() => h.remove(), 240); onClose?.()
+  const r = root, h = holder; root = null; removeEventListener('look', relook); removeEventListener('keydown', keys, true); removeEventListener('resize', resized); r.classList.add('bye'); setTimeout(() => h.remove(), 240); onClose?.()
 }
 export const isOpen = () => !!root
