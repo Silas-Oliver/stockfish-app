@@ -42,14 +42,15 @@ const gameOver = (fen: string) => { const c = new Chess(fen); return c.isCheckma
 const overEval = (fen: string): EvalResult | null => { const o = gameOver(fen); if (!o) return null; return { cp: o === '1-0' ? 10000 : o === '0-1' ? -10000 : 0, mate: null, bestMoveSan: null, pv: null, secondBestCp: null, secondBestMoveSan: null, thirdBestCp: null, thirdBestMoveSan: null } }
 
 // ---------- sounds ----------
-// By Enigmahack, from Lichess. Played through Web Audio, because <audio> lags on phones.
+// Recorded wood taps by Kenney (CC0). Moves alternate between three so they don't sound mechanical. Played through Web Audio, because <audio> lags on phones.
 type Snd = 'move' | 'capture' | 'check'
 let ac: AudioContext | null = null
-const clips = new Map<Snd, Promise<AudioBuffer>>()
-function wake() { try { ac ??= new AudioContext(); if (ac.state !== 'running') void ac.resume(); for (const n of ['move', 'capture', 'check'] as Snd[]) if (!clips.has(n)) { const p = fetch(`review/sounds/${n}.mp3`).then(r => r.arrayBuffer()).then(b => ac!.decodeAudioData(b)); clips.set(n, p); p.catch(() => clips.delete(n)) } } catch { /* no sound */ } }
+const FILES = ['move1', 'move2', 'move3', 'capture', 'check']; let turn = 0
+const clips = new Map<string, Promise<AudioBuffer>>()
+function wake() { try { ac ??= new AudioContext(); if (ac.state !== 'running') void ac.resume(); for (const n of FILES) if (!clips.has(n)) { const p = fetch(`review/sounds/${n}.wav`).then(r => r.arrayBuffer()).then(b => ac!.decodeAudioData(b)); clips.set(n, p); p.catch(() => clips.delete(n)) } } catch { /* no sound */ } }
 function sound(n: Snd) {
   if (!set.sound) return; wake(); const t = performance.now()
-  clips.get(n)?.then(b => { if (!ac || performance.now() - t > 400) return; const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start() }).catch(() => {})
+  clips.get(n === 'move' ? `move${(turn++ % 3) + 1}` : n)?.then(b => { if (!ac || performance.now() - t > 400) return; const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start() }).catch(() => {})
 }
 const tick = (m: Move) => sound(/[+#]/.test(m.san) ? 'check' : m.captured ? 'capture' : 'move')
 

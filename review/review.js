@@ -3903,32 +3903,34 @@ var Zr = () => Jr(Xr, JSON.stringify(N)), P = (e) => e.replace(/[&<>"]/g, (e) =>
 		thirdBestCp: null,
 		thirdBestMoveSan: null
 	} : null;
-}, oi = null, si = /* @__PURE__ */ new Map();
-function ci() {
+}, oi = null, si = [
+	"move1",
+	"move2",
+	"move3",
+	"capture",
+	"check"
+], ci = 0, li = /* @__PURE__ */ new Map();
+function ui() {
 	try {
 		oi ??= new AudioContext(), oi.state !== "running" && oi.resume();
-		for (let e of [
-			"move",
-			"capture",
-			"check"
-		]) if (!si.has(e)) {
-			let t = fetch(`review/sounds/${e}.mp3`).then((e) => e.arrayBuffer()).then((e) => oi.decodeAudioData(e));
-			si.set(e, t), t.catch(() => si.delete(e));
+		for (let e of si) if (!li.has(e)) {
+			let t = fetch(`review/sounds/${e}.wav`).then((e) => e.arrayBuffer()).then((e) => oi.decodeAudioData(e));
+			li.set(e, t), t.catch(() => li.delete(e));
 		}
 	} catch {}
 }
-function li(e) {
+function di(e) {
 	if (!N.sound) return;
-	ci();
+	ui();
 	let t = performance.now();
-	si.get(e)?.then((e) => {
+	li.get(e === "move" ? `move${ci++ % 3 + 1}` : e)?.then((e) => {
 		if (!oi || performance.now() - t > 400) return;
 		let n = oi.createBufferSource();
 		n.buffer = e, n.connect(oi.destination), n.start();
 	}).catch(() => {});
 }
-var I = (e) => li(/[+#]/.test(e.san) ? "check" : e.captured ? "capture" : "move"), ui, L = null, di, R = null, z = null, fi, B = "load", V = 0, H = "idle", U = null, W = [], G = -1, K = 0, pi = 0, mi = [], q = 0, hi = null, gi = 0, _i = 0, vi = !1, yi = 0, bi = !1, xi = "", Si = !1, Ci = !1, wi = 0, Ti = "w", Ei = null, Di = "", Oi = !1, J = null, ki, Y, Ai = 0, ji = [], Mi = !1, Ni = "rev", Pi = null, Fi = null, Ii = null, X = (e) => L.querySelector(e), Li = () => R?.you ?? null, Ri = (e, t, n, r = !1, i = "") => `<button class="ab ${i}" data-a="${e}" ${r ? "disabled" : ""}>${t}<span>${n}</span></button>`;
-function zi() {
+var I = (e) => di(/[+#]/.test(e.san) ? "check" : e.captured ? "capture" : "move"), fi, L = null, pi, R = null, z = null, mi, B = "load", V = 0, H = "idle", U = null, W = [], G = -1, K = 0, hi = 0, gi = [], q = 0, _i = null, vi = 0, yi = 0, bi = !1, xi = 0, Si = !1, Ci = "", wi = !1, Ti = !1, Ei = 0, Di = "w", Oi = null, ki = "", Ai = !1, J = null, ji, Y, Mi = 0, Ni = [], Pi = !1, Fi = "rev", Ii = null, Li = null, Ri = null, X = (e) => L.querySelector(e), zi = () => R?.you ?? null, Bi = (e, t, n, r = !1, i = "") => `<button class="ab ${i}" data-a="${e}" ${r ? "disabled" : ""}>${t}<span>${n}</span></button>`;
+function Vi() {
 	if (!R || !z) return null;
 	if (H === "explore" && G >= 0) {
 		let e = W[G];
@@ -3953,8 +3955,8 @@ function zi() {
 		main: !0
 	} : null;
 }
-var Bi = (e) => Wt(e.m.before, e.before?.bestMoveSan);
-function Vi(e) {
+var Hi = (e) => Wt(e.m.before, e.before?.bestMoveSan);
+function Ui(e) {
 	let t = R.moves.length;
 	return Jt({
 		m: e.m,
@@ -3962,18 +3964,18 @@ function Vi(e) {
 		cls: e.cls ?? "Good",
 		before: e.before,
 		after: e.after,
-		best: Bi(e),
+		best: Hi(e),
 		ply: e.ply,
 		seed: e.ply + R.id.length % 13,
-		you: Li(),
+		you: zi(),
 		opening: e.main ? z.names.slice(0, e.ply + 1).filter(Boolean).pop() ?? z.opening : z.opening,
 		lastBook: e.main && e.ply === z.bookPly,
 		last: e.main && e.ply === t && R.result !== "*" ? { result: R.result } : null,
 		tried: !e.main
 	});
 }
-function Hi(e) {
-	let t = Bi(e);
+function Wi(e) {
+	let t = Hi(e);
 	return Jt({
 		m: t,
 		prev: e.prev,
@@ -3983,22 +3985,22 @@ function Hi(e) {
 		best: t,
 		ply: e.ply,
 		seed: e.ply,
-		you: Li()
+		you: zi()
 	});
 }
-var Ui = () => {
+var Gi = () => {
 	if (B === "ana") return Y.fen;
 	if (B === "drill") return J.fen;
 	if (!R) return new T().fen();
-	let e = zi();
-	return U === "show" && mi[q] ? mi[q].fen : U === "best" && e ? Bi(e).after : H === "explore" ? G >= 0 ? W[G].m.after : R.fens[K] : R.fens[V];
+	let e = Vi();
+	return U === "show" && gi[q] ? gi[q].fen : U === "best" && e ? Hi(e).after : H === "explore" ? G >= 0 ? W[G].m.after : R.fens[K] : R.fens[V];
 };
-function Wi() {
-	L = document.createElement("div"), L.className = "gr", L.id = "gr", L.setAttribute("role", "dialog"), L.setAttribute("aria-label", "Game Review"), L.innerHTML = "<header class=\"hd\"></header><div class=\"ev\"><i></i><b></b></div><div class=\"coach\" aria-live=\"polite\"></div><div class=\"lines\"></div>\n<div class=\"bdw\"><div class=\"pb\" data-p=\"t\"></div><div class=\"evv\"><i></i><b></b></div><div class=\"bd\"></div><div class=\"pb\" data-p=\"b\"></div></div>\n<div class=\"strip\"></div><div class=\"oname\"></div><div class=\"list\"></div><div class=\"deskg\"></div><div class=\"acts\"></div><div class=\"nav\"></div><div class=\"tabs5\"></div><div class=\"pane\"></div><div class=\"foot\"></div>", ui = document.createElement("div"), ui.id = "review";
-	let e = ui.attachShadow({ mode: "open" }), t = document.createElement("style");
-	t.textContent = Ee, e.append(t, L), document.body.append(ui), di = new We(X(".bd")), di.onMove = Ra, L.addEventListener("click", _o), addEventListener("keydown", bo, !0), xo(X(".strip")), So(X(".coach"));
+function Ki() {
+	L = document.createElement("div"), L.className = "gr", L.id = "gr", L.setAttribute("role", "dialog"), L.setAttribute("aria-label", "Game Review"), L.innerHTML = "<header class=\"hd\"></header><div class=\"ev\"><i></i><b></b></div><div class=\"coach\" aria-live=\"polite\"></div><div class=\"lines\"></div>\n<div class=\"bdw\"><div class=\"pb\" data-p=\"t\"></div><div class=\"evv\"><i></i><b></b></div><div class=\"bd\"></div><div class=\"pb\" data-p=\"b\"></div></div>\n<div class=\"strip\"></div><div class=\"oname\"></div><div class=\"list\"></div><div class=\"deskg\"></div><div class=\"acts\"></div><div class=\"nav\"></div><div class=\"tabs5\"></div><div class=\"pane\"></div><div class=\"foot\"></div>", fi = document.createElement("div"), fi.id = "review";
+	let e = fi.attachShadow({ mode: "open" }), t = document.createElement("style");
+	t.textContent = Ee, e.append(t, L), document.body.append(fi), pi = new We(X(".bd")), pi.onMove = Ba, L.addEventListener("click", yo), addEventListener("keydown", So, !0), Co(X(".strip")), wo(X(".coach"));
 }
-var Gi = {
+var qi = {
 	load: "Game Review",
 	busy: "Game Review",
 	sum: "Game Review",
@@ -4009,20 +4011,20 @@ var Gi = {
 };
 function Z() {
 	if (!L) return;
-	L.dataset.v = B === "busy" || B === "load" || B === "take" ? "sum" : B, L.classList.toggle("flip", di.flipped);
+	L.dataset.v = B === "busy" || B === "load" || B === "take" ? "sum" : B, L.classList.toggle("flip", pi.flipped);
 	let e = B === "ana" || B === "load" || B === "busy", t = B === "drill" && J ? {
 		tactics: "Puzzles",
 		strategy: "Strategy",
 		opening: "Opening",
 		endgame: "Endgame"
-	}[J.kind] : Gi[B];
-	Q(".hd", `<button data-a="back" aria-label="${B === "sum" || B === "load" || B === "busy" ? "Close" : "Back"}">${B === "sum" || B === "load" || B === "busy" ? D.close : D.back}</button><h1>${B === "ana" ? D.lens : ""}${t}</h1><div>${e ? "" : `<button data-a="lens" aria-label="Analysis">${D.lens}</button>`}<button data-a="gear" aria-label="Settings">${D.gear}</button></div>`), B === "rev" ? $i() : B === "ana" ? Za() : B === "drill" ? ro() : pa();
+	}[J.kind] : qi[B];
+	Q(".hd", `<button data-a="back" aria-label="${B === "sum" || B === "load" || B === "busy" ? "Close" : "Back"}">${B === "sum" || B === "load" || B === "busy" ? D.close : D.back}</button><h1>${B === "ana" ? D.lens : ""}${t}</h1><div>${e ? "" : `<button data-a="lens" aria-label="Analysis">${D.lens}</button>`}<button data-a="gear" aria-label="Settings">${D.gear}</button></div>`), B === "rev" ? ta() : B === "ana" ? $a() : B === "drill" ? ao() : ha();
 }
-var Ki = /* @__PURE__ */ new Map();
+var Ji = /* @__PURE__ */ new Map();
 function Q(e, t) {
-	return Ki.get(e) === t && X(e).firstChild ? !1 : (Ki.set(e, t), X(e).innerHTML = t, !0);
+	return Ji.get(e) === t && X(e).firstChild ? !1 : (Ji.set(e, t), X(e).innerHTML = t, !0);
 }
-function qi(e, t) {
+function Yi(e, t) {
 	if (!e && !t) return;
 	let n = t === "½-½" ? .5 : t ? +(t === "1-0") : $r(e), r = ei(e, t), i = t ?? (e?.mate ? "M" + Math.abs(e.mate) : Math.abs(Qr(e) / 100).toFixed(1));
 	for (let [e, t, a] of [[
@@ -4038,8 +4040,8 @@ function qi(e, t) {
 		r.classList.toggle("blk", n < .5), r.children[0].style.transform = `scale${t}(${n})`, r.children[1].textContent = a;
 	}
 }
-var Ji = (e, t) => e.map((e, n) => typeof e == "string" ? Yi(e) : t ? `<span role="button" tabindex="0" class="hi ${hi === e.h ? "on" : ""}" data-hi="${n}">${P(e.t)}</span>` : P(e.t)).join(""), Yi = (e) => P(e);
-function Xi(e) {
+var Xi = (e, t) => e.map((e, n) => typeof e == "string" ? Zi(e) : t ? `<span role="button" tabindex="0" class="hi ${_i === e.h ? "on" : ""}" data-hi="${n}">${P(e.t)}</span>` : P(e.t)).join(""), Zi = (e) => P(e);
+function Qi(e) {
 	let t = `${N.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${(Ie.find((e) => e.id === N.coach) ?? Ie[0]).svg}</button>` : ""}<div class="bub">${e.head ? `<div class="bh">${e.mk ? Pe(e.mk) : ""}<span>${e.head}</span>${e.ev ? `<em class="${e.blk ? "blk" : ""}">${e.ev}</em>` : ""}</div>` : ""}${e.body}</div>`, n = X(".coach");
 	n.classList.toggle("noface", !N.face);
 	let r = () => {
@@ -4056,41 +4058,41 @@ function Xi(e) {
 		}
 		e.style.maxHeight = `${Math.max(56, t)}px`, r?.classList.toggle("more", r.scrollHeight > r.clientHeight + 4);
 	};
-	Q(".coach", t) && xi !== e.key && (X(".bub").classList.add("pop"), Si = !1, n.style.transform = "", xi = e.key, N.voice && !e.dots && Zi(X(".bub"))), matchMedia("(min-width:900px)").matches || r();
+	Q(".coach", t) && Ci !== e.key && (X(".bub").classList.add("pop"), wi = !1, n.style.transform = "", Ci = e.key, N.voice && !e.dots && $i(X(".bub"))), matchMedia("(min-width:900px)").matches || r();
 }
-function Zi(e) {
+function $i(e) {
 	try {
 		speechSynthesis.cancel();
 		let t = e.cloneNode(!0);
 		t.querySelectorAll("em,.bl,.bopen,.time").forEach((e) => e.remove());
-		let n = zi(), r = t.textContent ?? "";
-		n && t.querySelector(".bh span") && (r = `${Qi(U === "best" ? Bi(n) : n.m)} ${r.replace(/^\S+\s/, "")}`);
+		let n = Vi(), r = t.textContent ?? "";
+		n && t.querySelector(".bh span") && (r = `${ea(U === "best" ? Hi(n) : n.m)} ${r.replace(/^\S+\s/, "")}`);
 		let i = new SpeechSynthesisUtterance(r);
 		i.rate = 1.05, i.lang = "en-US", speechSynthesis.speak(i);
 	} catch {}
 }
-var Qi = (e) => e.san.startsWith("O-O-O") ? "Castling queenside" : e.san.startsWith("O-O") ? "Castling" : `${e.piece === "p" && !e.captured ? "" : M[e.piece] + " "}${e.captured ? "takes " : e.piece === "p" ? "" : "to "}${e.to}`;
-function $i() {
+var ea = (e) => e.san.startsWith("O-O-O") ? "Castling queenside" : e.san.startsWith("O-O") ? "Castling" : `${e.piece === "p" && !e.captured ? "" : M[e.piece] + " "}${e.captured ? "takes " : e.piece === "p" ? "" : "to "}${e.to}`;
+function ta() {
 	if (!R || !z) return;
-	let e = zi(), t = e ? Bi(e) : null, n = !!(e && t && t.san === e.m.san), r = H === "retry", i = H === "explore", a = N.time && e?.main && R.times[e.ply - 1] != null ? ` <span class="time">${_n(R.times[e.ply - 1])}</span>` : "", o = e ? e.after : z.evals[0], s = {
+	let e = Vi(), t = e ? Hi(e) : null, n = !!(e && t && t.san === e.m.san), r = H === "retry", i = H === "explore", a = N.time && e?.main && R.times[e.ply - 1] != null ? ` <span class="time">${_n(R.times[e.ply - 1])}</span>` : "", o = e ? e.after : z.evals[0], s = {
 		arrows: [],
 		squares: []
-	}, c = null, l = e ? e.m : null, u = ii(Ui()) ?? (e?.main && e.ply === R.moves.length && !U && R.result !== "*" ? R.result.replace("1/2-1/2", "½-½") : null);
-	if (!e) Xi({
+	}, c = null, l = e ? e.m : null, u = ii(Gi()) ?? (e?.main && e.ply === R.moves.length && !U && R.result !== "*" ? R.result.replace("1/2-1/2", "½-½") : null);
+	if (!e) Qi({
 		body: `<div class="bt">${r ? "What would you have played instead?" : i ? "Your move! Try anything and I'll tell you what I think." : "Here we go! Use Next to visit the key moments, or move a piece to try your own ideas."}</div>`,
 		key: "start" + H
 	});
-	else if (e.cls == null) Xi({
+	else if (e.cls == null) Qi({
 		head: `${F(e.m, !0)}`,
 		body: "<div class=\"bt\"><span class=\"dots\"><i></i><i></i><i></i></span></div>",
 		key: "wait" + e.ply + e.m.san,
 		dots: !0
 	});
 	else {
-		let d = U === "best" || U === "show" && ta === "best", f = d ? Hi(e) : Vi(e), p = d ? t : e.m, m = d ? e.before : e.after;
-		ea = f, c = d || n && (e.cls === "Excellent" || e.cls === "Good") ? "Best" : e.cls;
-		let h = `${F(p, !0)} ${d ? "is best" : Yt(e.cls, n)}${a}`, g = `<div class="bt ${f.toks.some((e) => typeof e != "string") ? "ch" : ""}">${Ji(f.toks, !0)}</div>`;
-		if (e.main && e.ply === z.bookPly && z.opening && !U && !r && (g = g.slice(0, -6) + `<button class="bopen" data-a="opening"><u>${P(z.opening)}</u>${aa()}</button></div>`), U === "show" ? g += `<div class="bl">${mi.map((e, t) => `${e.m.color === "w" || t === 0 ? `<span>${new T(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button data-step="${t}" class="${t === q ? "on" : ""}">${F(e.m, !0)}</button>`).join("")}</div>` : i && !U && e.after?.pv && !u && (g += `<div class="bl"><span>Best line:</span>${ia(e.m.after, e.after.pv, 4).map((e, t) => `<button data-pv="${t}">${F(e, !0)}</button>`).join("")}</div>`), Xi({
+		let d = U === "best" || U === "show" && ra === "best", f = d ? Wi(e) : Ui(e), p = d ? t : e.m, m = d ? e.before : e.after;
+		na = f, c = d || n && (e.cls === "Excellent" || e.cls === "Good") ? "Best" : e.cls;
+		let h = `${F(p, !0)} ${d ? "is best" : Yt(e.cls, n)}${a}`, g = `<div class="bt ${f.toks.some((e) => typeof e != "string") ? "ch" : ""}">${Xi(f.toks, !0)}</div>`;
+		if (e.main && e.ply === z.bookPly && z.opening && !U && !r && (g = g.slice(0, -6) + `<button class="bopen" data-a="opening"><u>${P(z.opening)}</u>${sa()}</button></div>`), U === "show" ? g += `<div class="bl">${gi.map((e, t) => `${e.m.color === "w" || t === 0 ? `<span>${new T(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button data-step="${t}" class="${t === q ? "on" : ""}">${F(e.m, !0)}</button>`).join("")}</div>` : i && !U && e.after?.pv && !u && (g += `<div class="bl"><span>Best line:</span>${oa(e.m.after, e.after.pv, 4).map((e, t) => `<button data-pv="${t}">${F(e, !0)}</button>`).join("")}</div>`), Qi({
 			head: h,
 			mk: c,
 			ev: ei(m, d ? null : u && !U ? u : null),
@@ -4103,7 +4105,7 @@ function $i() {
 				H,
 				G
 			].join()
-		}), U === "show" ? (o = q === mi.length - 1 ? e.after ?? e.before : q === 0 && ta !== "best" ? e.after : ta === "best" ? e.before : e.after, l = mi[q].m, c = null) : (o = m, U === "best" && (l = t), s = hi ?? (/coach|both/.test(N.arrows) ? f.hint : s)), !U && /best|both/.test(N.arrows) && !hi) if (i && e.after) {
+		}), U === "show" ? (o = q === gi.length - 1 ? e.after ?? e.before : q === 0 && ra !== "best" ? e.after : ra === "best" ? e.before : e.after, l = gi[q].m, c = null) : (o = m, U === "best" && (l = t), s = _i ?? (/coach|both/.test(N.arrows) ? f.hint : s)), !U && /best|both/.test(N.arrows) && !_i) if (i && e.after) {
 			let t = Wt(e.m.after, e.after.bestMoveSan);
 			t && (s = {
 				...s,
@@ -4122,10 +4124,10 @@ function $i() {
 			}]
 		});
 	}
-	if (r && gi && ra()) {
-		let e = ra();
+	if (r && vi && aa()) {
+		let e = aa();
 		s = {
-			arrows: gi > 1 ? [{
+			arrows: vi > 1 ? [{
 				from: e.from,
 				to: e.to,
 				tone: "green"
@@ -4137,18 +4139,18 @@ function $i() {
 		};
 	}
 	let d = {
-		fen: Ui(),
+		fen: Gi(),
 		last: l,
 		mark: N.badges && !r ? c : null,
 		arrows: s.arrows,
-		tints: s.squares.map(na),
+		tints: s.squares.map(ia),
 		movable: u && !z ? null : "both"
 	};
-	di.set(d), qi(o, u), oa(e), ca(), ua();
-	let f = e && e.main ? V : 0, p = !!t && !n && !!e && e.cls != null && e.cls !== "Book" && e.cls !== "Forced", m = !!e && e.cls != null && e.cls !== "Book" && !ii(e.m.after) && !!(e.after?.pv || e.before?.pv), h = Ri("show", D.hand, U === "show" ? "Hide" : "Show", !m), g = Ri("best", D.best, "Best", !p || U === "best"), _ = r ? Ri("hint", D.hint, "Hint", !ra()) : i && pi !== K + 1 ? Ri("undo", D.undo, "Undo", G < 0) : Ri("retry", D.retry, "Retry", i ? !1 : !p), v = U === "best" || U === "show" || i && pi !== K + 1 ? "Resume" : f >= R.moves.length && !r && !i ? "Finish" : "Next";
-	Q(".acts", h + g + _ + `<button class="go" data-a="next">${v}</button>`), Q(".nav", `<button data-a="first" aria-label="First move" ${V ? "" : "disabled"}>${D.first}</button><button data-a="prev" aria-label="Previous move">${D.left}</button><button data-a="auto" aria-label="${vi ? "Pause" : "Play"}">${vi ? D.pause : D.play}</button><button data-a="fwd" aria-label="Next move">${D.right}</button><button data-a="last" aria-label="Last move" ${V < R.moves.length ? "" : "disabled"}>${D.last}</button>`), da(".deskg");
+	pi.set(d), Yi(o, u), ca(e), ua(), fa();
+	let f = e && e.main ? V : 0, p = !!t && !n && !!e && e.cls != null && e.cls !== "Book" && e.cls !== "Forced", m = !!e && e.cls != null && e.cls !== "Book" && !ii(e.m.after) && !!(e.after?.pv || e.before?.pv), h = Bi("show", D.hand, U === "show" ? "Hide" : "Show", !m), g = Bi("best", D.best, "Best", !p || U === "best"), _ = r ? Bi("hint", D.hint, "Hint", !aa()) : i && hi !== K + 1 ? Bi("undo", D.undo, "Undo", G < 0) : Bi("retry", D.retry, "Retry", i ? !1 : !p), v = U === "best" || U === "show" || i && hi !== K + 1 ? "Resume" : f >= R.moves.length && !r && !i ? "Finish" : "Next";
+	Q(".acts", h + g + _ + `<button class="go" data-a="next">${v}</button>`), Q(".nav", `<button data-a="first" aria-label="First move" ${V ? "" : "disabled"}>${D.first}</button><button data-a="prev" aria-label="Previous move">${D.left}</button><button data-a="auto" aria-label="${bi ? "Pause" : "Play"}">${bi ? D.pause : D.play}</button><button data-a="fwd" aria-label="Next move">${D.right}</button><button data-a="last" aria-label="Last move" ${V < R.moves.length ? "" : "disabled"}>${D.last}</button>`), pa(".deskg");
 }
-var ea = null, ta = "move", na = (e) => ({
+var na = null, ra = "move", ia = (e) => ({
 	sq: e.sq,
 	color: {
 		green: "#96be46",
@@ -4156,7 +4158,7 @@ var ea = null, ta = "move", na = (e) => ({
 		orange: "#f5a623",
 		blue: "#48c1f9"
 	}[e.tone]
-}), ra = () => Wt(R.fens[V], z.evals[V]?.bestMoveSan), ia = (e, t, n) => {
+}), aa = () => Wt(R.fens[V], z.evals[V]?.bestMoveSan), oa = (e, t, n) => {
 	let r = new T(e), i = [];
 	for (let e of t.split(" ").slice(0, n)) try {
 		i.push(r.move(e));
@@ -4165,11 +4167,11 @@ var ea = null, ta = "move", na = (e) => ({
 	}
 	return i;
 };
-function aa() {
+function sa() {
 	let e = Math.ceil(z.bookPly / 2), t = R.moves[z.bookPly];
-	return t ? `Book until move ${e}. ${t.color === Li() ? "You" : Li() ? "Your opponent" : t.color === "w" ? "White" : "Black"} left theory with ${t.san}.` : `Book until move ${e}.`;
+	return t ? `Book until move ${e}. ${t.color === zi() ? "You" : zi() ? "Your opponent" : t.color === "w" ? "White" : "Black"} left theory with ${t.san}.` : `Book until move ${e}.`;
 }
-function oa(e) {
+function ca(e) {
 	let t = H === "explore" ? K : V, n = "", r = (e, t, n, r, i, a = "") => {
 		let o = r && (ni.includes(r) || r === "Book" && t === z.bookPly - 1), s = o || r === "Inaccuracy" ? Ae[r] : "";
 		return `<button class="mv ${n ? "on" : ""} ${a}" ${i} ${s ? `style="color:${s}"` : ""}>${o ? Pe(r) : ""}<b>${F(e)}</b></button>`;
@@ -4187,28 +4189,28 @@ function oa(e) {
 		s && o && c.offsetWidth, e && (c.style.transform = `translateX(${(l ? u / 2 : u / 4) - e.offsetLeft - e.offsetWidth / 2}px)`);
 	}
 }
-function sa(e, t, n, r, i = -1) {
+function la(e, t, n, r, i = -1) {
 	let a = t && (ni.includes(t) || t === "Book" && i === z.bookPly - 1), o = a || t === "Inaccuracy" ? Ae[t] : "";
 	return `<div><button class="mv ${n ? "on" : ""}" ${r} ${o ? `style="color:${o}"` : ""}>${a ? Pe(t) : ""}<b>${F(e)}</b></button></div>`;
 }
-function ca() {
+function ua() {
 	if (B !== "rev" || getComputedStyle(X(".list")).display === "none") return;
-	let e = H === "explore" ? K : V, t = "", n = 0, r = () => H === "explore" && W.length ? `<div class="vr">${W.map((e, t) => `${e.m.color === "w" || !t ? `<span>${new T(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button class="mv ${t === G ? "on" : ""}" data-n="${t}"><b>${F(e.m)}</b></button>`).join("")}</div>` : U === "show" ? `<div class="vr">${mi.map((e, t) => `${e.m.color === "w" || !t ? `<span>${new T(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button class="mv ${t === q ? "on" : ""}" data-step="${t}"><b>${F(e.m)}</b></button>`).join("")}</div>` : "";
+	let e = H === "explore" ? K : V, t = "", n = 0, r = () => H === "explore" && W.length ? `<div class="vr">${W.map((e, t) => `${e.m.color === "w" || !t ? `<span>${new T(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button class="mv ${t === G ? "on" : ""}" data-n="${t}"><b>${F(e.m)}</b></button>`).join("")}</div>` : U === "show" ? `<div class="vr">${gi.map((e, t) => `${e.m.color === "w" || !t ? `<span>${new T(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button class="mv ${t === q ? "on" : ""}" data-step="${t}"><b>${F(e.m)}</b></button>`).join("")}</div>` : "";
 	for (let i = 0; i < R.moves.length;) {
 		let a = R.moves[i], o = new T(a.before).moveNumber(), s = `<div class="lr ${n++ % 2 ? "" : "alt"}"><span>${o}.</span>`, c = i;
-		a.color === "w" ? (s += sa(a, z.rows[i].cls, i === e - 1 && H !== "explore", `data-ply="${i + 1}"`, i), i++) : s += "<div></div>", R.moves[i]?.color === "b" && (s += sa(R.moves[i], z.rows[i].cls, i === e - 1 && H !== "explore", `data-ply="${i + 1}"`, i), i++), t += s + "</div>", e - 1 >= c && e - 1 < i && (t += r());
+		a.color === "w" ? (s += la(a, z.rows[i].cls, i === e - 1 && H !== "explore", `data-ply="${i + 1}"`, i), i++) : s += "<div></div>", R.moves[i]?.color === "b" && (s += la(R.moves[i], z.rows[i].cls, i === e - 1 && H !== "explore", `data-ply="${i + 1}"`, i), i++), t += s + "</div>", e - 1 >= c && e - 1 < i && (t += r());
 	}
-	Q(".list", t) && la(".list .on");
+	Q(".list", t) && da(".list .on");
 }
-function la(e) {
+function da(e) {
 	let t = L.querySelector(e), n = X(".list");
 	if (!t) return;
 	let r = t.getBoundingClientRect(), i = n.getBoundingClientRect();
 	(r.top < i.top + 30 || r.bottom > i.bottom - 30) && (n.scrollTop += r.top - i.top - i.height / 2);
 }
-function ua() {
+function fa() {
 	if (!R || getComputedStyle(X(".pb")).display === "none") return;
-	let e = Ui(), t = {};
+	let e = Gi(), t = {};
 	for (let n of e.split(" ")[0]) /[a-z]/i.test(n) && (t[n] = (t[n] ?? 0) + 1);
 	let n = {
 		p: 8,
@@ -4226,9 +4228,9 @@ function ua() {
 		let n = t === "w" ? "b" : "w", r = t === "w" ? o : -o, a = [...Array(V).keys()].reverse().find((e) => R.moves[e].color === t), s = a == null ? null : R.clocks[a], c = t === "w" ? R.wElo : R.bElo;
 		return `<div class="av"><i style='background-image:${Oe[t + "p"]}'></i></div><div>${P(t === "w" ? R.white : R.black)} ${c ? `<small>(${c})</small>` : ""}<div class="cap">${i(n).map((e) => ke(e, n === "w")).join("")}${r > 0 ? `<small>+${r}</small>` : ""}</div></div>${s == null ? "" : `<div class="ck ${e.split(" ")[1] === t ? "on" : ""}">${vn(s)}</div>`}`;
 	};
-	Q(".pb[data-p=t]", s(di.flipped ? "w" : "b")), Q(".pb[data-p=b]", s(di.flipped ? "b" : "w"));
+	Q(".pb[data-p=t]", s(pi.flipped ? "w" : "b")), Q(".pb[data-p=b]", s(pi.flipped ? "b" : "w"));
 }
-function da(e) {
+function pa(e) {
 	let t = X(e);
 	if (!R || !z || getComputedStyle(t).display === "none" && e === ".deskg") return;
 	let n = R.moves.length, r = 1e3, i = z.evals.map((e, t) => {
@@ -4242,27 +4244,27 @@ function da(e) {
 	let o = z.rows.map((e, t) => ni.includes(e.cls) || t === z.bookPly - 1 ? `<div class="gd" style="left:${(t + 1) / n * 100}%;top:${Math.min(94, Math.max(6, i[t + 1][1]))}%;background:${Ae[e.cls]}"></div>` : "").join(""), s = V && z.rows[V - 1] ? Ae[z.rows[V - 1].cls] : "#fff", c = `<div class="graph ${e === ".pane" ? "wipe" : ""}" data-graph><svg viewBox="0 0 ${r} 100" preserveAspectRatio="none"><path d="${a}L${r} 100Z" fill="#fff"/><path d="M0 50H${r}" stroke="#8e8e93" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>${o}${B === "rev" ? `<div class="gl" style="left:${V / n * 100}%;background:${s}"></div>` : ""}</div>`;
 	return e === ".deskg" && Q(e, c), c;
 }
-var fa = (e) => `<div class="cr ${N.face ? "" : "noface"}">${N.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${(Ie.find((e) => e.id === N.coach) ?? Ie[0]).svg}</button>` : ""}<div class="bub pop">${e}</div></div>`;
-function pa() {
+var ma = (e) => `<div class="cr ${N.face ? "" : "noface"}">${N.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${(Ie.find((e) => e.id === N.coach) ?? Ie[0]).svg}</button>` : ""}<div class="bub pop">${e}</div></div>`;
+function ha() {
 	let e = X(".foot");
 	if (e.hidden = !1, B === "busy") {
-		e.hidden = !0, Q(".pane", fa(`<div class="bt">${[
+		e.hidden = !0, Q(".pane", ma(`<div class="bt">${[
 			"Let me take a look at your game…",
 			"Checking every move with Stockfish…",
 			"Almost there. Looking for the key moments…"
-		][Math.min(2, Math.floor(wi * 3))]}</div><div class="pg" role="progressbar" aria-valuenow="${Math.round(wi * 100)}"><i style="transform:scaleX(${wi})"></i></div>`)), ha();
+		][Math.min(2, Math.floor(Ei * 3))]}</div><div class="pg" role="progressbar" aria-valuenow="${Math.round(Ei * 100)}"><i style="transform:scaleX(${Ei})"></i></div>`)), _a();
 		return;
 	}
 	if (B === "load") {
-		Ca(), ha();
+		Ta(), _a();
 		return;
 	}
 	if (B === "take") {
-		Sa();
+		wa();
 		return;
 	}
 	if (!R || !z) return;
-	let t = z.w, n = z.b, r = (e) => `<div><span>${P(e === "w" ? R.white : R.black)}</span><div class="av ${Li() === e ? "me" : ""}"><i style='background-image:${Oe[e + "p"]}'></i></div></div>`, i = (e, t) => `<div class="pill ${t}">${e}</div>`, a = (e, t, n) => `<div class="row"><span>${e}</span>${t}<i></i>${n}</div>`, o = (e, t) => z.rows.filter((n, r) => n.cls === t && R.moves[r].color === e).length, s = (e) => `<div class="row cl"><span>${e}</span><span class="n" style="color:${Ae[e]}">${o("w", e)}</span>${Pe(e)}<span class="n" style="color:${Ae[e]}">${o("b", e)}</span></div>`, c = [
+	let t = z.w, n = z.b, r = (e) => `<div><span>${P(e === "w" ? R.white : R.black)}</span><div class="av ${zi() === e ? "me" : ""}"><i style='background-image:${Oe[e + "p"]}'></i></div></div>`, i = (e, t) => `<div class="pill ${t}">${e}</div>`, a = (e, t, n) => `<div class="row"><span>${e}</span>${t}<i></i>${n}</div>`, o = (e, t) => z.rows.filter((n, r) => n.cls === t && R.moves[r].color === e).length, s = (e) => `<div class="row cl"><span>${e}</span><span class="n" style="color:${Ae[e]}">${o("w", e)}</span>${Pe(e)}<span class="n" style="color:${Ae[e]}">${o("b", e)}</span></div>`, c = [
 		"Brilliant",
 		"Great",
 		"Best",
@@ -4281,10 +4283,10 @@ function pa() {
 		"Mistake",
 		"Miss",
 		"Blunder"
-	], u = (e) => e == null ? "–" : e.toFixed(1), d = (e, r) => a(r, t.phaseGrades[e] ? Pe(t.phaseGrades[e]) : "<span>–</span>", n.phaseGrades[e] ? Pe(n.phaseGrades[e]) : "<span>–</span>"), f = fa(`<div class="bt">${P(ga())}</div>`) + da(".pane") + `<div class="row who" style="margin-top:16px"><span>Players</span>${r("w")}<i></i>${r("b")}</div><div class="row" style="margin-top:14px"><span>Accuracy</span>${i(u(t.accuracy), "w")}<i></i>${i(u(n.accuracy), "b")}</div><div class="hr"></div>` + l.map((e) => c.includes(e) ? s(e) : `<div class="fold ${bi ? "op" : ""}"><div>${s(e)}</div></div>`).join("") + `<button class="chev ${bi ? "up" : ""}" data-a="chev" aria-label="${bi ? "Show fewer" : "Show all"} move types">${D.down}</button><div class="hr" style="margin-top:4px"></div><div class="row" style="margin:14px 0 8px"><span>Game Rating</span>${i(String(t.gameRating ?? "–"), "w")}<i></i>${i(String(n.gameRating ?? "–"), "b")}</div>` + d("opening", "Opening") + d("middlegame", "Middlegame") + d("endgame", "Endgame") + "<div class=\"hr\"></div><button class=\"sec\" data-a=\"take\">" + D.target + "Takeaways and practice</button>", p = X(".pane").scrollTop;
-	Q(".pane", f) && (X(".pane").scrollTop = p, Ci ? X(".graph").classList.remove("wipe") : (Ci = !0, ma())), Q(".foot", "<button class=\"go\" data-a=\"start\">Start Review</button>"), ha();
+	], u = (e) => e == null ? "–" : e.toFixed(1), d = (e, r) => a(r, t.phaseGrades[e] ? Pe(t.phaseGrades[e]) : "<span>–</span>", n.phaseGrades[e] ? Pe(n.phaseGrades[e]) : "<span>–</span>"), f = ma(`<div class="bt">${P(va())}</div>`) + pa(".pane") + `<div class="row who" style="margin-top:16px"><span>Players</span>${r("w")}<i></i>${r("b")}</div><div class="row" style="margin-top:14px"><span>Accuracy</span>${i(u(t.accuracy), "w")}<i></i>${i(u(n.accuracy), "b")}</div><div class="hr"></div>` + l.map((e) => c.includes(e) ? s(e) : `<div class="fold ${Si ? "op" : ""}"><div>${s(e)}</div></div>`).join("") + `<button class="chev ${Si ? "up" : ""}" data-a="chev" aria-label="${Si ? "Show fewer" : "Show all"} move types">${D.down}</button><div class="hr" style="margin-top:4px"></div><div class="row" style="margin:14px 0 8px"><span>Game Rating</span>${i(String(t.gameRating ?? "–"), "w")}<i></i>${i(String(n.gameRating ?? "–"), "b")}</div>` + d("opening", "Opening") + d("middlegame", "Middlegame") + d("endgame", "Endgame") + "<div class=\"hr\"></div><button class=\"sec\" data-a=\"take\">" + D.target + "Takeaways and practice</button>", p = X(".pane").scrollTop;
+	Q(".pane", f) && (X(".pane").scrollTop = p, Ti ? X(".graph").classList.remove("wipe") : (Ti = !0, ga())), Q(".foot", "<button class=\"go\" data-a=\"start\">Start Review</button>"), _a();
 }
-function ma() {
+function ga() {
 	L.querySelectorAll(".pane .pill").forEach((e) => {
 		let t = parseFloat(e.textContent);
 		if (!isFinite(t)) return;
@@ -4296,18 +4298,18 @@ function ma() {
 		requestAnimationFrame(i);
 	});
 }
-function ha() {
+function _a() {
 	if (!R) {
-		di.set({ fen: new T().fen() });
+		pi.set({ fen: new T().fen() });
 		return;
 	}
-	di.set({
+	pi.set({
 		fen: R.fens[B === "busy" ? 0 : V],
 		last: V ? R.moves[V - 1] : null
-	}), qi(z?.evals[V] ?? null), ua();
+	}), Yi(z?.evals[V] ?? null), fa();
 }
-function ga() {
-	let e = Li(), t = e === "b" ? z.b : z.w, n = R.result === "1-0" ? "w" : R.result === "0-1" ? "b" : null, r = t.classificationCounts, i = (e) => e[R.id.length % e.length];
+function va() {
+	let e = zi(), t = e === "b" ? z.b : z.w, n = R.result === "1-0" ? "w" : R.result === "0-1" ? "b" : null, r = t.classificationCounts, i = (e) => e[R.id.length % e.length];
 	if (!e) {
 		let e = (z.w.accuracy ?? 0) >= (z.b.accuracy ?? 0) ? "White" : "Black";
 		return z.rows.some((e) => e.cls === "Brilliant") ? "There is a brilliant move hiding in this one. Let's find it!" : i([`${e} played the cleaner game here. Let's see why.`, "Plenty to look at in this game. Shall we?"]);
@@ -4318,21 +4320,21 @@ function ga() {
 		"Every strong player studies their losses. Ready?"
 	] : ["Let's dig into this one together.", "An interesting fight. Let's look closer."]);
 }
-function _a() {
-	let e = R, t = z, n = Ti === "w" ? t.w : t.b, r = Li() === Ti ? "You" : Ti === "w" ? "White" : "Black", i = t.rows.map((e, t) => t).filter((t) => e.moves[t].color === Ti), a = (e) => va(e).theme, o = [
+function ya() {
+	let e = R, t = z, n = Di === "w" ? t.w : t.b, r = zi() === Di ? "You" : Di === "w" ? "White" : "Black", i = t.rows.map((e, t) => t).filter((t) => e.moves[t].color === Di), a = (e) => ba(e).theme, o = [
 		"mate",
 		"fork",
 		"pin",
 		"hanging",
 		"material"
-	], s = (e) => e == null ? null : e >= 95 ? "Great" : e >= 90 ? "Excellent" : e >= 75 ? "Good" : e >= 60 ? "Inaccuracy" : e >= 45 ? "Mistake" : "Blunder", c = (e) => e == null ? "" : e.toFixed(0) + "%", l = (e) => ri.includes(t.rows[e].cls), u = (e) => t.rows[e].a?.phase, d = i.filter((e) => l(e) && o.includes(a(e) ?? "") || ["Brilliant", "Great"].includes(t.rows[e].cls)), f = d.filter((e) => !l(e)).length, p = d.length - f, m = ya("tactics").length, h = i.filter((e) => l(e) && !d.includes(e) && u(e) !== "opening"), g = i.filter((e) => u(e) === "opening" && (l(e) || e === t.bookPly - 1 || e === t.bookPly - 2)), _ = i.filter((e) => u(e) === "endgame" && (l(e) || ni.includes(t.rows[e].cls))), v = e.moves[t.bookPly], y = t.rows.findIndex((e) => e.a?.phase === "endgame"), b = ya("strategy").length, x = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
+	], s = (e) => e == null ? null : e >= 95 ? "Great" : e >= 90 ? "Excellent" : e >= 75 ? "Good" : e >= 60 ? "Inaccuracy" : e >= 45 ? "Mistake" : "Blunder", c = (e) => e == null ? "" : e.toFixed(0) + "%", l = (e) => ri.includes(t.rows[e].cls), u = (e) => t.rows[e].a?.phase, d = i.filter((e) => l(e) && o.includes(a(e) ?? "") || ["Brilliant", "Great"].includes(t.rows[e].cls)), f = d.filter((e) => !l(e)).length, p = d.length - f, m = xa("tactics").length, h = i.filter((e) => l(e) && !d.includes(e) && u(e) !== "opening"), g = i.filter((e) => u(e) === "opening" && (l(e) || e === t.bookPly - 1 || e === t.bookPly - 2)), _ = i.filter((e) => u(e) === "endgame" && (l(e) || ni.includes(t.rows[e].cls))), v = e.moves[t.bookPly], y = t.rows.findIndex((e) => e.a?.phase === "endgame"), b = xa("strategy").length, x = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
 	return [
 		{
 			id: "opening",
 			name: "Opening",
 			grade: s(n.phaseAccuracy.opening),
 			score: c(n.phaseAccuracy.opening),
-			text: `${t.opening ? `${t.opening}. ` : ""}${v && t.bookPly ? `${v.color === Ti ? r : r === "You" ? "Your opponent" : "The other side"} left theory on move ${Math.ceil((t.bookPly + 1) / 2)} with ${v.san}.` : ""} ${g.some(l) ? `${x(g.filter(l).length, "move")} here could be better.` : "No slips in this phase."}`,
+			text: `${t.opening ? `${t.opening}. ` : ""}${v && t.bookPly ? `${v.color === Di ? r : r === "You" ? "Your opponent" : "The other side"} left theory on move ${Math.ceil((t.bookPly + 1) / 2)} with ${v.san}.` : ""} ${g.some(l) ? `${x(g.filter(l).length, "move")} here could be better.` : "No slips in this phase."}`,
 			list: g,
 			practice: t.bookPly ? "Practice opening" : null,
 			n: 1
@@ -4364,12 +4366,12 @@ function _a() {
 			score: c(n.phaseAccuracy.endgame),
 			text: y < 0 ? "This game was decided before the endgame. You can still play its final position out." : _.some(l) ? `The endgame began on move ${Math.floor(y / 2) + 1}. ${x(_.filter(l).length, "move")} could be better.` : `The endgame began on move ${Math.floor(y / 2) + 1} and was handled well.`,
 			list: _,
-			practice: ba() == null ? null : y < 0 ? "Play it out" : "Practice endgame",
+			practice: Sa() == null ? null : y < 0 ? "Play it out" : "Practice endgame",
 			n: 1
 		}
 	];
 }
-var va = (e) => (R.moves.length, Jt({
+var ba = (e) => (R.moves.length, Jt({
 	m: R.moves[e],
 	prev: R.moves[e - 1],
 	cls: z.rows[e].cls,
@@ -4378,18 +4380,18 @@ var va = (e) => (R.moves.length, Jt({
 	best: Wt(R.fens[e], z.evals[e]?.bestMoveSan),
 	ply: e + 1,
 	seed: e + 1,
-	you: Li(),
+	you: zi(),
 	last: (e + 1, null)
 }));
-function ya(e) {
+function xa(e) {
 	let t = (e) => [
 		"mate",
 		"fork",
 		"pin",
 		"hanging",
 		"material"
-	].includes(va(e).theme ?? "");
-	return z.rows.flatMap((n, r) => R.moves[r].color === Ti && ri.includes(n.cls) && r >= z.bookPly && z.evals[r]?.bestMoveSan && t(r) === (e === "tactics") ? [{
+	].includes(ba(e).theme ?? "");
+	return z.rows.flatMap((n, r) => R.moves[r].color === Di && ri.includes(n.cls) && r >= z.bookPly && z.evals[r]?.bestMoveSan && t(r) === (e === "tactics") ? [{
 		fen: R.fens[r],
 		best: z.evals[r].bestMoveSan,
 		played: R.moves[r].san,
@@ -4397,14 +4399,14 @@ function ya(e) {
 		cls: n.cls
 	}] : []).slice(0, 10);
 }
-function ba() {
+function Sa() {
 	let e = z.rows.findIndex((e) => e.a?.phase === "endgame"), t = e < 0 ? R.moves.length : e;
 	for (; t > 0 && ii(R.fens[t]);) t -= 2;
 	return t > 0 ? t : null;
 }
-var xa = null;
-function Sa() {
-	let e = _a(), t = e.filter((e) => e.grade && [
+var Ca = null;
+function wa() {
+	let e = ya(), t = e.filter((e) => e.grade && [
 		"Inaccuracy",
 		"Mistake",
 		"Blunder"
@@ -4412,18 +4414,18 @@ function Sa() {
 		"Great",
 		"Excellent",
 		"Good"
-	].includes(e.grade))[0], r = Li() === Ti ? "Your" : Ti === "w" ? "White's" : "Black's";
-	Q(".pane", fa(`<div class="bt">${t.length ? `${n ? `${r} ${n.name.toLowerCase()} was a strength. ` : ""}The ${t.slice(0, 2).join(" and ")} ${t.length > 1 ? "are" : "is"} worth some practice.` : "Great job overall! Here is how each part of the game went."}</div>`) + (Li() ? "" : `<div class="seg"><button data-side="w" class="${Ti === "w" ? "on" : ""}">${P(R.white)}</button><button data-side="b" class="${Ti === "b" ? "on" : ""}">${P(R.black)}</button></div>`) + `<div class="tk">${e.map((e) => `<div class="tc"><h3>${e.grade ? Pe(e.grade) : ""}${e.name}<em>${e.score}</em></h3><p>${P(e.text)}</p>${xa === e.id && e.list.length ? `<div class="ml">${e.list.map((e) => {
-		let t = va(e);
-		return `<button data-go="${e + 1}">${Pe(z.rows[e].cls)}<b>${new T(R.fens[e]).moveNumber()}${Ti === "w" ? "." : "..."} ${F(R.moves[e])}</b><span>${Ji(t.toks, !1).split(". ")[0].replace(/\.$/, "")}</span>${D.right}</button>`;
-	}).join("")}</div>` : ""}<div class="tb">${e.list.length ? `<button class="sm" data-topic="${e.id}">${xa === e.id ? "Hide moves" : `Review ${e.name.toLowerCase()}`}</button>` : ""}${e.practice ? `<button class="sm p" data-drill="${e.id}">${e.practice}</button>` : ""}</div></div>`).join("")}</div>`), X(".foot").hidden = !1, Q(".foot", "<button class=\"go\" data-a=\"done\">Done</button><button class=\"sec\" data-a=\"new\">" + D.plus + "Review another game</button>"), ha();
+	].includes(e.grade))[0], r = zi() === Di ? "Your" : Di === "w" ? "White's" : "Black's";
+	Q(".pane", ma(`<div class="bt">${t.length ? `${n ? `${r} ${n.name.toLowerCase()} was a strength. ` : ""}The ${t.slice(0, 2).join(" and ")} ${t.length > 1 ? "are" : "is"} worth some practice.` : "Great job overall! Here is how each part of the game went."}</div>`) + (zi() ? "" : `<div class="seg"><button data-side="w" class="${Di === "w" ? "on" : ""}">${P(R.white)}</button><button data-side="b" class="${Di === "b" ? "on" : ""}">${P(R.black)}</button></div>`) + `<div class="tk">${e.map((e) => `<div class="tc"><h3>${e.grade ? Pe(e.grade) : ""}${e.name}<em>${e.score}</em></h3><p>${P(e.text)}</p>${Ca === e.id && e.list.length ? `<div class="ml">${e.list.map((e) => {
+		let t = ba(e);
+		return `<button data-go="${e + 1}">${Pe(z.rows[e].cls)}<b>${new T(R.fens[e]).moveNumber()}${Di === "w" ? "." : "..."} ${F(R.moves[e])}</b><span>${Xi(t.toks, !1).split(". ")[0].replace(/\.$/, "")}</span>${D.right}</button>`;
+	}).join("")}</div>` : ""}<div class="tb">${e.list.length ? `<button class="sm" data-topic="${e.id}">${Ca === e.id ? "Hide moves" : `Review ${e.name.toLowerCase()}`}</button>` : ""}${e.practice ? `<button class="sm p" data-drill="${e.id}">${e.practice}</button>` : ""}</div></div>`).join("")}</div>`), X(".foot").hidden = !1, Q(".foot", "<button class=\"go\" data-a=\"done\">Done</button><button class=\"sec\" data-a=\"new\">" + D.plus + "Review another game</button>"), _a();
 }
-function Ca() {
+function Ta() {
 	let e = qr("chess-username") ?? "", t = X(".pane").scrollTop, n = L.querySelector("#gru")?.value ?? e, r = L.querySelector("#grp")?.value ?? "", i = (t) => {
 		let n = (t.white.username.toLowerCase() === e.toLowerCase() ? t.white : t.black).result;
 		return n === "win" ? "w" : /agreed|repetition|stalemate|insufficient|50move|timevsinsufficient/.test(n) ? "d" : "l";
 	};
-	Q(".pane", fa("<div class=\"bt\">Which game should we look at?</div>") + `<label class="lb" for="gru">Chess.com username</label><div style="display:grid;grid-template-columns:1fr 92px;gap:8px"><input class="fld" id="gru" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username"><button class="sec" data-a="recent" ${Oi ? "disabled" : ""}>${Oi ? "…" : "Find"}</button></div>${Di ? `<div class="err" role="alert">${P(Di)}</div>` : ""}${Ei ? Ei.map((e, t) => `<button class="gm" data-gm="${t}"><i class="${i(e)}">${{
+	Q(".pane", ma("<div class=\"bt\">Which game should we look at?</div>") + `<label class="lb" for="gru">Chess.com username</label><div style="display:grid;grid-template-columns:1fr 92px;gap:8px"><input class="fld" id="gru" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username"><button class="sec" data-a="recent" ${Ai ? "disabled" : ""}>${Ai ? "…" : "Find"}</button></div>${ki ? `<div class="err" role="alert">${P(ki)}</div>` : ""}${Oi ? Oi.map((e, t) => `<button class="gm" data-gm="${t}"><i class="${i(e)}">${{
 		w: "+",
 		d: "=",
 		l: "–"
@@ -4432,74 +4434,74 @@ function Ca() {
 		day: "numeric"
 	})}</small></span></button>`).join("") || "<div class=\"err\" style=\"color:#989795\">No games in the last two months.</div>" : ""}<label class="lb" for="grp">Or paste a PGN or Chess.com link</label><textarea class="fld" id="grp" placeholder="1. e4 e5 2. Nf3 …"></textarea>`), X("#gru").value = n, X("#grp").value = r, X(".pane").scrollTop = t, Q(".foot", "<button class=\"go\" data-a=\"load\">Review Game</button>");
 }
-async function wa() {
+async function Ea() {
 	let e = X("#gru").value.trim();
 	if (e) {
-		Jr(Kr, e), Oi = !0, Di = "", Ei = null, Z();
+		Jr(Kr, e), Ai = !0, ki = "", Oi = null, Z();
 		try {
-			Ei = await nn(e, { fresh: !0 });
+			Oi = await nn(e, { fresh: !0 });
 		} catch (e) {
-			Di = e instanceof Error ? e.message : "Could not load games.";
+			ki = e instanceof Error ? e.message : "Could not load games.";
 		}
-		Oi = !1, B === "load" && Z();
+		Ai = !1, B === "load" && Z();
 	}
 }
-async function Ta() {
+async function Da() {
 	let e = X("#grp").value.trim();
 	if (!e) {
-		Di = "Pick a game above or paste one.", Z();
+		ki = "Pick a game above or paste one.", Z();
 		return;
 	}
 	let t = $t(e), n = e;
-	if (Di = "", t && !/\d\.\s*\S/.test(e.replace(/https?:\S+/g, "")) && (Oi = !0, Z(), n = await rn(t, qr(Kr)).catch(() => null), Oi = !1, !n)) {
-		Di = "Could not find that game. Enter your username first, then try the link again.", Z();
+	if (ki = "", t && !/\d\.\s*\S/.test(e.replace(/https?:\S+/g, "")) && (Ai = !0, Z(), n = await rn(t, qr(Kr)).catch(() => null), Ai = !1, !n)) {
+		ki = "Could not find that game. Enter your username first, then try the link again.", Z();
 		return;
 	}
-	Ea(n, null);
+	Oa(n, null);
 }
-async function Ea(e, t) {
+async function Oa(e, t) {
 	let n;
 	try {
 		n = Rr(e, t, qr(Kr));
 	} catch (t) {
-		Di = fn(e, t), B = "load", Z();
+		ki = fn(e, t), B = "load", Z();
 		return;
 	}
-	$(), Wr.stop(), R = n, z = null, V = 0, H = "idle", U = null, W = [], hi = null, bi = !1, Ci = !1, xa = null, xi = "", J = null, Ki.clear(), wi = 0, B = "busy", Ti = n.you ?? "w", di.flip(n.you === "b"), Z();
-	let r = ++yi;
-	Ii = await Ir(), fetch("book.json").then((e) => e.json()).then((e) => Fi = e, () => {});
+	$(), Wr.stop(), R = n, z = null, V = 0, H = "idle", U = null, W = [], _i = null, Si = !1, Ti = !1, Ca = null, Ci = "", J = null, Ji.clear(), Ei = 0, B = "busy", Di = n.you ?? "w", pi.flip(n.you === "b"), Z();
+	let r = ++xi;
+	Ri = await Ir(), fetch("book.json").then((e) => e.json()).then((e) => Li = e, () => {});
 	let i = null;
 	try {
 		i = await Br(n, N.depth, (e) => {
-			if (r === yi && B === "busy") {
-				wi = Math.max(wi, e);
+			if (r === xi && B === "busy") {
+				Ei = Math.max(Ei, e);
 				let t = L?.querySelector(".pg i");
-				t && (t.style.transform = `scaleX(${wi})`);
-				let n = Math.floor(wi * 3);
-				n !== Da && (Da = n, Z());
+				t && (t.style.transform = `scaleX(${Ei})`);
+				let n = Math.floor(Ei * 3);
+				n !== ka && (ka = n, Z());
 			}
 		});
 	} catch {
-		r === yi && (Di = "Stockfish could not start. Close other tabs or apps, then try again.", B = "load", R = null, Z());
+		r === xi && (ki = "Stockfish could not start. Close other tabs or apps, then try again.", B = "load", R = null, Z());
 		return;
 	}
-	if (!i || r !== yi || !L) return;
+	if (!i || r !== xi || !L) return;
 	z = i;
 	let a = n.fens.length - 1;
 	z.evals[a] || (z.evals[a] = ai(n.fens[a])), B = "sum", Z();
 }
-var Da = 0, $ = () => {
-	clearTimeout(_i), vi = !1;
+var ka = 0, $ = () => {
+	clearTimeout(yi), bi = !1;
 };
-function Oa() {
-	H = "idle", U = null, W = [], G = -1, hi = null, gi = 0, Pi = null, Wr.stop();
+function Aa() {
+	H = "idle", U = null, W = [], G = -1, _i = null, vi = 0, Ii = null, Wr.stop();
 }
-function ka(e, t = !1) {
-	e = Math.max(0, Math.min(R.moves.length, e)), Oa();
+function ja(e, t = !1) {
+	e = Math.max(0, Math.min(R.moves.length, e)), Aa();
 	let n = V;
 	V = e, e && e !== n && !t && I(R.moves[e - 1]), B !== "rev" && (B = "rev"), Z();
 }
-function Aa() {
+function Ma() {
 	if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
 	let e = L.clientWidth, t = L.clientHeight;
 	for (let n = 0; n < 46; n++) {
@@ -4520,62 +4522,62 @@ function Aa() {
 		}).onfinish = () => r.remove();
 	}
 }
-function ja(e) {
+function Na(e) {
 	L.querySelector(".toast")?.remove();
 	let t = document.createElement("div");
 	t.className = "toast", t.setAttribute("role", "status"), t.textContent = e, L.append(t), setTimeout(() => t.remove(), 2200);
 }
-var Ma = (e) => {
+var Pa = (e) => {
 	let t = z.rows[e], n = R.moves[e].color;
-	return e === R.moves.length - 1 ? !0 : e === z.bookPly - 1 ? N.stops.includes("Book") : N.as !== "both" && n !== (N.as === "me" ? Li() ?? "w" : N.as) ? !1 : t.cls !== "Book" && N.stops.includes(t.cls);
+	return e === R.moves.length - 1 ? !0 : e === z.bookPly - 1 ? N.stops.includes("Book") : N.as !== "both" && n !== (N.as === "me" ? zi() ?? "w" : N.as) ? !1 : t.cls !== "Book" && N.stops.includes(t.cls);
 };
-function Na() {
+function Fa() {
 	$();
 	let e = V + 1;
-	for (; e < R.moves.length && !Ma(e - 1);) e++;
+	for (; e < R.moves.length && !Pa(e - 1);) e++;
 	if (V >= R.moves.length) {
-		B = "take", xa = null, Oa(), Z();
+		B = "take", Ca = null, Aa(), Z();
 		return;
 	}
 	let t = Math.max(90, Math.min(210, 1200 / (e - V))), n = () => {
 		if (!(!L || B !== "rev")) {
 			if (V + 1 >= e) {
-				ka(e);
+				ja(e);
 				return;
 			}
-			V++, di.set({
+			V++, pi.set({
 				fen: R.fens[V],
 				last: R.moves[V - 1]
-			}), qi(z.evals[V]), t >= 200 && I(R.moves[V - 1]), _i = window.setTimeout(n, t);
+			}), Yi(z.evals[V]), t >= 200 && I(R.moves[V - 1]), yi = window.setTimeout(n, t);
 		}
 	};
-	Oa(), n();
+	Aa(), n();
 }
-function Pa() {
-	if (vi) {
+function Ia() {
+	if (bi) {
 		$(), Z();
 		return;
 	}
-	vi = !0;
+	bi = !0;
 	let e = () => {
-		if (!(!vi || !L)) {
+		if (!(!bi || !L)) {
 			if (V >= R.moves.length || B !== "rev") {
 				$(), Z();
 				return;
 			}
-			ka(V + 1), vi = !0, Z(), _i = window.setTimeout(e, 1500);
+			ja(V + 1), bi = !0, Z(), yi = window.setTimeout(e, 1500);
 		}
 	};
 	e();
 }
-function Fa(e) {
+function La(e) {
 	if ($(), U === "show") {
 		let t = q + e;
 		if (t < 0) {
-			U = ta === "best" ? "best" : null, Z();
+			U = ra === "best" ? "best" : null, Z();
 			return;
 		}
-		t < mi.length && (q = t, I(mi[q].m), Z());
+		t < gi.length && (q = t, I(gi[q].m), Z());
 		return;
 	}
 	if (U === "best") {
@@ -4584,55 +4586,55 @@ function Fa(e) {
 	}
 	if (H === "explore") {
 		let t = G + e;
-		t < -1 ? ka(K) : t < W.length && (G = t, t >= 0 && I(W[t].m), t < 0 ? ka(K, !0) : Z());
+		t < -1 ? ja(K) : t < W.length && (G = t, t >= 0 && I(W[t].m), t < 0 ? ja(K, !0) : Z());
 		return;
 	}
 	if (H === "retry") {
-		ka(pi + (e > 0 ? 0 : -1));
+		ja(hi + (e > 0 ? 0 : -1));
 		return;
 	}
-	ka(V + e);
+	ja(V + e);
 }
-function Ia() {
+function Ra() {
 	if ($(), U === "show") {
-		U = ta === "best" ? "best" : null, Z();
+		U = ra === "best" ? "best" : null, Z();
 		return;
 	}
-	let e = zi();
+	let e = Vi();
 	if (!e) return;
-	ta = U === "best" ? "best" : "move";
-	let t = ta === "best" ? Bi(e) : e.m, n = ta === "best" ? (e.before?.pv ?? "").split(" ").slice(1).join(" ") : e.after?.pv ?? "", r = ta === "move" && e.cls === "Miss" && Bi(e), i = r || t, a = r ? (e.before?.pv ?? "").split(" ").slice(1).join(" ") : n;
-	if (mi = [{
+	ra = U === "best" ? "best" : "move";
+	let t = ra === "best" ? Hi(e) : e.m, n = ra === "best" ? (e.before?.pv ?? "").split(" ").slice(1).join(" ") : e.after?.pv ?? "", r = ra === "move" && e.cls === "Miss" && Hi(e), i = r || t, a = r ? (e.before?.pv ?? "").split(" ").slice(1).join(" ") : n;
+	if (gi = [{
 		m: i,
 		fen: i.after
-	}, ...ia(i.after, a, 8).map((e) => ({
+	}, ...oa(i.after, a, 8).map((e) => ({
 		m: e,
 		fen: e.after
-	}))], q = 0, U = "show", hi = null, Z(), N.autoShow) {
+	}))], q = 0, U = "show", _i = null, Z(), N.autoShow) {
 		let e = () => {
-			U !== "show" || !L || q >= mi.length - 1 || (q++, I(mi[q].m), Z(), _i = window.setTimeout(e, N.delay * 1e3));
+			U !== "show" || !L || q >= gi.length - 1 || (q++, I(gi[q].m), Z(), yi = window.setTimeout(e, N.delay * 1e3));
 		};
-		_i = window.setTimeout(e, N.delay * 800);
+		yi = window.setTimeout(e, N.delay * 800);
 	}
 }
-function La() {
-	if ($(), H === "explore" && pi === K + 1) {
-		V = K, H = "retry", U = null, W = [], G = -1, hi = null, gi = 0, Z();
+function za() {
+	if ($(), H === "explore" && hi === K + 1) {
+		V = K, H = "retry", U = null, W = [], G = -1, _i = null, vi = 0, Z();
 		return;
 	}
 	let e = V;
-	Oa(), pi = e, V = e - 1, H = "retry", li("move"), Z();
+	Aa(), hi = e, V = e - 1, H = "retry", di("move"), Z();
 }
-function Ra(e, t, n) {
+function Ba(e, t, n) {
 	if ($(), B === "ana") {
-		Ga(e, t, n);
+		qa(e, t, n);
 		return;
 	}
 	if (B === "drill") {
-		io(e, t, n);
+		oo(e, t, n);
 		return;
 	}
-	let r = Ui(), i;
+	let r = Gi(), i;
 	try {
 		i = new T(r).move({
 			from: e,
@@ -4643,45 +4645,45 @@ function Ra(e, t, n) {
 		return;
 	}
 	if (I(i), H === "idle" && !U && R.moves[V]?.san === i.san) {
-		ka(V + 1, !0);
+		ja(V + 1, !0);
 		return;
 	}
-	let a = zi();
+	let a = Vi();
 	if (H === "retry") K = V, W = [], G = -1, H = "explore";
 	else if (H === "idle") {
-		K = U ? V - 1 : V, pi = V, U && (pi = -1);
+		K = U ? V - 1 : V, hi = V, U && (hi = -1);
 		let e = V;
 		W = [], G = -1, U === "best" && a && (W = [{
-			m: Bi(a),
+			m: Hi(a),
 			before: a.before,
 			after: null,
 			cls: "Best"
-		}]), U === "show" && (W = mi.slice(0, q + 1).map((e) => ({
+		}]), U === "show" && (W = gi.slice(0, q + 1).map((e) => ({
 			m: e.m,
 			before: null,
 			after: null,
 			cls: "Good"
-		}))), G = W.length - 1, H = "explore", za = e;
+		}))), G = W.length - 1, H = "explore", Va = e;
 	} else U === "best" && a ? (W = W.slice(0, G), W.push({
-		m: Bi(a),
+		m: Hi(a),
 		before: a.before,
 		after: null,
 		cls: "Best"
-	}), G = W.length - 1) : U === "show" ? (W = W.slice(0, G), mi.slice(0, q + 1).forEach((e) => W.push({
+	}), G = W.length - 1) : U === "show" ? (W = W.slice(0, G), gi.slice(0, q + 1).forEach((e) => W.push({
 		m: e.m,
 		before: null,
 		after: null,
 		cls: "Good"
 	})), G = W.length - 1) : W = W.slice(0, G + 1);
-	U = null, hi = null, W.push({
+	U = null, _i = null, W.push({
 		m: i,
 		before: null,
 		after: null,
 		cls: null
-	}), G = W.length - 1, Z(), Va(G);
+	}), G = W.length - 1, Z(), Ua(G);
 }
-var za = 0;
-async function Ba(e, t) {
+var Va = 0;
+async function Ha(e, t) {
 	return ai(e) || Gr(await Wr.ask(e, {
 		depth: 17,
 		pv: 3,
@@ -4692,23 +4694,23 @@ async function Ba(e, t) {
 		} : void 0
 	}));
 }
-async function Va(e) {
+async function Ua(e) {
 	let t = W[e], n = t, r = t.m.before;
-	if (t.before = (e ? W[e - 1].after : K <= R.moves.length ? z.evals[K] : null) ?? await Ba(r), W[e] !== n) return;
+	if (t.before = (e ? W[e - 1].after : K <= R.moves.length ? z.evals[K] : null) ?? await Ha(r), W[e] !== n) return;
 	e && !W[e - 1].after && (W[e - 1].after = t.before);
-	let i = await Ba(t.m.after, (t) => {
-		W[e] === n && G === e && !n.cls && qi(t);
+	let i = await Ha(t.m.after, (t) => {
+		W[e] === n && G === e && !n.cls && Yi(t);
 	});
 	if (W[e] === n) {
 		if (!i) {
 			n.cls || (n.cls = "Good", Z());
 			return;
 		}
-		t.after = i, t.cls = Ha(t.m, t.before, i, K + e < z.bookPly + 1), W[e] === n && B === "rev" && Z();
+		t.after = i, t.cls = Wa(t.m, t.before, i, K + e < z.bookPly + 1), W[e] === n && B === "rev" && Z();
 	}
 }
-function Ha(e, t, n, r) {
-	if (r && Ii?.detectOpening([e.after])) return "Book";
+function Wa(e, t, n, r) {
+	if (r && Ri?.detectOpening([e.after])) return "Book";
 	if (e.san.endsWith("#")) return "Best";
 	let i = (t ? Ot([e], [t, n], 0)[0] : null)?.classification ?? "Good";
 	return t?.bestMoveSan === e.san && ![
@@ -4717,14 +4719,14 @@ function Ha(e, t, n, r) {
 		"Forced"
 	].includes(i) ? "Best" : i;
 }
-function Ua() {
-	ka(pi > 0 && pi === K + 1 ? pi : H === "explore" ? Math.max(za, K) : V, !0);
+function Ga() {
+	ja(hi > 0 && hi === K + 1 ? hi : H === "explore" ? Math.max(Va, K) : V, !0);
 }
-function Wa() {
-	Ni = B === "ana" ? Ni : B, Ai = 0;
+function Ka() {
+	Fi = B === "ana" ? Fi : B, Mi = 0;
 	let e = (e, t, n) => {
 		let r = {
-			id: Ai++,
+			id: Mi++,
 			m: e,
 			fen: n,
 			up: t,
@@ -4734,9 +4736,9 @@ function Wa() {
 		};
 		return t?.kids.push(r), r;
 	};
-	ki = e(null, null, R?.fens[0] ?? new T().fen()), Y = ki;
-	let t = ki, n = H === "explore" ? K : V;
-	if (z && (ki.ev = z.evals[0]), R?.moves.forEach((r, i) => {
+	ji = e(null, null, R?.fens[0] ?? new T().fen()), Y = ji;
+	let t = ji, n = H === "explore" ? K : V;
+	if (z && (ji.ev = z.evals[0]), R?.moves.forEach((r, i) => {
 		t = e(r, t, r.after), t.ev = z?.evals[i + 1] ?? null, i + 1 === n && (Y = t);
 	}), H === "explore" && W.length) {
 		let t = Y;
@@ -4744,9 +4746,9 @@ function Wa() {
 			t = t.kids.find((e) => e.m?.san === n.m.san) ?? e(n.m, t, n.m.after), r === G && (Y = t);
 		});
 	}
-	$(), Wr.stop(), Mi = !1, Pi = null, B = "ana", ji = [], Ja(), Z();
+	$(), Wr.stop(), Pi = !1, Ii = null, B = "ana", Ni = [], Xa(), Z();
 }
-function Ga(e, t, n) {
+function qa(e, t, n) {
 	let r;
 	try {
 		r = new T(Y.fen).move({
@@ -4757,14 +4759,14 @@ function Ga(e, t, n) {
 	} catch {
 		return;
 	}
-	I(r), Ka(r), Pi && new T(Y.fen).turn() === Pi && qa();
+	I(r), Ja(r), Ii && new T(Y.fen).turn() === Ii && Ya();
 }
-function Ka(e) {
+function Ja(e) {
 	let t = Y.kids.find((t) => t.m.san === e.san);
 	if (t) Y = t;
 	else {
 		let t = {
-			id: Ai++,
+			id: Mi++,
 			m: e,
 			fen: e.after,
 			up: Y,
@@ -4774,9 +4776,9 @@ function Ka(e) {
 		};
 		Y.kids.push(t), Y = t;
 	}
-	ji = [], Ja(), Z();
+	Ni = [], Xa(), Z();
 }
-async function qa() {
+async function Ya() {
 	let e = Y;
 	if (await new Promise((e) => setTimeout(e, 450)), Y !== e || B !== "ana" || ii(e.fen)) return;
 	let t = await Wr.ask(e.fen, {
@@ -4785,12 +4787,12 @@ async function qa() {
 	});
 	if (Y !== e || !t[0]?.san[0]) return;
 	let n = new T(e.fen).move(t[0].san[0]);
-	I(n), Ka(n);
+	I(n), Ja(n);
 }
-function Ja() {
+function Xa() {
 	let e = Y, t = ai(e.fen);
 	if (t) {
-		e.ev = t, ji = [], Wr.stop();
+		e.ev = t, Ni = [], Wr.stop();
 		return;
 	}
 	Wr.ask(e.fen, {
@@ -4798,19 +4800,19 @@ function Ja() {
 		pv: 3,
 		ms: 4e3,
 		info: (t) => {
-			Y === e && B === "ana" && (ji = t, e.ev = Gr(t), Xa());
+			Y === e && B === "ana" && (Ni = t, e.ev = Gr(t), Qa());
 		}
 	}).then((t) => {
-		t.length && Y === e && B === "ana" && (ji = t, e.ev = Gr(t), Xa());
+		t.length && Y === e && B === "ana" && (Ni = t, e.ev = Gr(t), Qa());
 	});
 }
-var Ya = (e) => {
-	e && (e.m && e !== Y && I(e.m), Y = e, ji = [], Ja(), Z());
+var Za = (e) => {
+	e && (e.m && e !== Y && I(e.m), Y = e, Ni = [], Xa(), Z());
 };
-function Xa() {
+function Qa() {
 	let e = ii(Y.fen), t = new T(Y.fen).moveNumber(), n = Y.fen.split(" ")[1] === "w";
-	qi(Y.ev, e), Q(".lines", e ? `<div class="ln"><em>${e}</em><div>${e === "½-½" ? "Draw" : "Checkmate"}</div></div>` : [0, 1].map((e) => {
-		let r = ji[e];
+	Yi(Y.ev, e), Q(".lines", e ? `<div class="ln"><em>${e}</em><div>${e === "½-½" ? "Draw" : "Checkmate"}</div></div>` : [0, 1].map((e) => {
+		let r = Ni[e];
 		if (!r) return "<div class=\"ln\"><em>…</em><div></div></div>";
 		let i = Gr([r]);
 		return `<div class="ln"><em class="${ti(i) ? "blk" : ""}">${ei(i)}</em><div>${r.san.map((r, i) => `${(i + +!n) % 2 == 0 || !i ? `<span>${t + Math.floor((i + +!n) / 2)}${(i + +!n) % 2 ? "..." : "."}</span>` : ""}<button data-line="${e},${i}">${F({
@@ -4818,27 +4820,27 @@ function Xa() {
 			color: i % 2 == 0 === n ? "w" : "b"
 		})}</button>`).join("")}</div></div>`;
 	}).join(""));
-	let r = ji[0]?.uci[0], i = r && N.arrows !== "off" && !Pi ? [{
+	let r = Ni[0]?.uci[0], i = r && N.arrows !== "off" && !Ii ? [{
 		from: r.slice(0, 2),
 		to: r.slice(2, 4),
 		tone: "blue"
 	}] : [];
-	di.set({
+	pi.set({
 		fen: Y.fen,
 		last: Y.m,
 		arrows: i,
-		movable: Pi ? Pi === "w" ? "b" : "w" : "both"
+		movable: Ii ? Ii === "w" ? "b" : "w" : "both"
 	});
 }
-function Za() {
-	Xa(), ua();
+function $a() {
+	Qa(), fa();
 	let e = "";
-	for (let t = Y; t && !e; t = t.up) e = Ii?.detectOpening([t.fen])?.opening.name ?? "";
-	if (Q(".oname", P(e || "Starting Position")), Mi) Qa();
+	for (let t = Y; t && !e; t = t.up) e = Ri?.detectOpening([t.fen])?.opening.name ?? "";
+	if (Q(".oname", P(e || "Starting Position")), Pi) eo();
 	else {
 		let e = (e) => z && e.ply <= R.moves.length && R.moves[e.ply - 1] === e.m ? z.rows[e.ply - 1].cls : null, t = (t) => {
 			let n = e(t), r = n ? t.ply - 1 : -1;
-			return sa(t.m, n, t === Y, `data-t="${t.id}"`, r);
+			return la(t.m, n, t === Y, `data-t="${t.id}"`, r);
 		}, n = (e) => {
 			let t = "", r = e, i = !0;
 			for (; r;) {
@@ -4850,7 +4852,7 @@ function Za() {
 				}), r = a;
 			}
 			return t;
-		}, r = "", i = ki.kids[0], a = 0, o = (e) => e.kids.slice(1).map((e) => `<div class="vr">${n(e)}</div>`).join("");
+		}, r = "", i = ji.kids[0], a = 0, o = (e) => e.kids.slice(1).map((e) => `<div class="vr">${n(e)}</div>`).join("");
 		for (; i;) {
 			let e = i.m, n = `<div class="lr ${a++ % 2 ? "" : "alt"}"><span>${new T(e.before).moveNumber()}.</span>`, s = o(i.up);
 			if (e.color === "w") {
@@ -4860,22 +4862,22 @@ function Za() {
 			} else n += "<div></div>" + t(i), i = i.kids[0];
 			r += n + "</div>" + s;
 		}
-		Q(".list", r || "<div class=\"oname\" style=\"padding-top:18px;height:auto\">Move a piece to begin.</div>") && la(".list .on");
+		Q(".list", r || "<div class=\"oname\" style=\"padding-top:18px;height:auto\">Move a piece to begin.</div>") && da(".list .on");
 	}
-	Q(".tabs5", Ri("options", D.menu, "Options") + Ri("explore", D.compass, "Explore", !1, Mi ? "gold" : "") + `<button class="go" data-a="toreview" aria-label="Back to review">${D.best}</button>` + Ri("tback", D.left, "Back", !Y.up) + Ri("tfwd", D.right, "Forward", !Y.kids.length));
+	Q(".tabs5", Bi("options", D.menu, "Options") + Bi("explore", D.compass, "Explore", !1, Pi ? "gold" : "") + `<button class="go" data-a="toreview" aria-label="Back to review">${D.best}</button>` + Bi("tback", D.left, "Back", !Y.up) + Bi("tfwd", D.right, "Forward", !Y.kids.length));
 }
-function Qa() {
-	let e = new T(Y.fen), t = Y.fen.split(" ").slice(0, 4).join(" "), n = Y.fen.split(" ").slice(0, 3).join(" ") + " -", r = Fi?.[t]?.[2] ?? Fi?.[n]?.[2] ?? {}, i = Object.values(r).reduce((e, t) => e + t, 0), a = e.moves({ verbose: !0 }).map((e) => ({
+function eo() {
+	let e = new T(Y.fen), t = Y.fen.split(" ").slice(0, 4).join(" "), n = Y.fen.split(" ").slice(0, 3).join(" ") + " -", r = Li?.[t]?.[2] ?? Li?.[n]?.[2] ?? {}, i = Object.values(r).reduce((e, t) => e + t, 0), a = e.moves({ verbose: !0 }).map((e) => ({
 		m: e,
 		n: r[e.san] ?? 0,
-		nm: Ii?.detectOpening([e.after])?.opening.name ?? ""
+		nm: Ri?.detectOpening([e.after])?.opening.name ?? ""
 	})).filter((e) => e.n || e.nm).sort((e, t) => t.n - e.n);
 	Q(".list", a.length ? a.map((e) => `<button class="ex" data-ex="${P(e.m.san)}"><b>${F(e.m)}</b><span>${P(e.nm)}</span><em>${i && e.n ? Math.max(1, Math.round(e.n / i * 100)) + "%" : ""}</em></button>`).join("") : "<div class=\"oname\" style=\"padding-top:18px;height:auto\">No known openings from this position.</div>");
 }
-function $a(e) {
+function to(e) {
 	$(), Wr.stop();
-	let t = Ti;
-	di.flip(t === "b");
+	let t = Di;
+	pi.flip(t === "b");
 	let n = (n) => ({
 		kind: e,
 		list: [],
@@ -4900,22 +4902,22 @@ function $a(e) {
 		say: [`Let's replay the ${z.opening ?? "opening"}. Play a book move for ${t === "w" ? "White" : "Black"}, and I'll answer for the other side.`]
 	});
 	else if (e === "endgame") {
-		let e = ba();
+		let e = Sa();
 		J = n({
 			fen: R.fens[e],
 			start: R.fens[e],
 			ev: z.evals[e],
 			prev: R.moves[e - 1] ?? null,
-			say: [eo(z.evals[e], t)]
+			say: [no(z.evals[e], t)]
 		});
-	} else J = n({ list: ya(e) }), to(0);
-	B = "drill", xi = "", Z(), (J.kind === "opening" || J.kind === "endgame") && ao();
+	} else J = n({ list: xa(e) }), ro(0);
+	B = "drill", Ci = "", Z(), (J.kind === "opening" || J.kind === "endgame") && so();
 }
-var eo = (e, t) => {
+var no = (e, t) => {
 	let n = Qr(e) * (t === "w" ? 1 : -1);
 	return n > 150 ? "You're winning here. Play it out against me and bring it home!" : n < -150 ? "This one is hard to hold. See how long you can make me work for it." : "This is balanced. Try to outplay me from here!";
 };
-function to(e) {
+function ro(e) {
 	let t = J, n = t.list[e];
 	Object.assign(t, {
 		i: e,
@@ -4927,27 +4929,27 @@ function to(e) {
 		hint: 0,
 		ev: z.evals[n.ply],
 		arrows: [],
-		say: [`${t.kind === "tactics" ? no([
+		say: [`${t.kind === "tactics" ? io([
 			"There was something good here. Can you find it?",
 			"What's the strongest move?",
 			"Look for checks, captures and threats."
-		], e) : no(["What would improve the position most?", "Find the better plan here."], e)} ${n.played ? `In the game, ${n.played} was played.` : ""}`]
+		], e) : io(["What would improve the position most?", "Find the better plan here."], e)} ${n.played ? `In the game, ${n.played} was played.` : ""}`]
 	});
 }
-var no = (e, t) => e[t % e.length];
-function ro() {
+var io = (e, t) => e[t % e.length];
+function ao() {
 	let e = J, t = e.kind === "tactics" || e.kind === "strategy", n = ii(e.fen), r = e.list.length;
-	Xi({
+	Qi({
 		head: e.head || void 0,
 		mk: e.mk,
-		body: `<div class="bt">${Ji(e.say, !1)}</div>`,
+		body: `<div class="bt">${Xi(e.say, !1)}</div>`,
 		key: `d${e.i}${e.state}${e.head}${e.line.length}`
 	});
-	let i = t ? Wt(e.fen, e.list[e.i].best) : null, a = e.arrows ?? [], o = e.hint && i ? [na({
+	let i = t ? Wt(e.fen, e.list[e.i].best) : null, a = e.arrows ?? [], o = e.hint && i ? [ia({
 		sq: i.from,
 		tone: "green"
 	})] : [];
-	di.set({
+	pi.set({
 		fen: e.fen,
 		last: e.prev,
 		mark: e.state === "right" ? "Right" : e.state === "wrong" ? "Wrong" : null,
@@ -4958,11 +4960,11 @@ function ro() {
 		}] : a,
 		tints: o,
 		movable: e.state === "ask" && !n ? e.you : null
-	}), qi(e.ev, n), ua(), Q(".strip", `<span></span><div style="text-align:center;color:#c3c2c1;font-weight:600">${t ? `${e.i + 1} of ${r}<div style="display:flex;gap:6px;justify-content:center;margin-top:9px">${e.list.map((t, n) => `<i style="width:${n === e.i ? 20 : 8}px;height:8px;border-radius:4px;background:${n < e.i || n === e.i && e.state === "right" ? "#81b64c" : n === e.i ? "#fff" : "#4b4847"};transition:.25s"></i>`).join("")}</div>` : `${e.you === "w" ? "You are White" : "You are Black"}${e.line.length ? ` · ${Math.ceil(e.line.length / 2)} move${e.line.length > 2 ? "s" : ""}` : ""}`}</div><span></span>`);
+	}), Yi(e.ev, n), fa(), Q(".strip", `<span></span><div style="text-align:center;color:#c3c2c1;font-weight:600">${t ? `${e.i + 1} of ${r}<div style="display:flex;gap:6px;justify-content:center;margin-top:9px">${e.list.map((t, n) => `<i style="width:${n === e.i ? 20 : 8}px;height:8px;border-radius:4px;background:${n < e.i || n === e.i && e.state === "right" ? "#81b64c" : n === e.i ? "#fff" : "#4b4847"};transition:.25s"></i>`).join("")}</div>` : `${e.you === "w" ? "You are White" : "You are Black"}${e.line.length ? ` · ${Math.ceil(e.line.length / 2)} move${e.line.length > 2 ? "s" : ""}` : ""}`}</div><span></span>`);
 	let s = e.i === r - 1;
-	Q(".acts", t ? Ri("dhint", D.hint, "Hint", e.state !== "ask" || e.hint > 1) + Ri("dsolve", D.hand, "Solution", e.state === "right" || e.state === "shown") + Ri("dagain", D.retry, "Retry", e.state === "ask") + `<button class="go" data-a="dnext">${s ? "Finish" : "Next"}</button>` : Ri("dhint2", D.hint, "Hint", e.state !== "ask") + Ri("dundo", D.undo, "Undo", e.line.length < 2 || e.state === "wait") + Ri("drestart", D.retry, "Restart") + "<button class=\"go\" data-a=\"dend\">Finish</button>");
+	Q(".acts", t ? Bi("dhint", D.hint, "Hint", e.state !== "ask" || e.hint > 1) + Bi("dsolve", D.hand, "Solution", e.state === "right" || e.state === "shown") + Bi("dagain", D.retry, "Retry", e.state === "ask") + `<button class="go" data-a="dnext">${s ? "Finish" : "Next"}</button>` : Bi("dhint2", D.hint, "Hint", e.state !== "ask") + Bi("dundo", D.undo, "Undo", e.line.length < 2 || e.state === "wait") + Bi("drestart", D.retry, "Restart") + "<button class=\"go\" data-a=\"dend\">Finish</button>");
 }
-function io(e, t, n) {
+function oo(e, t, n) {
 	let r = J, i;
 	try {
 		i = new T(r.fen).move({
@@ -4974,7 +4976,7 @@ function io(e, t, n) {
 		return;
 	}
 	if (I(i), r.arrows = [], r.kind === "opening") {
-		let e = Ii?.detectOpening([i.after])?.opening.name, t = Ii && new T(r.fen).moves({ verbose: !0 }).filter((e) => Ii.detectOpening([e.after]));
+		let e = Ri?.detectOpening([i.after])?.opening.name, t = Ri && new T(r.fen).moves({ verbose: !0 }).filter((e) => Ri.detectOpening([e.after]));
 		if (!e) {
 			r.state = "wrong";
 			let e = t?.[0];
@@ -4983,13 +4985,13 @@ function io(e, t, n) {
 			}, 1900);
 			return;
 		}
-		r.fen = i.after, r.prev = i, r.line.push(i), r.head = `${F(i, !0)} is a book move`, r.mk = "Book", r.say = [`${e}.`], r.state = "wait", Z(), ao();
+		r.fen = i.after, r.prev = i, r.line.push(i), r.head = `${F(i, !0)} is a book move`, r.mk = "Book", r.say = [`${e}.`], r.state = "wait", Z(), so();
 		return;
 	}
 	if (r.kind === "endgame") {
 		r.fen = i.after, r.prev = i, r.line.push(i), r.state = "wait", r.head = "", r.mk = null;
 		let e = r.ev;
-		r.say = ["Let me think…"], Z(), oo(i, e);
+		r.say = ["Let me think…"], Z(), co(i, e);
 		return;
 	}
 	let a = r.list[r.i], o = i.san === a.best || i.san.endsWith("#");
@@ -5002,7 +5004,7 @@ function io(e, t, n) {
 		s(e && e.kind !== "improve" ? e.ing[0] : ["That's the move Stockfish likes most. Nicely spotted!"], !0);
 		return;
 	}
-	r.state = "wait", r.head = `${F(i, !0)}`, r.say = ["Let me check that…"], Z(), Ba(i.after).then((e) => {
+	r.state = "wait", r.head = `${F(i, !0)}`, r.say = ["Let me check that…"], Z(), Ha(i.after).then((e) => {
 		if (J !== r || r.state !== "wait") return;
 		r.ev = e ?? r.ev;
 		let t = r.you === "w" ? 1 : -1, n = nt(t * Qr(z.evals[a.ply])) - nt(t * Qr(e));
@@ -5019,32 +5021,32 @@ function io(e, t, n) {
 		}] : [], r.say = [i.san === a.played ? "That's what happened in the game. Look for something stronger!" : o ? `The reply ${o.san} is a problem. Give it another try!` : "Give it another try!"], Z();
 	});
 }
-function ao() {
+function so() {
 	let e = J;
 	if (new T(e.fen).turn() === e.you) return;
 	if (e.kind === "endgame") {
-		e.state = "wait", Z(), oo(null, e.ev);
+		e.state = "wait", Z(), co(null, e.ev);
 		return;
 	}
 	e.state = "wait";
 	let t = e.fen;
 	setTimeout(() => {
-		if (J !== e || e.fen !== t || !Ii) return;
-		let n = R.moves[e.line.length], r = new T(t).moves({ verbose: !0 }).filter((e) => Ii.detectOpening([e.after])), i = e.line.every((e, t) => e.san === R.moves[t]?.san) && n && r.some((e) => e.san === n.san) ? r.find((e) => e.san === n.san) : r[Math.floor(Math.random() * r.length)];
+		if (J !== e || e.fen !== t || !Ri) return;
+		let n = R.moves[e.line.length], r = new T(t).moves({ verbose: !0 }).filter((e) => Ri.detectOpening([e.after])), i = e.line.every((e, t) => e.san === R.moves[t]?.san) && n && r.some((e) => e.san === n.san) ? r.find((e) => e.san === n.san) : r[Math.floor(Math.random() * r.length)];
 		if (!i) {
 			e.state = "done", e.head = "Well done!", e.mk = "Right", e.say = [`You know ${Math.ceil(e.line.length / 2)} moves of theory here. That's where the book ends.`], Z();
 			return;
 		}
-		I(i), e.fen = i.after, e.prev = i, e.line.push(i), new T(e.fen).moves({ verbose: !0 }).some((e) => Ii.detectOpening([e.after])) ? (e.state = "ask", e.head = `${F(i, !0)} is a book move`, e.mk = "Book", e.say = [`${Ii.detectOpening([i.after]).opening.name}. Your turn!`]) : (e.state = "done", e.head = "Well done!", e.mk = "Right", e.say = [`That's all of the known theory in the ${Ii.detectOpening([i.after]).opening.name}.`]), Z();
+		I(i), e.fen = i.after, e.prev = i, e.line.push(i), new T(e.fen).moves({ verbose: !0 }).some((e) => Ri.detectOpening([e.after])) ? (e.state = "ask", e.head = `${F(i, !0)} is a book move`, e.mk = "Book", e.say = [`${Ri.detectOpening([i.after]).opening.name}. Your turn!`]) : (e.state = "done", e.head = "Well done!", e.mk = "Right", e.say = [`That's all of the known theory in the ${Ri.detectOpening([i.after]).opening.name}.`]), Z();
 	}, 650);
 }
-async function oo(e, t) {
+async function co(e, t) {
 	let n = J, r = n.fen, i = () => {
 		let e = ii(n.fen);
 		if (!e) return !1;
 		n.state = "done";
 		let t = e === (n.you === "w" ? "1-0" : "0-1");
-		return n.head = e === "½-½" ? "Draw" : t ? "You won!" : "Checkmate", n.mk = t ? "Right" : null, n.say = [t ? "Excellent technique. You turned it into a full point!" : e === "½-½" ? "A draw. Sometimes that's a great result!" : "I got you this time. Press Restart to try again."], t && Aa(), Z(), !0;
+		return n.head = e === "½-½" ? "Draw" : t ? "You won!" : "Checkmate", n.mk = t ? "Right" : null, n.say = [t ? "Excellent technique. You turned it into a full point!" : e === "½-½" ? "A draw. Sometimes that's a great result!" : "I got you this time. Press Restart to try again."], t && Ma(), Z(), !0;
 	};
 	if (i()) return;
 	let a = await Wr.ask(r, {
@@ -5054,7 +5056,7 @@ async function oo(e, t) {
 	});
 	if (J !== n || n.fen !== r || !a[0]?.san[0]) return;
 	let o = Gr(a), s = ["Your turn."], c = null;
-	e && t && o && (c = Ha(e, t, o, !1), s = Jt({
+	e && t && o && (c = Wa(e, t, o, !1), s = Jt({
 		m: e,
 		cls: c,
 		before: t,
@@ -5066,11 +5068,11 @@ async function oo(e, t) {
 		tried: !0
 	}).toks);
 	let l = new T(r).move(a[0].san[0]);
-	I(l), n.fen = l.after, n.prev = l, n.line.push(l), n.ev = o, !i() && (n.head = e && c ? `${F(e, !0)} ${Yt(c, c === "Best")}` : "", n.mk = c, n.say = s, n.state = "ask", Z(), Ba(n.fen).then((e) => {
-		e && J === n && n.fen === l.after && (n.ev = e, qi(e));
+	I(l), n.fen = l.after, n.prev = l, n.line.push(l), n.ev = o, !i() && (n.head = e && c ? `${F(e, !0)} ${Yt(c, c === "Best")}` : "", n.mk = c, n.say = s, n.state = "ask", Z(), Ha(n.fen).then((e) => {
+		e && J === n && n.fen === l.after && (n.ev = e, Yi(e));
 	}));
 }
-function so(e, t, n = {}) {
+function lo(e, t, n = {}) {
 	let r = L.querySelector(".shade"), i = r && r.dataset.id === n.id ? r.querySelector(".sheet").scrollTop : 0, a = r?.dataset.id === n.id && !!r;
 	if (r || (r = document.createElement("div"), r.className = "shade", L.append(r)), r.dataset.id = n.id ?? "", r.innerHTML = `<div class="sheet ${n.full ? "full" : ""}" role="dialog" aria-modal="true" aria-label="${e}"><h2 class="${n.big ? "big" : ""}"><span>${e}</span><button data-a="x" aria-label="Close">${D.close}</button></h2>${t}</div>`, a) {
 		let e = r.querySelector(".sheet");
@@ -5080,10 +5082,10 @@ function so(e, t, n = {}) {
 		e.tabIndex = -1, e.focus({ preventScroll: !0 });
 	}
 }
-var co = () => L.querySelector(".shade")?.remove();
-function lo() {
+var uo = () => L.querySelector(".shade")?.remove();
+function fo() {
 	let e = (e, t) => `<button class="set" role="switch" aria-checked="${N[e]}" data-tg="${e}">${t}<span class="tg"></span></button>`, t = (e, t, n) => `<label class="set">${t}<em>${n.find((t) => String(t[0]) === String(N[e]))?.[1] ?? ""}${D.sort}</em><select data-sel="${e}">${n.map((t) => `<option value="${t[0]}" ${String(t[0]) === String(N[e]) ? "selected" : ""}>${t[1]}</option>`).join("")}</select></label>`;
-	so("Settings", e("voice", "Voice") + e("face", "Show Coach Avatar") + t("arrows", "Arrows", [
+	lo("Settings", e("voice", "Voice") + e("face", "Show Coach Avatar") + t("arrows", "Arrows", [
 		["coach", "Coach's Arrows"],
 		["best", "Best Move"],
 		["both", "Coach's Arrows + Best Move"],
@@ -5107,7 +5109,7 @@ function lo() {
 		id: "set"
 	});
 }
-var uo = [
+var po = [
 	"Book",
 	"Brilliant",
 	"Great",
@@ -5119,108 +5121,108 @@ var uo = [
 	"Mistake",
 	"Miss",
 	"Blunder"
-], fo = () => so("Pause On", uo.map((e) => `<button class="set" role="switch" aria-checked="${N.stops.includes(e)}" data-stop="${e}"><span style="display:flex;gap:12px;align-items:center;flex:1">${Pe(e)}${e === "Book" ? "Last Book Move" : e}</span><span class="tg"></span></button>`).join(""), {
+], mo = () => lo("Pause On", po.map((e) => `<button class="set" role="switch" aria-checked="${N.stops.includes(e)}" data-stop="${e}"><span style="display:flex;gap:12px;align-items:center;flex:1">${Pe(e)}${e === "Book" ? "Last Book Move" : e}</span><span class="tg"></span></button>`).join(""), {
 	full: !0,
 	id: "stops"
-}), po = () => so("Choose Your Coach", `<div class="coaches">${Ie.map((e) => `<button class="cc ${e.id === N.coach ? "on" : ""}" data-coach="${e.id}">${e.svg}${e.name}<span>${e.note}</span></button>`).join("")}</div>`, { id: "coach" }), mo = () => so("Options", `<button class="opt" data-a="flip">${D.flip}Flip board</button><button class="opt" data-a="reset">${D.retry}Reset analysis</button><button class="opt" data-a="bot">${D.bot}${Pi ? "Stop playing Stockfish" : "Finish vs Stockfish"}</button><button class="opt" data-a="share">${D.share}Share game</button><button class="opt" data-a="new">${D.plus}Load another game</button>`, { id: "opt" });
-async function ho() {
+}), ho = () => lo("Choose Your Coach", `<div class="coaches">${Ie.map((e) => `<button class="cc ${e.id === N.coach ? "on" : ""}" data-coach="${e.id}">${e.svg}${e.name}<span>${e.note}</span></button>`).join("")}</div>`, { id: "coach" }), go = () => lo("Options", `<button class="opt" data-a="flip">${D.flip}Flip board</button><button class="opt" data-a="reset">${D.retry}Reset analysis</button><button class="opt" data-a="bot">${D.bot}${Ii ? "Stop playing Stockfish" : "Finish vs Stockfish"}</button><button class="opt" data-a="share">${D.share}Share game</button><button class="opt" data-a="new">${D.plus}Load another game</button>`, { id: "opt" });
+async function _o() {
 	let e = R.pgn;
-	co();
+	uo();
 	try {
 		navigator.share && matchMedia("(pointer:coarse)").matches ? await navigator.share({
 			title: `${R.white} vs ${R.black}`,
 			text: e
-		}) : (await navigator.clipboard.writeText(e), ja("Game copied"));
+		}) : (await navigator.clipboard.writeText(e), Na("Game copied"));
 	} catch {}
 }
-var go = {
+var vo = {
 	back: () => {
-		B === "sum" || B === "load" || B === "busy" ? B === "load" && R && z ? (B = "sum", Z()) : To() : B === "rev" ? H !== "idle" || U ? Ua() : ($(), Oa(), B = "sum", Z()) : B === "ana" ? (Wr.stop(), Oa(), B = Ni === "drill" ? "take" : Ni, Z()) : B === "drill" ? (Wr.stop(), J = null, di.flip(Li() === "b"), B = "take", Z()) : (B = "sum", Z());
+		B === "sum" || B === "load" || B === "busy" ? B === "load" && R && z ? (B = "sum", Z()) : Do() : B === "rev" ? H !== "idle" || U ? Ga() : ($(), Aa(), B = "sum", Z()) : B === "ana" ? (Wr.stop(), Aa(), B = Fi === "drill" ? "take" : Fi, Z()) : B === "drill" ? (Wr.stop(), J = null, pi.flip(zi() === "b"), B = "take", Z()) : (B = "sum", Z());
 	},
-	lens: Wa,
-	gear: lo,
+	lens: Ka,
+	gear: fo,
 	start: () => {
-		Oa(), V = 0, B = "rev", Z(), N.auto ? Pa() : _i = window.setTimeout(() => {
-			B === "rev" && V === 0 && H === "idle" && Na();
+		Aa(), V = 0, B = "rev", Z(), N.auto ? Ia() : yi = window.setTimeout(() => {
+			B === "rev" && V === 0 && H === "idle" && Fa();
 		}, 350);
 	},
 	chev: () => {
-		bi = !bi;
+		Si = !Si;
 		let e = X(".pane").scrollTop;
-		L.querySelectorAll(".fold").forEach((e) => e.classList.toggle("op", bi)), X(".chev").classList.toggle("up", bi), X(".chev").setAttribute("aria-label", bi ? "Show fewer move types" : "Show all move types"), X(".pane").scrollTop = e, Ki.delete(".pane");
+		L.querySelectorAll(".fold").forEach((e) => e.classList.toggle("op", Si)), X(".chev").classList.toggle("up", Si), X(".chev").setAttribute("aria-label", Si ? "Show fewer move types" : "Show all move types"), X(".pane").scrollTop = e, Ji.delete(".pane");
 	},
 	take: () => {
 		B = "take", Z(), X(".pane").scrollTop = 0;
 	},
-	done: () => To(),
+	done: () => Do(),
 	new: () => {
-		co(), $(), Wr.stop(), B = "load", Di = "", Z();
+		uo(), $(), Wr.stop(), B = "load", ki = "", Z();
 	},
 	next: () => {
-		if (U || H === "explore" && pi !== K + 1) H === "explore" && U ? (U = null, Z()) : Ua();
+		if (U || H === "explore" && hi !== K + 1) H === "explore" && U ? (U = null, Z()) : Ga();
 		else if (H === "retry" || H === "explore") {
-			let e = pi;
-			Oa(), V = e, Na();
-		} else Na();
+			let e = hi;
+			Aa(), V = e, Fa();
+		} else Fa();
 	},
-	show: Ia,
+	show: Ra,
 	best: () => {
-		$(), U = "best", hi = null;
-		let e = zi();
-		e && I(Bi(e)), Z();
+		$(), U = "best", _i = null;
+		let e = Vi();
+		e && I(Hi(e)), Z();
 	},
-	retry: La,
+	retry: za,
 	hint: () => {
-		gi = Math.min(2, gi + 1), Z();
+		vi = Math.min(2, vi + 1), Z();
 	},
 	undo: () => {
-		W = W.slice(0, G), G--, Wr.stop(), li("move"), G < 0 ? ka(za, !0) : Z();
+		W = W.slice(0, G), G--, Wr.stop(), di("move"), G < 0 ? ja(Va, !0) : Z();
 	},
-	prev: () => Fa(-1),
-	fwd: () => Fa(1),
+	prev: () => La(-1),
+	fwd: () => La(1),
 	first: () => {
-		$(), ka(0);
+		$(), ja(0);
 	},
 	last: () => {
-		$(), ka(R.moves.length);
+		$(), ja(R.moves.length);
 	},
-	auto: Pa,
+	auto: Ia,
 	opening: () => {
-		Wa(), Mi = !0, Z();
+		Ka(), Pi = !0, Z();
 	},
-	coaches: po,
-	stops: fo,
+	coaches: ho,
+	stops: mo,
 	x: () => {
-		co(), Z();
+		uo(), Z();
 	},
-	options: mo,
+	options: go,
 	flip: () => {
-		di.flip(), co(), Ki.delete(".pb[data-p=t]"), Z();
+		pi.flip(), uo(), Ji.delete(".pb[data-p=t]"), Z();
 	},
 	reset: () => {
-		co(), H = "idle", W = [];
+		uo(), H = "idle", W = [];
 		let e = Y.ply;
-		Wa();
-		let t = ki;
+		Ka();
+		let t = ji;
 		for (; t.kids[0] && t.ply < e;) t = t.kids[0];
-		Ya(t);
+		Za(t);
 	},
-	share: () => void ho(),
+	share: () => void _o(),
 	bot: () => {
-		co(), Pi = Pi ? null : new T(Y.fen).turn() === "w" ? "b" : "w", ja(Pi ? `You play ${Pi === "w" ? "Black" : "White"} from here` : "Free analysis"), Z();
+		uo(), Ii = Ii ? null : new T(Y.fen).turn() === "w" ? "b" : "w", Na(Ii ? `You play ${Ii === "w" ? "Black" : "White"} from here` : "Free analysis"), Z();
 	},
 	explore: () => {
-		Mi = !Mi, Z();
+		Pi = !Pi, Z();
 	},
 	toreview: () => {
 		let e = Math.min(Y.ply, R?.moves.length ?? 0), t = Y;
 		for (; t.up && R?.moves[t.ply - 1] !== t.m;) t = t.up;
-		Wr.stop(), z && (Oa(), ka(t.up || !e ? t.ply : 0, !0));
+		Wr.stop(), z && (Aa(), ja(t.up || !e ? t.ply : 0, !0));
 	},
-	tback: () => Ya(Y.up),
-	tfwd: () => Ya(Y.kids[0]),
-	recent: () => void wa(),
-	load: () => void Ta(),
+	tback: () => Za(Y.up),
+	tfwd: () => Za(Y.kids[0]),
+	recent: () => void Ea(),
+	load: () => void Da(),
 	dhint: () => {
 		J.hint++, Z();
 	},
@@ -5238,20 +5240,20 @@ var go = {
 		}), I(n), Z();
 	},
 	dagain: () => {
-		to(J.i), Z();
+		ro(J.i), Z();
 	},
 	dnext: () => {
 		let e = J;
-		if (e.i < e.list.length - 1) to(e.i + 1), Z();
+		if (e.i < e.list.length - 1) ro(e.i + 1), Z();
 		else {
 			let t = e.solved;
-			t === e.list.length && Aa(), ja(`${t} of ${e.list.length} solved`), go.back();
+			t === e.list.length && Ma(), Na(`${t} of ${e.list.length} solved`), vo.back();
 		}
 	},
 	dhint2: () => {
 		let e = J;
 		if (e.kind === "opening") {
-			e.arrows = new T(e.fen).moves({ verbose: !0 }).filter((e) => Ii.detectOpening([e.after])).slice(0, 3).map((e) => ({
+			e.arrows = new T(e.fen).moves({ verbose: !0 }).filter((e) => Ri.detectOpening([e.after])).slice(0, 3).map((e) => ({
 				from: e.from,
 				to: e.to,
 				tone: "green"
@@ -5259,7 +5261,7 @@ var go = {
 			return;
 		}
 		let t = e.fen;
-		Ba(t).then((n) => {
+		Ha(t).then((n) => {
 			let r = n && Wt(t, n.bestMoveSan);
 			r && J === e && e.fen === t && (e.arrows = [{
 				from: r.from,
@@ -5278,34 +5280,34 @@ var go = {
 			mk: null,
 			say: ["Take another try from here."],
 			arrows: []
-		}), Wr.stop(), Z(), new T(e.fen).turn() !== e.you && ao();
+		}), Wr.stop(), Z(), new T(e.fen).turn() !== e.you && so();
 	},
 	drestart: () => {
-		Wr.stop(), $a(J.kind);
+		Wr.stop(), to(J.kind);
 	},
-	dend: () => go.back()
+	dend: () => vo.back()
 };
-function _o(e) {
+function yo(e) {
 	let t = e.target;
 	if (t.classList.contains("shade")) {
-		co(), Z();
+		uo(), Z();
 		return;
 	}
 	let n = t.closest("[data-graph]");
 	if (n && R && z) {
 		let t = n.getBoundingClientRect();
-		$(), ka(Math.round(Math.min(1, Math.max(0, (e.clientX - t.left) / t.width)) * R.moves.length));
+		$(), ja(Math.round(Math.min(1, Math.max(0, (e.clientX - t.left) / t.width)) * R.moves.length));
 		return;
 	}
 	let r = t.closest("button,[data-hi]");
 	if (!r || r.disabled) return;
 	let i = r.dataset;
-	if (i.a) /^(gear|coaches|options)$/.test(i.a) && $(), go[i.a]?.();
-	else if (i.ply) $(), ka(+i.ply);
+	if (i.a) /^(gear|coaches|options)$/.test(i.a) && $(), vo[i.a]?.();
+	else if (i.ply) $(), ja(+i.ply);
 	else if (i.n) G = +i.n, I(W[G].m), U = null, Z();
-	else if (i.step) $(), q = +i.step, I(mi[q].m), Z();
+	else if (i.step) $(), q = +i.step, I(gi[q].m), Z();
 	else if (i.pv) {
-		let e = zi(), t = ia(e.m.after, e.after.pv, +i.pv + 1);
+		let e = Vi(), t = oa(e.m.after, e.after.pv, +i.pv + 1);
 		W = W.slice(0, G + 1), t.forEach((e) => W.push({
 			m: e,
 			before: null,
@@ -5315,14 +5317,14 @@ function _o(e) {
 		let n = G + 1;
 		G = W.length - 1, I(t[t.length - 1]);
 		for (let e = n; e < G; e++) W[e].cls = "Best";
-		Z(), Va(G);
+		Z(), Ua(G);
 	} else if (i.hi) {
-		let e = ea?.toks[+i.hi];
-		e && typeof e != "string" && (hi = hi === e.h ? null : e.h, Z());
-	} else if (i.side) Ti = i.side, xa = null, Z();
-	else if (i.topic) xa = xa === i.topic ? null : i.topic, Z();
-	else if (i.go) ka(+i.go);
-	else if (i.drill) $a(i.drill);
+		let e = na?.toks[+i.hi];
+		e && typeof e != "string" && (_i = _i === e.h ? null : e.h, Z());
+	} else if (i.side) Di = i.side, Ca = null, Z();
+	else if (i.topic) Ca = Ca === i.topic ? null : i.topic, Z();
+	else if (i.go) ja(+i.go);
+	else if (i.drill) to(i.drill);
 	else if (i.t) {
 		let e = (t) => {
 			if (t.id === +i.t) return t;
@@ -5332,15 +5334,15 @@ function _o(e) {
 			}
 			return null;
 		};
-		Ya(e(ki));
+		Za(e(ji));
 	} else if (i.line) {
-		let [e, t] = i.line.split(",").map(Number), n = ji[e].san.slice(0, t + 1);
+		let [e, t] = i.line.split(",").map(Number), n = Ni[e].san.slice(0, t + 1);
 		for (let e of n) {
 			let t = new T(Y.fen).move(e), n = Y.kids.find((e) => e.m.san === t.san);
 			if (n) Y = n;
 			else {
 				let e = {
-					id: Ai++,
+					id: Mi++,
 					m: t,
 					fen: t.after,
 					up: Y,
@@ -5351,66 +5353,66 @@ function _o(e) {
 				Y.kids.push(e), Y = e;
 			}
 		}
-		I(Y.m), ji = [], Ja(), Z();
+		I(Y.m), Ni = [], Xa(), Z();
 	} else if (i.ex) {
 		let e = new T(Y.fen).move(i.ex);
-		I(e), Ka(e);
+		I(e), Ja(e);
 	} else if (i.gm) {
-		let e = Ei[+i.gm], t = (qr("chess-username") ?? "").toLowerCase();
-		Ea(e.pgn, e.white.username.toLowerCase() === t ? "w" : "b");
+		let e = Oi[+i.gm], t = (qr("chess-username") ?? "").toLowerCase();
+		Oa(e.pgn, e.white.username.toLowerCase() === t ? "w" : "b");
 	} else if (i.tg) {
 		let e = i.tg;
 		if (N[e] = !N[e], Zr(), e === "voice" && !N.voice) try {
 			speechSynthesis.cancel();
 		} catch {}
-		lo(), vo();
-	} else i.stop ? (N.stops = N.stops.includes(i.stop) ? N.stops.filter((e) => e !== i.stop) : [...N.stops, i.stop], Zr(), fo()) : i.coach && (N.coach = i.coach, Zr(), Ki.delete(".coach"), Ki.delete(".pane"), co(), Z());
+		fo(), bo();
+	} else i.stop ? (N.stops = N.stops.includes(i.stop) ? N.stops.filter((e) => e !== i.stop) : [...N.stops, i.stop], Zr(), mo()) : i.coach && (N.coach = i.coach, Zr(), Ji.delete(".coach"), Ji.delete(".pane"), uo(), Z());
 }
-function vo() {
+function bo() {
 	X(".ev").style.visibility = N.bar === "off" ? "hidden" : "", R && z && Z();
 }
-function yo(e) {
+function xo(e) {
 	let t = e.target, n = t.dataset?.sel;
 	if (n) {
 		if (N[n] = typeof Yr[n] == "number" ? +t.value : t.value, Zr(), n === "depth" && R) {
-			co(), Ea(R.pgn, R.you);
+			uo(), Oa(R.pgn, R.you);
 			return;
 		}
-		lo(), vo();
+		fo(), bo();
 	}
 }
-function bo(e) {
+function So(e) {
 	if (!L || e.metaKey || e.ctrlKey || e.altKey) return;
 	let t = e.composedPath()[0];
 	if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) && e.key !== "Escape") return;
 	let n = L.querySelector(".shade");
 	if (e.key === "Escape") {
-		e.preventDefault(), e.stopPropagation(), n ? (co(), Z()) : go.back();
+		e.preventDefault(), e.stopPropagation(), n ? (uo(), Z()) : vo.back();
 		return;
 	}
 	if (n) return;
 	let r = e.key;
 	if (e.stopPropagation(), B === "rev") {
-		if (r === "ArrowLeft") Fa(-1);
-		else if (r === "ArrowRight") Fa(1);
-		else if (r === "ArrowUp") go.first();
-		else if (r === "ArrowDown") go.last();
-		else if (r === " " && t.tagName !== "BUTTON") go.next();
+		if (r === "ArrowLeft") La(-1);
+		else if (r === "ArrowRight") La(1);
+		else if (r === "ArrowUp") vo.first();
+		else if (r === "ArrowDown") vo.last();
+		else if (r === " " && t.tagName !== "BUTTON") vo.next();
 		else return;
 		e.preventDefault();
 	} else if (B === "ana") {
-		if (r === "ArrowLeft") Ya(Y.up);
-		else if (r === "ArrowRight") Ya(Y.kids[0]);
+		if (r === "ArrowLeft") Za(Y.up);
+		else if (r === "ArrowRight") Za(Y.kids[0]);
 		else return;
 		e.preventDefault();
 	}
 }
-function xo(e) {
+function Co(e) {
 	let t = 0, n = 0, r = !1, i = !1;
 	e.addEventListener("pointerdown", (e) => {
 		B === "rev" && (r = !0, i = !1, t = e.clientX, n = 0);
 	}), addEventListener("pointermove", (e) => {
-		if (!(!r || !L)) for (n += e.clientX - t, t = e.clientX; Math.abs(n) > 46;) i = !0, Fa(n > 0 ? -1 : 1), n -= Math.sign(n) * 46;
+		if (!(!r || !L)) for (n += e.clientX - t, t = e.clientX; Math.abs(n) > 46;) i = !0, La(n > 0 ? -1 : 1), n -= Math.sign(n) * 46;
 	}), addEventListener("pointerup", () => {
 		r = !1;
 	}), addEventListener("pointercancel", () => {
@@ -5419,7 +5421,7 @@ function xo(e) {
 		i &&= (e.stopPropagation(), !1);
 	}, !0);
 }
-function So(e) {
+function wo(e) {
 	let t = 0, n = !1, r = 0;
 	e.addEventListener("pointerdown", (i) => {
 		!i.target.closest(".bub") || matchMedia("(min-width:900px)").matches || (n = !0, t = i.clientY, r = 0, e.style.transition = "none");
@@ -5427,28 +5429,28 @@ function So(e) {
 		if (!n || !L) return;
 		r = i.clientY - t;
 		let a = X(".bub").offsetHeight - 24;
-		e.style.transform = `translateY(${Math.max(0, Math.min(a, (Si ? a : 0) + r))}px)`;
+		e.style.transform = `translateY(${Math.max(0, Math.min(a, (wi ? a : 0) + r))}px)`;
 	});
 	let i = () => {
-		!n || !L || (n = !1, e.style.transition = "", Math.abs(r) > 24 ? Si = r > 0 : Si && Math.abs(r) < 5 && (Si = !1), e.style.transform = Si ? `translateY(${X(".bub").offsetHeight - 24}px)` : "");
+		!n || !L || (n = !1, e.style.transition = "", Math.abs(r) > 24 ? wi = r > 0 : wi && Math.abs(r) < 5 && (wi = !1), e.style.transform = wi ? `translateY(${X(".bub").offsetHeight - 24}px)` : "");
 	};
 	addEventListener("pointerup", i), addEventListener("pointercancel", i);
 }
-function Co(e = {}) {
-	L || (fi = e.onClose, Ki.clear(), xi = "", Wi(), di.dots = e.dots ?? !0, di.coords = e.coords ?? !0, L.addEventListener("pointerdown", ci), L.addEventListener("change", yo), addEventListener("resize", wo), X(".ev").style.visibility = N.bar === "off" ? "hidden" : "", xr(), e.pgn ? Ea(e.pgn, e.you ?? null) : (R = null, z = null, B = "load", Di = "", Z()), L.tabIndex = -1, L.focus({ preventScroll: !0 }));
+function To(e = {}) {
+	L || (mi = e.onClose, Ji.clear(), Ci = "", Ki(), pi.dots = e.dots ?? !0, pi.coords = e.coords ?? !0, L.addEventListener("pointerdown", ui), L.addEventListener("change", xo), addEventListener("resize", Eo), X(".ev").style.visibility = N.bar === "off" ? "hidden" : "", xr(), e.pgn ? Oa(e.pgn, e.you ?? null) : (R = null, z = null, B = "load", ki = "", Z()), L.tabIndex = -1, L.focus({ preventScroll: !0 }));
 }
-var wo = () => {
-	L && (Ki.delete(".strip"), Z());
+var Eo = () => {
+	L && (Ji.delete(".strip"), Z());
 };
-function To() {
+function Do() {
 	if (!L) return;
-	$(), yi++, Vr(), Wr.kill();
+	$(), xi++, Vr(), Wr.kill();
 	try {
 		speechSynthesis.cancel();
 	} catch {}
-	let e = L, t = ui;
-	L = null, removeEventListener("keydown", bo, !0), removeEventListener("resize", wo), e.classList.add("bye"), setTimeout(() => t.remove(), 240), fi?.();
+	let e = L, t = fi;
+	L = null, removeEventListener("keydown", So, !0), removeEventListener("resize", Eo), e.classList.add("bye"), setTimeout(() => t.remove(), 240), mi?.();
 }
-var Eo = () => !!L;
+var Oo = () => !!L;
 //#endregion
-export { To as close, Eo as isOpen, Co as open };
+export { Do as close, Oo as isOpen, To as open };
