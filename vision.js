@@ -1,11 +1,11 @@
 /* vision.js: reads a chess position from a screenshot, entirely in the browser.
-   1. finds the 8x8 grid from the alternating edges between squares,
+   1. finds the 8x8 grid from the 49 points where four squares meet, light and dark on opposite corners,
    2. separates each piece from its square's own colour,
    3. tells white from black by brightness,
    4. names the piece by matching its silhouette against open-licensed piece sets
       (cburnett, merida, mpchess: GPL; chessnut: Apache 2.0; fantasy, celtic, spatial: MIT). */
 (function(){
-const N=32,G=16,TYPES='pnbrqk';
+const N=32,G=16,LIMIT=64,TYPES='pnbrqk';
 let TPL=null;
 
 /* ---------- silhouettes and features ---------- */
@@ -55,31 +55,97 @@ async function templateFromImage(img){
   return features(fillHoles(m));
 }
 
-/* ---------- finding the board ---------- */
-function lineScores(L,W,H,dir,a0,a1){ // dir 'x': one score per column, summed over rows a0..a1
-  const n=dir==='x'?W:H,C=new Float32Array(n);
-  for(let i=0;i<n-1;i++){let p=0,q=0;
-    for(let j=a0;j<a1;j++){const d=dir==='x'?L[j*W+i+1]-L[j*W+i]:L[(i+1)*W+j]-L[i*W+j];if(d>6)p+=d;else if(d<-6)q-=d}
-    C[i]=Math.sqrt(p*q)}
-  return C;
+/* ---------- finding the board ----------
+   Where four squares meet, opposite corners match and neighbours differ. A board has 49 such points in an even grid, and
+   their pattern flips from one to the next. That survives pieces, arrows, highlights, tight crops, and menus over part of
+   the board, and it needs very little contrast. */
+const CH=[(r,g,b)=>.299*r+.587*g+.114*b,(r,g,b)=>r-b,(r,g,b)=>g-(r+b)/2]; // brightness first, then two colour differences
+function canvasOf(src,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(src,0,0,w,h);return{c,x,w,h}}
+function integral(v,d){ // running sums, so any block's average takes four lookups
+  const W=v.w,H=v.h,out=CH.map(()=>new Float64Array((W+1)*(H+1)));
+  CH.forEach((f,ch)=>{const I=out[ch];for(let y=0;y<H;y++){let row=0;for(let x=0;x<W;x++){const p=(y*W+x)*4;row+=f(d[p],d[p+1],d[p+2]);I[(y+1)*(W+1)+x+1]=I[y*(W+1)+x+1]+row}}});
+  return out;
 }
-function search(C,len,sMin,sMax,oMin=0,oMax=len){
-  const pk=x=>{const i=Math.round(x);return Math.max(C[i-1]||0,C[i]||0,C[i+1]||0)};
-  let best=null;
-  for(let s=sMin;s<=sMax;s+=.25)for(let o=Math.max(0,Math.floor(oMin));o+8*s<len&&o<=oMax;o++){
-    let on=0,off=0;for(let k=1;k<8;k++)on+=pk(o+k*s);for(let k=0;k<8;k++)off+=pk(o+(k+.5)*s);
-    const sc=on/7-off/8;if(!best||sc>best.sc)best={o,s,sc}}
+/* how strongly each point looks like a meeting of four squares: -1..1, the sign says which way round */
+function crossings(I,W,H,gap,size){
+  const M=new Float32Array(W*H),w1=W+1,q=1/(size*size),e=gap+size;
+  for(let y=e;y<=H-e;y++){
+    const a=(y-e)*w1,b=(y-gap)*w1,c=(y+gap)*w1,f=(y+e)*w1;
+    for(let x=e;x<=W-e;x++){
+      const l=x-e,m=x-gap,n=x+gap,r=x+e;
+      const tl=(I[b+m]-I[b+l]-I[a+m]+I[a+l])*q,tr=(I[b+r]-I[b+n]-I[a+r]+I[a+n])*q,bl=(I[f+m]-I[f+l]-I[c+m]+I[c+l])*q,br=(I[f+r]-I[f+n]-I[c+r]+I[c+n])*q;
+      const d=(tl+br-tr-bl)/2,ad=Math.abs(d),odd=(Math.abs(tl-br)+Math.abs(tr-bl))/2,v=(ad-.8*odd)/(ad+3);
+      if(v>0&&y<H&&x<W)M[y*W+x]=d>0?v:-v;
+    }}
+  return M;
+}
+function gridSearch(M,W,H,sMin,sMax,step,best){
+  const R=new Float32Array(W*H);
+  for(let s=sMin;s<=sMax;s+=step){
+    const xs=[],ys=[];for(let k=0;k<7;k++){xs.push(Math.round(k*s));ys.push(Math.round(k*s)*W)}
+    const xm=W-xs[6],ym=H-ys[6]/W;if(xm<1||ym<1)break;
+    for(let y=0;y<H;y++){const o=y*W;for(let x=0;x<xm;x++){const p=o+x;R[p]=M[p]-M[p+xs[1]]+M[p+xs[2]]-M[p+xs[3]]+M[p+xs[4]]-M[p+xs[5]]+M[p+xs[6]]}}
+    for(let y=0;y<ym;y++){const o=y*W;for(let x=0;x<xm;x++){const p=o+x,v=Math.abs(R[p]-R[p+ys[1]]+R[p+ys[2]]-R[p+ys[3]]+R[p+ys[4]]-R[p+ys[5]]+R[p+ys[6]])/49;
+      if(v>best.score){best.score=v;best.x=x;best.y=y;best.s=s;best.W=W}}}
+  }
   return best;
 }
-function findBoard(L,W,H){
-  const md=Math.min(W,H);
-  let cx=search(lineScores(L,W,H,'x',0,H),W,md*.22/8,md/8);if(!cx)return null;
-  let cy=search(lineScores(L,W,H,'y',cx.o,Math.min(W,Math.round(cx.o+8*cx.s))),H,cx.s*.97,cx.s*1.03);if(!cy)return null;
-  for(let it=0;it<2;it++){
-    cx=search(lineScores(L,W,H,'x',cy.o,Math.min(H,Math.round(cy.o+8*cy.s))),W,cy.s*.97,cy.s*1.03,cx.o-cx.s,cx.o+cx.s)||cx;
-    cy=search(lineScores(L,W,H,'y',cx.o,Math.min(W,Math.round(cx.o+8*cx.s))),H,cx.s*.97,cx.s*1.03,cy.o-cy.s,cy.o+cy.s)||cy;
+function locate(src,w,h,chans){ // the best grid at any size, in fractions of the image width
+  const top={score:0};let k=Math.min(1,900/Math.max(w,h));
+  for(;;k/=1.6){
+    const W=Math.round(w*k),H=Math.round(h*k);if(Math.min(W,H)<62)break;
+    const v=canvasOf(src,W,H),I=integral(v,v.x.getImageData(0,0,W,H).data);
+    for(const ch of chans){const was=top.score;gridSearch(crossings(I[ch],W,H,1,2),W,H,9.5,16,.2,top);if(top.score>was){top.ch=ch}}
+    if(Math.min(W,H)/6.2<16)break;
   }
-  return{x:cx.o,y:cy.o,s:(cx.s+cy.s)/2,score:Math.min(cx.sc,cy.sc)};
+  return top.score?{score:top.score,ch:top.ch,x:top.x/top.W,y:top.y/top.W,s:top.s/top.W}:top;
+}
+function solve(A,b){ // small linear system
+  const n=b.length;for(let i=0;i<n;i++){let p=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[p][i]))p=r;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];if(Math.abs(A[i][i])<1e-9)return null;
+    for(let r=0;r<n;r++)if(r!==i){const f=A[r][i]/A[i][i];if(f){for(let c=i;c<n;c++)A[r][c]-=f*A[i][c];b[r]-=f*b[i]}}}
+  return b.map((v,i)=>v/A[i][i]);
+}
+const mapPt=(P,u,v)=>{const z=P[6]*u+P[7]*v+1;return[(P[0]*u+P[1]*v+P[2])/z,(P[3]*u+P[4]*v+P[5])/z]};
+function fit(pts,full){ // straight grid (3 numbers), or a tilted one for photos (8 numbers)
+  const n=full?8:3,A=[...Array(n)].map(()=>Array(n).fill(0)),b=Array(n).fill(0),add=(r,t)=>{for(let i=0;i<n;i++){b[i]+=r[i]*t;for(let j=0;j<n;j++)A[i][j]+=r[i]*r[j]}};
+  for(const[u,v,x,y]of pts)if(full){add([u,v,1,0,0,0,-u*x,-v*x],x);add([0,0,0,u,v,1,-u*y,-v*y],y)}else{add([u,1,0],x);add([v,0,1],y)}
+  const r=solve(A,b);return r&&(full?r:[r[0],0,r[1],0,r[0],r[2],0,0]);
+}
+function refine(src,w,h,g){ // pin down each crossing, then fit the grid through them
+  const s0=g.s*w,k=Math.min(1,48/s0),W=Math.round(w*k),H=Math.round(h*k),v=canvasOf(src,W,H),I=integral(v,v.x.getImageData(0,0,W,H).data)[g.ch];
+  const s=g.s*W,size=Math.max(2,Math.round(s*.16)),M=crossings(I,W,H,0,size);let P=[s,0,g.x*W-s,0,s,g.y*W-s,0,0],sign=0,used=[],miss=1;
+  for(let j=1;j<8;j++)for(let i=1;i<8;i++){const[x,y]=mapPt(P,i,j);const R=Math.ceil(s*.2);let hi=0,lo=0;for(let b=Math.max(0,Math.round(y)-R);b<=Math.min(H-1,Math.round(y)+R);b++)for(let a=Math.max(0,Math.round(x)-R);a<=Math.min(W-1,Math.round(x)+R);a++){const q=M[b*W+a];if(q>hi)hi=q;if(q<lo)lo=q}sign+=(hi+lo)*((i+j)%2?-1:1)}
+  for(let it=0;it<4;it++){
+    const pts=[],R=Math.ceil(s*(it?.16:.24));
+    for(let j=1;j<8;j++)for(let i=1;i<8;i++){const[cx,cy]=mapPt(P,i,j),sg=((i+j)%2?-1:1)*Math.sign(sign);let m=0;
+      for(let y=Math.max(0,Math.round(cy)-R);y<=Math.min(H-1,Math.round(cy)+R);y++)for(let x=Math.max(0,Math.round(cx)-R);x<=Math.min(W-1,Math.round(cx)+R);x++){const q=M[y*W+x]*sg;if(q>m)m=q}
+      if(m<.25)continue;let sx=0,sy=0,sw=0;
+      for(let y=Math.max(0,Math.round(cy)-R);y<=Math.min(H-1,Math.round(cy)+R);y++)for(let x=Math.max(0,Math.round(cx)-R);x<=Math.min(W-1,Math.round(cx)+R);x++){const q=M[y*W+x]*sg-m*.8;if(q>0){sx+=q*x;sy+=q*y;sw+=q}}
+      pts.push([i,j,sx/sw,sy/sw])}
+    if(pts.length<12)return null;
+    const trial=full=>{let F=fit(pts,full),keep=pts;for(let t=0;t<3&&F;t++){const e=pts.map(p=>{const[x,y]=mapPt(F,p[0],p[1]);return Math.hypot(x-p[2],y-p[3])}),lim=Math.max(s*.03,2.5*med(e));keep=pts.filter((p,q)=>e[q]<=lim);if(keep.length<12)return null;F=fit(keep,full)}
+      if(!F)return null;const e=med(pts.map(p=>{const[x,y]=mapPt(F,p[0],p[1]);return Math.hypot(x-p[2],y-p[3])}));return{F,e,keep}};
+    const flat=trial(false),tilt=pts.length>=24?trial(true):null,use=flat&&(!tilt||flat.e<s*.022)?flat:tilt;if(!use)return null;
+    P=use.F;used=use.keep;miss=use.e/s;
+  }
+  // a grid can lock on one square off: keep whichever position has the most crossings
+  const hits=(a,b)=>{let t=0;for(let j=1;j<8;j++)for(let i=1;i<8;i++){const[x,y]=mapPt(P,i+a,j+b),X=Math.round(x),Y=Math.round(y);if(X>1&&Y>1&&X<W-2&&Y<H-2){let m=0;const sg=((i+a+j+b)%2?-1:1)*Math.sign(sign);for(let q=-1;q<2;q++)for(let e=-1;e<2;e++)m=Math.max(m,M[(Y+q)*W+X+e]*sg);if(m>.3)t++}}return t};
+  let n=hits(0,0),sa=0,sb=0;for(const a of[-1,0,1])for(const b of[-1,0,1]){const t=hits(a,b);if(t>n+2){n=t;sa=a;sb=b}}
+  if(sa||sb){const z=P[6]*sa+P[7]*sb+1;P=[P[0],P[1],P[0]*sa+P[1]*sb+P[2],P[3],P[4],P[3]*sa+P[4]*sb+P[5],P[6],P[7]].map(x=>x/z)}
+  return{P:P.map((x,i)=>i<6?x/k:x),n,miss};
+}
+function findBoard(src,w,h){
+  let g=locate(src,w,h,[0]);
+  if(g.score<.5){const c=locate(src,w,h,[1,2]);if(c.score>g.score)g=c}
+  let at={src,g};
+  if(g.score<.42)for(const a of[-.06,.06,-.12,.12]){ // a photo taken at an angle
+    const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.translate(w/2,h/2);x.rotate(a);x.drawImage(src,-w/2,-h/2);
+    const t=locate(c,w,h,[0]);if(t.score>at.g.score+.05)at={src:c,g:t}}
+  if(at.g.score<.24)return null;
+  const f=refine(at.src,w,h,at.g);if(!f||f.miss>.09)return null;
+  
+  const o=mapPt(f.P,0,0),e=mapPt(f.P,8,8);
+  return{src:at.src,P:f.P,score:at.g.score,n:f.n,miss:f.miss,box:{x:o[0],y:o[1],size:(e[0]-o[0]+e[1]-o[1])/2}};
 }
 
 /* ---------- reading the squares ---------- */
@@ -89,49 +155,67 @@ async function read(blob){
   let bmp;
   try{bmp=await createImageBitmap(blob)}catch(e){ // some browsers decode certain formats only through an <img>
     const url=URL.createObjectURL(blob);try{const im=new Image();im.src=url;await im.decode();bmp=im}catch(e2){throw new Error('decode')}finally{setTimeout(()=>URL.revokeObjectURL(url),0)}}
-  const k=Math.min(1,800/Math.max(bmp.width,bmp.height));
-  const W=Math.round(bmp.width*k),H=Math.round(bmp.height*k),c=document.createElement('canvas');c.width=W;c.height=H;
-  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,W,H);
-  const d=x.getImageData(0,0,W,H).data,L=new Float32Array(W*H);
-  for(let i=0;i<W*H;i++)L[i]=.299*d[i*4]+.587*d[i*4+1]+.114*d[i*4+2];
-  const B=findBoard(L,W,H);if(!B||B.score<8)throw new Error('no board');
-  // the 64 squares at 32x32 each, cut from the full-resolution image
-  const t=document.createElement('canvas');t.width=t.height=8*N;const tx=t.getContext('2d',{willReadFrequently:true});
-  tx.imageSmoothingQuality='high';tx.drawImage(bmp,B.x/k,B.y/k,8*B.s/k,8*B.s/k,0,0,8*N,8*N);
-  const D=tx.getImageData(0,0,8*N,8*N).data,px=(r,c,x,y)=>((r*N+y)*8*N+c*N+x)*4;
+  const k=Math.min(1,2200/Math.max(bmp.width,bmp.height)),W=Math.round(bmp.width*k),H=Math.round(bmp.height*k),full=canvasOf(bmp,W,H);
+  const B=findBoard(full.c,W,H);if(!B)throw new Error('no board');
+  // the 64 squares at 32x32 each, following the grid; parts cut off by a crop take the nearest pixels
+  const src=(B.src===full.c?full.x:B.src.getContext('2d')).getImageData(0,0,W,H).data,D=new Float32Array(64*N*N*4),px=(r,c,x,y)=>((r*N+y)*8*N+c*N+x)*4,Q=Math.max(1,Math.min(5,Math.round(B.box.size/8/N)));
+  for(let y=0;y<8*N;y++)for(let x=0;x<8*N;x++){let r=0,g=0,b=0;
+    for(let a=0;a<Q;a++)for(let e=0;e<Q;e++){const[u,v]=mapPt(B.P,(x+(e+.5)/Q)/N,(y+(a+.5)/Q)/N),p=(Math.max(0,Math.min(H-1,Math.floor(v)))*W+Math.max(0,Math.min(W-1,Math.floor(u))))*4;r+=src[p];g+=src[p+1];b+=src[p+2]}
+    const p=(y*8*N+x)*4,q=Q*Q;D[p]=r/q;D[p+1]=g/q;D[p+2]=b/q}
+  B.box.x/=k;B.box.y/=k;B.box.size/=k;
   const tiles=[];
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const ring=[[],[],[]];for(let i=1;i<N-1;i++)for(const[xx,yy]of[[i,1],[i,2],[i,N-2],[i,N-3],[1,i],[2,i],[N-2,i],[N-3,i]]){const p=px(r,c,xx,yy);for(let ch=0;ch<3;ch++)ring[ch].push(D[p+ch])}
-    const bg=ring.map(med);let pick=null;
+    const bg=ring.map(med),off=ring[0].map((v,q)=>Math.hypot(v-bg[0],ring[1][q]-bg[1],ring[2][q]-bg[2])).sort((a,b)=>a-b);
+    tiles.push({r,c,bg,grain:off[off.length*.75|0],area:0});
+  }
+  const grain=med(tiles.map(t=>t.grain)); // wood and marble boards are busy: a piece has to stand out more there
+  const cut=(t,plain)=>{const{r,c,bg}=t;let pick=null;
     for(const thr of[42,26]){ // a strict and a loose cut; keep whichever looks more like a real piece
-      const m=new Uint8Array(N*N),lum=[];
-      for(let y=2;y<N-2;y++)for(let xx=2;xx<N-2;xx++){const p=px(r,c,xx,y),dd=Math.hypot(D[p]-bg[0],D[p+1]-bg[1],D[p+2]-bg[2]);if(dd>thr)m[y*N+xx]=1}
-      const sil=closeFill(keepMain(m));let area=0;
-      for(let i=0;i<N*N;i++)if(sil[i]){area++;const y=(i/N)|0,xx=i%N,p=px(r,c,xx,y);lum.push(.299*D[p]+.587*D[p+1]+.114*D[p+2])}
+      const m=new Uint8Array(N*N),lum=[],th=Math.max(thr,grain*2+8);let col=0,cn=0;
+      for(let y=2;y<N-2;y++)for(let xx=2;xx<N-2;xx++){const p=px(r,c,xx,y),dd=Math.hypot(D[p]-bg[0],D[p+1]-bg[1],D[p+2]-bg[2]);if(dd>th&&!(plain&&Math.max(D[p],D[p+1],D[p+2])-Math.min(D[p],D[p+1],D[p+2])>52))m[y*N+xx]=1}
+      const sil=closeFill(keepMain(m));let area=0,sum=0;
+      for(let i=0;i<N*N;i++)if(sil[i]){area++;const y=(i/N)|0,xx=i%N,p=px(r,c,xx,y),v=.299*D[p]+.587*D[p+1]+.114*D[p+2];lum.push(v);sum+=v;col+=Math.max(D[p],D[p+1],D[p+2])-Math.min(D[p],D[p+1],D[p+2]);cn++}
       const a=area/(N*N);if(a<.07)continue;
       const f=features(sil),best={};for(const tp of TPL){const dd=dist(f,tp.f);if(best[tp.ty]==null||dd<best[tp.ty])best[tp.ty]=dd}
       const rank=Object.entries(best).sort((x,y)=>x[1]-y[1]);
-      if(!pick||rank[0][1]<pick.rank[0][1])pick={area:a,lum:med(lum),hiF:lum.filter(v=>v>185).length/lum.length,loF:lum.filter(v=>v<75).length/lum.length,rank};
+      if(!pick||rank[0][1]<pick.rank[0][1])pick={area:a,mean:sum/area,tint:col/cn,hiF:lum.filter(v=>v>185).length/lum.length,loF:lum.filter(v=>v<75).length/lum.length,rank};
     }
-    tiles.push({r,c,bg,...(pick||{area:0})});
-  }
+    return pick};
+  for(const t of tiles)Object.assign(t,cut(t,false)||{});
+  // most piece sets are black, white and grey: then anything strongly coloured is an arrow, a highlight or a badge
+  const tints=tiles.filter(t=>t.rank&&t.rank[0][1]<32).map(t=>t.tint);
+  if(tints.length&&med(tints)<40)for(const t of tiles)if(t.rank){const u=cut(t,true);delete t.rank;t.area=0;if(u)Object.assign(t,u)}
+  for(const t of tiles)if(t.rank&&t.rank[0][1]>LIMIT)delete t.rank; // looks like no piece at all: part of a menu or an arrow
   // light and dark square colours, to spot highlighted (last move) squares and to check it really is a board
   const bl=(t)=>.299*t.bg[0]+.587*t.bg[1]+.114*t.bg[2],sqA=tiles.filter(t=>(t.r+t.c)%2===0),sqB=tiles.filter(t=>(t.r+t.c)%2);
-  const la=med(sqA.map(bl)),lb=med(sqB.map(bl));if(Math.abs(la-lb)<8)throw new Error('no board');
+  const mid=set=>[0,1,2].map(ch=>med(set.map(u=>u.bg[ch]))),mA=mid(sqA),mB=mid(sqB);if(Math.hypot(mA[0]-mB[0],mA[1]-mB[1],mA[2]-mB[2])<8)throw new Error('no board');
   const ref=t=>{const set=(t.r+t.c)%2?sqB:sqA;return[0,1,2].map(ch=>med(set.map(u=>u.bg[ch])))};
   for(const t of tiles){const rf=ref(t);t.hi=Math.hypot(t.bg[0]-rf[0],t.bg[1]-rf[1],t.bg[2]-rf[2])>28}
+  // white or black: pieces fall into a bright and a dark group, wherever the split lies (dimmed screens included)
+  const mean=tiles.filter(t=>t.rank).map(t=>t.mean).sort((a,b)=>a-b);let split=null,bestV=0;
+  for(let i=1;i<mean.length;i++){const a=mean.slice(0,i),b=mean.slice(i),A=a.reduce((x,y)=>x+y,0)/a.length,Z=b.reduce((x,y)=>x+y,0)/b.length,v=a.length*b.length*(Z-A)**2;if(v>bestV){bestV=v;split=Z-A>Math.max(28,.3*Z)?(a[i-1]+b[0])/2:null}}
+  const shade=t=>split!=null?(t.mean>split?'w':'b'):t.hiF>=.3||t.hiF>t.loF?'w':'b';
   // name each piece
   const out=[];
   for(const t of tiles){
     if(!t.rank){out.push(null);continue}
     const rank=t.rank;
-    out.push({r:t.r,c:t.c,color:t.hiF>=.2||t.hiF>t.loF?'w':'b',rank,type:rank[0][0],hi:t.hi});
+    out.push({r:t.r,c:t.c,color:shade(t),rank,type:rank[0][0],hi:t.hi});
   }
   const ps=out.filter(Boolean);
   // board orientation: white's pieces (pawns first) should sit lower than black's
   const avg=(col,pawns)=>{const a=ps.filter(p=>p.color===col&&(!pawns||p.type==='p'));return a.length?a.reduce((s,p)=>s+p.r,0)/a.length:null};
   let aw=avg('w',true),ab=avg('b',true);if(aw==null||ab==null){aw=avg('w');ab=avg('b')}
-  const flipped=aw!=null&&ab!=null&&aw<ab;
+  let flipped=aw!=null&&ab!=null&&aw<ab;
+  // with few pawns to go by, the printed rank numbers settle it: 8 has clearly more ink than 1
+  const pawns=ps.filter(p=>p.type==='p'),sure=pawns.filter(p=>p.color==='w').length>2&&pawns.filter(p=>p.color==='b').length>2&&Math.abs(aw-ab)>1.6;
+  const gap=Math.hypot(mA[0]-mB[0],mA[1]-mB[1],mA[2]-mB[2]),K=30;
+  const label=(row,right)=>{const bgT=tiles[row*8+(right?7:0)].bg,m=[];let n=0,x0=K,x1=-1,y0=K,y1=-1;
+    for(let y=0;y<K;y++)for(let i=0;i<K;i++){const f=(i+.5)/K*.3+.015,[u,v]=mapPt(B.P,right?8-f:f,row+(y+.5)/K*.34+.015),p=(Math.max(0,Math.min(H-1,Math.floor(v)))*W+Math.max(0,Math.min(W-1,Math.floor(u))))*4;
+      const q=Math.min(1,Math.hypot(src[p]-bgT[0],src[p+1]-bgT[1],src[p+2]-bgT[2])/gap);if(q>.35){n+=q;x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,y);y1=Math.max(y1,y)}}
+    return x1<0||x1>K-3||y1>K-3||y1-y0<7?null:{n,h:y1-y0}};
+  if(!sure)for(const right of[false,true]){const top=label(0,right),low=label(7,right);if(top&&low&&Math.abs(top.h-low.h)<4&&Math.max(top.n,low.n)/Math.min(top.n,low.n)>1.25){flipped=low.n>top.n;break}}
   const rankOf=p=>flipped?p.r+1:8-p.r;
   // chess sense: one king a side, no pawns on the first or last rank
   for(const col of'wb'){const ks=ps.filter(p=>p.color===col&&p.type==='k').sort((a,b)=>a.rank[0][1]-b.rank[0][1]);
@@ -144,7 +228,7 @@ async function read(blob){
   const grid=[...Array(8)].map(()=>Array(8).fill(null));
   for(const p of ps){const rr=flipped?7-p.r:p.r,cc=flipped?7-p.c:p.c;grid[rr][cc]=p.color==='w'?p.type.toUpperCase():p.type}
   const placement=grid.map(row=>row.map(v=>v||'1').join('').replace(/1+/g,m=>m.length)).join('/');
-  return{placement,flipped,turn,pieces:ps.length,board:{x:B.x/k,y:B.y/k,size:8*B.s/k}};
+  return{placement,flipped,turn,pieces:ps.length,board:B.box,score:B.score,covered:B.n<38};
 }
 
 /* silhouettes of the open-licensed piece sets, built from their SVGs */

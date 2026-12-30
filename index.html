@@ -371,6 +371,7 @@ textarea::placeholder{font:13px/1.4 var(--font);color:var(--mute)}
       </div></div>
       <div class="btns"><button class="btn" id="edStart">Start position</button><button class="btn" id="edClear">Clear board</button></div>
       <p id="setMsg" aria-live="polite"></p>
+      <button class="btn" id="shotTurn" hidden>Upside down? Turn it around</button>
       <div class="sect"><h3>Import</h3>
         <label class="drop" id="drop"><input type="file" id="shot" accept="image/*" hidden><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></span><span class="tx"><b id="shotLbl">Read a screenshot</b><small>Tap to choose an image, or drop or paste one here. It's read on this device.</small></span></label>
         <textarea id="imp" placeholder="Paste a FEN, a PGN, or a Lichess or Chess.com analysis link" spellcheck="false" aria-label="Import text"></textarea>
@@ -1353,7 +1354,7 @@ function fenProblem(f){
   return null;
 }
 const PAL=['wk','wq','wr','wb','wn','wp','move','bk','bq','br','bb','bn','bp','x'];
-const say=(t,err)=>{const m=$('#setMsg');m.textContent=t;m.className=err?'err':''};
+const say=(t,err)=>{$('#shotTurn').hidden=true;const m=$('#setMsg');m.textContent=t;m.className=err?'err':''};
 function renderSetup(){
   if(!editing())return;
   setHTML($('#palette'),PAL.map(t=>`<button data-t="${t}" aria-pressed="${ed.tool===t}" aria-label="${t==='x'?'Eraser':t==='move'?'Move pieces':(t[0]==='w'?'White ':'Black ')+NAMES[t[1]]}">${t==='x'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':t==='move'?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>':glyph(t[1],t[0])}</button>`).join('')+'<span></span>');
@@ -1427,20 +1428,26 @@ drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over
 drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
 drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(f)readShot(f)});
 /* screenshots are read on this device by vision.js: no network, no account */
+let shot=null; // the last position read, so it can be turned around if White and Black sides were mistaken
+function putShot(r){
+  const rows=r.placement.split('/');
+  const at=sq=>{const f='abcdefgh'.indexOf(sq[0]),rk=8-+sq[1];let c=0;for(const ch of rows[rk]){if(/\d/.test(ch)){c+=+ch;if(c>f)return null}else{if(c===f)return ch;c++}}return null};
+  let cs='';if(at('e1')==='K'){if(at('h1')==='R')cs+='K';if(at('a1')==='R')cs+='Q'}if(at('e8')==='k'){if(at('h8')==='r')cs+='k';if(at('a8')==='r')cs+='q'}
+  edLoad(r.placement+' '+(r.turn||'w')+' '+(cs||'-')+' - 0 1');
+  if(st.flip!==r.flipped){st.flip=r.flipped;save()}render();
+  say(`Screenshot read: ${r.pieces} pieces. ${r.turn?`${r.turn==='w'?'White':'Black'} to move, going by the highlighted last move.`:'Set whose move it is.'} ${r.covered?'Part of the board was covered, so pieces there may be missing. ':''}Check the pieces and castling, then tap Analyze or Play.`);
+  shot=r;$('#shotTurn').hidden=false;
+}
+$('#shotTurn').addEventListener('click',()=>putShot({...shot,placement:[...shot.placement].reverse().join(''),flipped:!shot.flipped}));
 async function readShot(blob){
   say('Reading the screenshot…');$('#shotLbl').textContent='Reading…';$('#drop').classList.add('busy');
   try{
     if(!window.BoardVision)throw new Error('reader missing');
     const r=await BoardVision.read(blob);if(r.pieces<2)throw new Error('empty');
-    const g=new Chess();g.clear();const rows=r.placement.split('/');
-    const at=sq=>{const f='abcdefgh'.indexOf(sq[0]),rk=8-+sq[1];let c=0;for(const ch of rows[rk]){if(/\d/.test(ch)){c+=+ch;if(c>f)return null}else{if(c===f)return ch;c++}}return null};
-    let cs='';if(at('e1')==='K'){if(at('h1')==='R')cs+='K';if(at('a1')==='R')cs+='Q'}if(at('e8')==='k'){if(at('h8')==='r')cs+='k';if(at('a8')==='r')cs+='q'}
-    edLoad(r.placement+' '+(r.turn||'w')+' '+(cs||'-')+' - 0 1');
-    if(st.flip!==r.flipped){st.flip=r.flipped;save()}render();
-    say(`Screenshot read: ${r.pieces} pieces. ${r.turn?`${r.turn==='w'?'White':'Black'} to move, going by the highlighted last move.`:'Set whose move it is.'} Check the pieces and castling, then tap Analyze this or Play from here.`);
+    putShot(r);
   }catch(e){const m=e&&e.message;console.error('screenshot reader:',e);
     say(m==='decode'?'That image couldn\'t be opened. Try saving it as a PNG or JPEG screenshot and choosing it again.':
-      m==='no board'||m==='empty'?'Couldn\'t find a chessboard in that image. Use a screenshot that shows the whole board, without menus or arrows covering it.':
+      m==='empty'?'Found the board, but couldn\'t make out any pieces on it.':m==='no board'?'Couldn\'t find a chessboard in that image. Make sure the whole board is showing and most of it isn\'t covered by a menu.':
       `Something went wrong reading that image (${m||'unknown error'}). Try again, or try choosing the file instead of pasting.`,true)}
   $('#shotLbl').textContent='Read a screenshot';$('#drop').classList.remove('busy');
 }
