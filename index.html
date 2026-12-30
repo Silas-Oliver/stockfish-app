@@ -202,6 +202,7 @@ h3 button{border:0;background:none;color:var(--acc);font:600 13px Inter;cursor:p
 .empty{color:var(--mute);font-size:13px;margin:0}
 .chk2{display:flex;gap:12px;align-items:center;font-size:14px;min-height:46px;cursor:pointer;justify-content:space-between}
 .chk2 input{width:20px;height:20px;accent-color:var(--acc);flex:none}
+.chk2 select{flex:none;max-width:170px;margin:6px 0}
 .opts{display:grid;background:var(--bg);border-radius:12px;padding:0 14px}.opts .chk2+.chk2{border-top:1px solid var(--line)}
 .palette{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .palette button{aspect-ratio:1;border:0;border-radius:10px;background:var(--lt);cursor:pointer;display:grid;place-items:center;padding:4px;color:#2b2420;transition:background-color .15s,box-shadow .15s,transform .1s}
@@ -397,10 +398,18 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
         <label class="chk2">Classifications during a game<input type="checkbox" id="oClsP"></label>
         <label class="chk2">Evaluation bar during a game<input type="checkbox" id="oBarP"></label>
       </div></div>
-      <div class="sect"><h3>Engine</h3><div class="opts">
-        <label class="chk2">Think during your turn<input type="checkbox" id="oPon"></label>
-        <label class="chk2" id="netRow">Use the full network<input type="checkbox" id="oNet"></label></div>
-        <p class="note" id="netNote"></p><button class="btn" id="netGet" hidden>Download full network (95 MB)</button>
+      <div class="sect"><h3>Device resources</h3>
+        <div class="seg" id="resSet" role="group" aria-label="Device resources"><button data-v="saver">Saver</button><button data-v="auto">Balanced</button><button data-v="max">Maximum</button></div>
+        <p class="note" id="resNote"></p>
+        <div class="opts">
+        <label class="chk2">Processor cores<select id="rCores"></select></label>
+        <label class="chk2">Memory<select id="rHash"><option value="0">Automatic</option><option value="16">16 MB</option><option value="32">32 MB</option><option value="64">64 MB</option><option value="128">128 MB</option><option value="256">256 MB</option></select></label>
+        <label class="chk2">Analyze each position<select id="rIdle"><option value="5">For 5 seconds</option><option value="10">For 10 seconds</option><option value="30">For 30 seconds</option><option value="60">For 1 minute</option><option value="0">Until I move on</option></select></label>
+        <label class="chk2">Think during your turn<input type="checkbox" id="oPon"></label></div>
+      </div>
+      <div class="sect"><h3>Engine</h3><div class="opts" id="netRow">
+        <label class="chk2">Use the full network<input type="checkbox" id="oNet"></label></div>
+        <p class="note" id="netNote"></p><button class="btn" id="netGet" hidden>Download full network (95 MB)</button><button class="btn" id="netDel" hidden>Remove full network (frees 95 MB)</button>
       </div>
       <div class="sect"><h3>Copy</h3>
         <div class="btns"><button class="btn" id="copyFen">Copy FEN</button><button class="btn" id="copyPgn">Copy PGN</button></div>
@@ -430,7 +439,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const glyph=(t,c)=>`<i class="pc ${c}${t}"></i>`;
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const files='abcdefgh';
-const st={tab:'play',mode:'play',color:'w',pick:'w',pStyle:'balanced',pTol:70,aStyle:'balanced',aTol:70,skill:12,time:1000,flip:false,bkPlay:true,classify:true,clsPlay:false,bkArrows:true,evalBar:true,evalPlay:false,dots:true,coords:true,lines:2,ponder:true,net:'lite'};
+const st={tab:'play',mode:'play',color:'w',pick:'w',pStyle:'balanced',pTol:70,aStyle:'balanced',aTol:70,skill:12,time:1000,flip:false,bkPlay:true,classify:true,clsPlay:false,bkArrows:true,evalBar:true,evalPlay:false,dots:true,coords:true,lines:2,ponder:true,net:'lite',cores:0,hash:0,idle:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem('sf19')||'{}'))}catch(e){}
 st.pStyle='balanced';st.aStyle='balanced'; // styles always start off
 if(!['play','an','setup','opt'].includes(st.tab))st.tab=st.mode==='an'?'an':'play';
@@ -498,7 +507,11 @@ let eng=null,ready=false,busy=false,cur=null,pend=null,raf=0,build='',bootT=0,la
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 /* several cores need a cross-origin isolated page: sw.js adds the headers. Without them, one core. */
 const ISO=self.crossOriginIsolated===true&&typeof SharedArrayBuffer!=='undefined';
-const THREADS=isIOS?4:Math.max(2,Math.min(6,Math.ceil((navigator.hardwareConcurrency||4)*.6))); // iPhones under-report their cores
+const AUTO=isIOS?4:Math.max(2,Math.min(6,Math.ceil((navigator.hardwareConcurrency||4)*.6))); // iPhones under-report their cores
+const MAXC=isIOS?6:Math.max(2,Math.min(8,navigator.hardwareConcurrency||4));
+const threads=()=>st.cores?Math.min(st.cores,MAXC):Math.min(AUTO,MAXC),autoHash=isIOS?64:128;
+let smallMem=false; // set when the device refuses the memory asked for
+const hashMB=()=>smallMem?16:build==='single'?Math.min(64,st.hash||32):st.hash||autoHash;
 const BUILDS={full:'stockfish-19.js',lite:'stockfish-19-lite.js',single:'stockfish-19-lite-single.js'};
 const send=c=>eng&&eng.postMessage(c);
 const setEng=(t,c)=>{const e=$('#engstate');e.textContent=t;e.className=c||''};
@@ -515,19 +528,20 @@ function boot(list){
   ready=busy=false;cur=null;pingAt=0;lastMsg=performance.now();
   if(b!=='single')bootMark(b,1);
   setEng(b==='full'?'Loading full network':'Loading engine');
-  const next=()=>{clearTimeout(bootT);if(list.length>1)boot(list.slice(1));else setEng('Engine failed to load','err')};
+  const next=()=>{clearTimeout(bootT);if(!smallMem&&hashMB()>32){smallMem=true;boot(list)}else if(list.length>1)boot(list.slice(1));else setEng('Engine failed to load','err')};
   try{const w=eng=new Worker(BUILDS[b]);w.onmessage=e=>{if(w===eng)onLine(String(e.data))};w.onerror=()=>{if(w===eng)next()};send('uci')}catch(e){next();return}
   bootT=setTimeout(()=>{if(!ready)next()},b==='full'?60000:b==='lite'?12000:30000);
 }
 function onLine(l){
   lastMsg=performance.now();pingAt=0;
-  if(l==='uciok'){if(build!=='single')send('setoption name Threads value '+THREADS);send('setoption name Hash value '+(build==='single'?32:isIOS?64:128));send('isready');return}
-  if(l==='readyok'){if(ready)return;ready=true;clearTimeout(bootT);bootMark(build,0);renderNet();setEng('Stockfish 19 ready','ok');if(pend){const p=pend;pend=null;run(p)}render();rvBoot();return}
+  if(l==='uciok'){if(build!=='single')send('setoption name Threads value '+threads());send('setoption name Hash value '+hashMB());send('isready');return}
+  if(l==='readyok'){if(ready)return;ready=true;clearTimeout(bootT);bootMark(build,0);renderNet();setEng('Stockfish 19 ready','ok');if(pend){const p=pend;pend=null;run(p)}render();rvNext();return}
   if(l.startsWith('info')&&cur&&!pend&&!cur.x){info(l);return}
   if(l.startsWith('bestmove')){
     const j=cur;busy=false;cur=null;
     if(pend){const p=pend;pend=null;run(p);return}
     if(j&&!j.x)done(j,l.split(' ')[1]);
+    if(!busy)setTimeout(()=>rvNext(j&&!j.x&&j.k==='rv'),0);
     render();
   }
 }
@@ -536,15 +550,17 @@ setInterval(()=>{if(!ready||!busy||document.hidden)return;const t=performance.no
   if(pingAt){if(t-pingAt>4000&&bootN++<5)boot(builds())}else if(t-lastMsg>4000){pingAt=t;send('isready')}},1500);
 let paused=null;
 document.addEventListener('visibilitychange',()=>{ // don't analyze (or drain the battery) in the background
-  if(document.hidden){if(cur&&!cur.x&&(cur.k==='an'||cur.k==='po')){paused=cur;halt()}}
-  else{const p=paused;paused=null;pingAt=0;lastMsg=performance.now();if(p&&!busy&&!pend&&p.fen===(xp?xp.view:game).fen())search({k:p.k,fen:p.fen,pos:p.pos});else if(p&&busy&&!pend&&cur&&cur.x&&p.fen===(xp?xp.view:game).fen())pend={k:p.k,fen:p.fen,pos:p.pos}}});
+  if(document.hidden){if(cur&&!cur.x&&(cur.k==='an'||cur.k==='po'||cur.k==='rv')){paused=cur;halt()}}
+  else{const p=paused;paused=null;pingAt=0;lastMsg=performance.now();if(p&&p.k==='rv'){if(!busy)rvNext(true)}else if(p&&!busy&&!pend&&p.fen===(xp?xp.view:game).fen())search({k:p.k,fen:p.fen,pos:p.pos});else if(p&&busy&&!pend&&cur&&cur.x&&p.fen===(xp?xp.view:game).fen())pend={k:p.k,fen:p.fen,pos:p.pos}}});
 function search(j){j.pos=j.pos||posCmd(j.fen);if(!ready||busy){pend=j;if(ready&&busy&&cur&&!cur.x){cur.x=true;send('stop')}return}run(j)}
 /* the whole game, not just the position, so the engine sees repetitions coming */
 function posCmd(fen){return!xp&&game&&fen===game.fen()?'fen '+startFen+(pos?' moves '+hist.slice(0,pos).map(m=>m.from+m.to+(m.promotion||'')).join(' '):''):'fen '+fen}
 /* results kept per position, so going back to one shows its lines at once */
 const AC=new Map();
 function run(j){
-  cur=j;busy=true;lines=[];
+  cur=j;busy=true;
+  if(j.k==='rv'){j.ls=[];send('setoption name MultiPV value '+j.n);send('setoption name Skill Level value 20');send('position '+j.pos);send(`go depth ${j.dmax} movetime ${j.lim}`+(j.only?' searchmoves '+j.only.join(' '):''));return}
+  lines=[];
   const sty=j.k==='mv'?st.pStyle:j.k==='an'?st.aStyle:'balanced',plain=sty==='balanced';
   j.n=j.sacs?Math.min(10,j.sacs.length):sty==='brilliant'||sty==='gambit'||sty==='tactical'?8:!plain?6:j.k==='an'?st.lines:1;
   j.t=performance.now();j.lim=j.k==='mv'?Math.max(200,st.time*(sty==='brilliant'||sty==='tactical'?.5:1)):j.k==='hint'?1500:0;
@@ -554,7 +570,8 @@ function run(j){
   send('setoption name MultiPV value '+j.n);
   send('setoption name Skill Level value '+(j.k==='mv'?st.skill:20));
   send('position '+(j.pos||'fen '+j.fen));
-  send('go '+(j.k==='an'?'infinite':(weak&&plain?`depth ${st.skill+1} `:'')+'movetime '+Math.round(j.k==='po'?12000:j.lim))+(j.sacs?' searchmoves '+j.sacs.join(' '):''));
+  send('go '+(j.k==='an'?(st.idle?'movetime '+st.idle*1000:'infinite'):(weak&&plain?`depth ${st.skill+1} `:'')+'movetime '+Math.round(j.k==='po'?(st.idle?Math.min(12,st.idle)*1000:12000):j.lim))+(j.sacs?' searchmoves '+j.sacs.join(' '):''));
+  if(j.k==='an'||j.k==='po')for(const t of[1600,2600])setTimeout(()=>{if(cur===j)rvNext()},t);
 }
 const sched=()=>{if(!raf)raf=setTimeout(()=>{raf=0;renderEng();drawArrow();drawBar()},90)};
 function halt(){pend=null;if(busy&&cur){cur.x=true;send('stop')}}
@@ -564,6 +581,7 @@ function info(l){
   if(!sc||!pv||/ (upper|lower)bound/.test(l))return;
   const j=cur,dep=+g('depth')||0,i=(+g('multipv')||1)-1;
   let v=+sc[2];if(j.fen.split(' ')[1]==='b')v=-v;const mate=sc[1]==='mate';
+  if(j.k==='rv'){j.ls[i]={mate,v,pv:pv[1].trim().split(' ')};j.dep=dep;return}
   if(j.c){if(dep<j.c.dep)return;if(i)return;j.c=null} // still catching up with what is already shown
   lines[i]={mate,v,pv:pv[1].trim().split(' ')};
   if(!i){
@@ -578,15 +596,18 @@ function info(l){
   }
   j.dep=dep;
   const all=lines.filter(Boolean).length;
-  if((j.k==='an'||j.k==='po')&&i===all-1){
-    if(j.k==='an'&&dep>=8){if(AC.size>400)AC.clear();AC.set(j.fen,{n:j.n,dep,lines:lines.slice(),ev:evalW,meta})}
-    // deep results also feed the move classifications, so nothing is searched twice
-    const o=EV[j.fen];if(all>1&&dep>=16&&(!o||dep>(o.d||0)+3)){EV[j.fen]={mate:lines[0].mate,v:lines[0].v,best:lines[0].pv[0],v2:{mate:lines[1].mate,v:lines[1].v},d:dep};if(clsOn())setTimeout(rvRender,0)}
+  if(i===all-1&&dep>=8){
+    if(j.k==='an'){if(AC.size>400)AC.clear();AC.set(j.fen,{n:j.n,dep,lines:lines.slice(),ev:evalW,meta})}
+    // every full-strength search also teaches the move classifications, so both use the same numbers
+    if(j.k!=='mv'||st.skill===20&&!j.sacs){learn(j.fen,lines,dep);if(dep>=12&&clsOn())rvDraw()}
   }
+  if((j.k==='an'||j.k==='po')&&dep>=16&&i===all-1)setTimeout(()=>{if(cur===j)rvNext()},0);
   sched();
 }
 const feel=(j,f)=>setTimeout(()=>{if(j.fen===game.fen()&&st.mode==='play'&&!editing()&&!over()&&game.turn()!==st.color)f()},Math.max(0,300-(performance.now()-(j.t0||j.t)))); // let the last piece land first
 function done(j,best){
+  if(j.k==='rv'){rvDone(j);return}
+  if(j.k==='an')anDone=j.fen;
   if(!best||best==='(none)'||j.fen!==game.fen())return;
   if(j.k==='mv'){
     if((st.pStyle==='brilliant'||st.pStyle==='tactical')&&!j.sacs){const sm=sacMoves(j.fen);
@@ -724,35 +745,36 @@ function stylePick(fen,ls,style,tol,isPlay){
   return pick;
 }
 
-/* ---------- reviewer: a second engine that classifies every move ---------- */
-const EV={},rv={w:null,ready:false,job:null};
-const rsend=c=>rv.w&&rv.w.postMessage(c);
+/* ---------- move classifications ----------
+   The engine you play and analyze with also reviews the moves, so a label and the engine's own
+   lines come from the same place. A move is judged against the best move from the same position,
+   searched to a similar depth. Comparing two different positions, searched to different depths,
+   is what used to make labels disagree with the engine. */
+let EV={},anDone='',rvT=0,posT=0;
+const RD=16; // depth a position needs before its moves are judged
 const wp=e=>e.mate?(e.v>0?100:0):50+50*(2/(1+Math.exp(-0.00368208*e.v))-1);
-function rvBoot(){if(rv.w)return;try{rv.w=new Worker(BUILDS.single);rv.w.onmessage=e=>rvLine(String(e.data));rsend('uci')}catch(e){}}
-function rvLine(l){
-  if(l==='uciok'){rsend('setoption name Hash value 16');rsend('setoption name MultiPV value 2');rsend('isready');return}
-  if(l==='readyok'){if(!rv.ready){rv.ready=true;rvNext()}return}
-  const j=rv.job;if(!j)return;
-  if(l.startsWith('info')){
-    const sc=l.match(/ score (cp|mate) (-?\d+)/),pv=l.match(/ pv (\S+)/);
-    if(!sc||!pv||/ (upper|lower)bound/.test(l))return;
-    let v=+sc[2];if(j.fen.split(' ')[1]==='b')v=-v;
-    const e={mate:sc[1]==='mate',v};
-    if(/ multipv 2 /.test(l))j.r2=e;else j.r={...e,best:pv[1]};
-    return;
-  }
-  if(l.startsWith('bestmove')){
-    rv.job=null;if(!EV[j.fen])EV[j.fen]={...(j.r||{mate:false,v:0,best:null}),v2:j.r2||null,d:14};
-    rvRender();rvNext();
-  }
+const cpOf=(e,c)=>{const v=e.mate?Math.sign(e.v||-1)*(1e5-Math.abs(e.v)*100):e.v;return c==='w'?v:-v}; // for the side to move
+const forget=()=>{EV={};AC.clear();anDone=''};
+/* keep the deepest result for a position, and for each of its moves */
+function learn(fen,ls,d){
+  ls=ls.filter(l=>l&&l.pv&&l.pv.length);if(!ls.length)return;
+  const o=EV[fen]||(EV[fen]={d:0,m:{},v2:null}),a=ls[0],u=a.pv[0];
+  for(const l of ls){const k=l.pv[0],q=o.m[k];if(!q||d>=q.d)o.m[k]={mate:l.mate,v:l.v,d}}
+  if(d<o.d)return;
+  const v2=ls[1]?{mate:ls[1].mate,v:ls[1].v}:o.best===u?o.v2:null;
+  o.mate=a.mate;o.v=a.v;o.best=u;o.d=d;o.v2=v2;
 }
-function evalOf(fen){
-  if(EV[fen])return EV[fen];
-  const g=new Chess(fen);
-  if(g.in_checkmate())return EV[fen]={mate:true,v:g.turn()==='w'?-1:1,best:null};
-  if(g.game_over())return EV[fen]={mate:false,v:0,best:null};
-  return null;
+function rvDraw(){if(!rvT)rvT=setTimeout(()=>{rvT=0;rvRender()},120)}
+function rvDone(j){
+  const l=j.ls[0],o=EV[j.fen],d=j.dep||0;
+  if(j.t==='pos'){
+    if(j.re&&o)o.m={};
+    learn(j.fen,j.ls,d);const e=EV[j.fen]||(EV[j.fen]={d:0,m:{},v2:null,mate:false,v:0,best:null});e.ok=true;if(j.re)e.re=true;
+  }else if(j.t==='rest')o.v2=l?{mate:l.mate,v:l.v}:{mate:o.mate,v:o.v};
+  else o.m[j.u]={...(l?{mate:l.mate,v:l.v}:{mate:o.mate,v:o.v}),d,ok:true};
+  rvRender();
 }
+
 /* every position and move of the game, extended move by move instead of replayed each time */
 let LF={s:null,k:[],f:[],m:[],g:null};
 function gameLine(){
@@ -764,10 +786,49 @@ function gameLine(){
 }
 const lineFens=()=>gameLine().f;
 const clsOn=()=>st.classify&&(st.mode==='an'||st.clsPlay||over());
-function rvNext(){
-  if(!rv.ready||rv.job||!clsOn()||st.tab==='setup')return;
-  const fs=lineFens(),live=cur&&cur.k==='an'&&!cur.x&&cur.n>1&&!over()?pos:-1,order=[pos-1,pos];for(let i=fs.length-1;i>=0;i--)order.push(i);
-  for(const i of order)if(i>=0&&i<fs.length&&i!==live&&!evalOf(fs[i])){rv.job={fen:fs[i],r:null,r2:null};rsend('position fen '+fs[i]);rsend('go depth 14 movetime 350');return}
+/* book moves keep their label unless the book's own scores say the move is a real mistake */
+function bookOK(f,san){
+  const e=BOOK&&BOOK[bkey(f)];if(!e||!e[2][san])return false;
+  const sc=e[3]&&e[3][san];if(sc==null)return true;
+  return wp({v:Math.max(...Object.values(e[3]))})-wp({v:sc})<=10;
+}
+const uciOf=m=>m.from+m.to+(m.promotion||'');
+/* the next search the review still needs for move i, or null when it can be judged */
+function rvNeed(i){
+  const L=gameLine(),f=L.f[i],mv=L.m[i],u=uciOf(mv);
+  if(mv.san.endsWith('#')||bookOK(f,mv.san))return null;
+  const o=EV[f],job=x=>({k:'rv',fen:f,pos:'fen '+startFen+(i?' moves '+L.k.slice(0,i).join(' '):''),n:1,...x});
+  if(!o||!o.best||o.d<RD&&!o.ok)return o&&o.ok?null:job({t:'pos',n:2,dmax:18,lim:300});
+  if(u===o.best){
+    if(o.v2)return null;
+    const rest=new Chess(f).moves({verbose:true}).map(uciOf).filter(x=>x!==u);
+    if(!rest.length){o.v2={mate:o.mate,v:o.v,only:true};return null}
+    return job({t:'rest',only:rest,dmax:Math.min(o.d,14),lim:200});
+  }
+  const m=o.m[u];
+  if(!m||m.d<Math.min(o.d,18)-2&&!m.ok)return job({t:'move',u,only:[u],dmax:Math.min(o.d,20),lim:200});
+  // a much deeper look at the position after the move tells a different story: search both again, deeper
+  const n=EV[L.f[i+1]];
+  if(n&&n.best&&!o.re&&n.d>=m.d+4&&Math.abs(wp(n)-wp(m))>4)return job({t:'pos',re:true,n:2,dmax:Math.min(n.d,22),lim:900});
+  return null;
+}
+/* review moves whenever the engine has nothing more urgent to do, then let it carry on */
+function rvNext(resume){
+  if(!ready||pend||document.hidden||xp||editing()||waiting())return;
+  if(busy&&!(cur&&!cur.x&&(cur.k==='an'||cur.k==='po')&&(cur.dep>=RD||cur.dep>=10&&performance.now()-cur.t>1500)))return;
+  if(BOOK&&clsOn()){
+    const n=hist.length,ord=[pos-1];for(let i=n-1;i>=0;i--)ord.push(i);
+    // the move just played is judged first; older moves wait until the current position has had a proper look
+    const c=AC.get(game.fen()),deep=st.mode!=='an'||over()||c&&c.dep>=20||performance.now()-posT>2500;
+    for(const i of ord)if(i>=0&&i<n&&(deep||i===pos-1)){const j=rvNeed(i);if(j){search(j);return}}
+  }
+  if(resume&&!busy)idle();
+}
+/* what the engine does while it is your move: analyze, or think ahead */
+function idle(){
+  if(editing()||waiting()||over())return;
+  if(st.mode==='an'){if(!(anDone===game.fen()&&lines.length))search({k:'an',fen:game.fen()})}
+  else if(game.turn()===st.color&&st.ponder&&st.skill===20&&ready&&!(st.bkPlay&&bookMoves().length))search({k:'po',fen:game.fen()});
 }
 const VAL={p:1,n:3,b:3,r:5,q:9,k:0};
 function isSac(fen,mv){
@@ -779,16 +840,17 @@ function isSac(fen,mv){
   return worst>=2;
 }
 function classify(){
-  const fs=lineFens(),gm=gameLine().m,out=[];
+  const L=gameLine(),out=[];
   for(let i=0;i<hist.length;i++){
-    const f=fs[i],e=BOOK&&BOOK[bkey(f)],c=f.split(' ')[1],mv=gm[i];
-    if(e&&e[2][mv.san]){out.push('book');continue}
-    const a=evalOf(f),b=evalOf(fs[i+1]);
-    if(!a||!b){out.push(null);continue}
+    const f=L.f[i],c=f.split(' ')[1],mv=L.m[i],u=uciOf(mv);
+    if(bookOK(f,mv.san)){out.push('book');continue}
     if(mv.san.endsWith('#')){out.push('best');continue}
-    const me=x=>c==='w'?wp(x):100-wp(x),pa=me(a),pb=me(b),loss=pa-pb,isBest=mv.from+mv.to+(mv.promotion||'')===a.best;
+    const a=EV[f],b=a&&a.m[u];
+    if(!a||!a.best||a.d<12&&!a.ok||!b||b.d<Math.min(a.d,18)-4&&!b.ok){out.push(null);continue}
+    const me=x=>c==='w'?wp(x):100-wp(x),isBest=u===a.best||Math.abs(a.d-b.d)<=4&&cpOf(b,c)>=cpOf(a,c); // a tie with the best move is a best move
+    const pa=me(a),pb=isBest?pa:me(b),loss=pa-pb,p=L.m[i-1],retake=p&&p.captured&&mv.captured&&p.to===mv.to;
     if((isBest||loss<=2)&&pb>=50&&pa<97&&sacLike(f,mv))out.push('brilliant');
-    else if(isBest&&a.v2&&pa-me(a.v2)>=20&&pb>=40)out.push('great');
+    else if(u===a.best&&a.v2&&!a.v2.only&&!retake&&pa-me(a.v2)>=20&&pb>=40)out.push('great');
     else if(isBest)out.push('best');
     else if(loss<=2)out.push('excellent');
     else if(loss<=5)out.push('good');
@@ -807,7 +869,7 @@ const editing=()=>st.tab==='setup';
 const waiting=()=>st.mode==='play'&&pre;
 const myTurn=()=>!editing()&&!waiting()&&!over()&&(st.mode==='an'||game.turn()===st.color);
 function think(){
-  xpEnd();look=null;hintMv=null;styleMv=null;showBook=false;sel=null;marks.clear();uArrows.clear();saveGame();setTimeout(rvNext,0);
+  xpEnd();look=null;hintMv=null;styleMv=null;showBook=false;sel=null;marks.clear();uArrows.clear();saveGame();anDone='';posT=performance.now();setTimeout(rvNext,0);
   if(editing()||waiting()||over()){halt();lines=[];render();return}
   if(st.mode==='an')search({k:'an',fen:game.fen()});
   else if(game.turn()!==st.color){
@@ -820,8 +882,7 @@ function think(){
     }else{const only=game.moves({verbose:true});
       if(only.length===1){halt();lines=[];feel({fen:game.fen(),t:performance.now()},()=>commit(only[0]))}
       else search({k:'mv',fen:game.fen()})}
-  }else if(st.ponder&&st.skill===20&&ready&&!(st.bkPlay&&bookMoves().length))search({k:'po',fen:game.fen()});
-  else{halt();lines=[]}
+  }else{halt();lines=[];idle()}
   render();
 }
 function commit(mv){
@@ -951,7 +1012,7 @@ function sanMemo(fen,pv){const k=fen+pv.slice(0,12).join();let r=SL.get(k);if(r=
 const setHTML=(el,h)=>{if(el._h===h)return false;el._h=h;el.innerHTML=h;return true};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function renderEng(){
-  const fen=cur?cur.fen:game.fen(),ls=lines.filter(Boolean);
+  const fen=cur&&cur.k!=='rv'?cur.fen:(xp?xp.view:game).fen(),ls=lines.filter(Boolean);
   styleMv=null;let sr='';
   const sb=st.mode==='an'&&st.aStyle!=='balanced'&&!over()&&!xp?styleBook(game.fen(),st.aStyle,st.aTol,false):null;
   if(sb&&sb.pick){const g=new Chess(game.fen()),m=g.move(sb.pick.san);styleMv=m.from+m.to+(m.promotion||'');
@@ -1453,8 +1514,9 @@ fitScreen();addEventListener('resize',fitScreen);addEventListener('orientationch
 const FULLC='sf19-full-1',FULLF=['stockfish-19.js','stockfish-19.wasm'];let netHave=false,netBusy=false,netErr='';
 const netCheck=()=>ISO&&self.caches?caches.open(FULLC).then(c=>Promise.all(FULLF.map(f=>c.match(f)))).then(r=>{netHave=r.every(Boolean);renderNet()}).catch(()=>{}):0;
 function renderNet(){
-  $('#netRow').hidden=!netHave;$('#oNet').checked=st.net==='full';$('#netGet').hidden=!ISO||netHave;$('#netGet').disabled=netBusy;
-  if(!netBusy)$('#netNote').textContent=netErr||(!ready?'Loading the engine.':(build==='single'?'Running on one processor core.':`Running on ${THREADS} processor cores${build==='full'?' with the full network':''}.`)+(ISO&&!netHave?' The full network judges positions more accurately. It downloads once and stays on this device.':netHave&&st.net==='full'&&build!=='full'?' The full network couldn\'t start on this device, so the small one is in use.':''));
+  $('#netRow').hidden=!netHave;$('#oNet').checked=st.net==='full';$('#netGet').hidden=!ISO||netHave;$('#netGet').disabled=netBusy;$('#netDel').hidden=!netHave;
+  renderRes();
+  if(!netBusy)$('#netNote').textContent=netErr||(!ready?'Loading the engine.':(build==='single'?'Running on one processor core.':`Running on ${threads()} processor core${threads()>1?'s':''} with ${hashMB()} MB of memory${build==='full'?' and the full network':''}.`)+(ISO&&!netHave?' The full network judges positions more accurately. It downloads once and stays on this device.':netHave&&st.net==='full'&&build!=='full'?' The full network couldn\'t start on this device, so the small one is in use.':''));
 }
 $('#netGet').addEventListener('click',async()=>{
   netBusy=true;netErr='';renderNet();const say=t=>$('#netNote').textContent=t;say('Starting the download…');
@@ -1464,11 +1526,29 @@ $('#netGet').addEventListener('click',async()=>{
     for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const mb=Math.floor(n/1048576);if(mb!==shown){shown=mb;say(`Downloading: ${mb} of 95 MB`)}}
     if(n<9e7)throw 0;
     await c.put(FULLF[1],new Response(new Blob(parts,{type:'application/wasm'}),{headers:{'Content-Type':'application/wasm'}}));
-    netHave=true;st.net='full';save();bootMark('full',0);boot(builds());
+    netHave=true;st.net='full';save();forget();bootMark('full',0);boot(builds());think();
   }catch(e){netErr='The download didn\'t finish. Check your connection and free space, then try again.';caches.delete(FULLC)}
   netBusy=false;renderNet();
 });
-$('#oNet').addEventListener('change',e=>{st.net=e.target.checked?'full':'lite';save();if(e.target.checked)bootMark('full',0);boot(builds());think()});
+/* ---------- device resources ---------- */
+const RES={saver:{cores:2,hash:32,idle:10,ponder:false},auto:{cores:0,hash:0,idle:0,ponder:true},max:{cores:MAXC,hash:256,idle:0,ponder:true}};
+const RESN={saver:'Easiest on the battery. Replies and analysis are a little shallower.',auto:'Fast replies without using everything.',max:'Deepest analysis. Uses the most battery and can make the phone warm.'};
+$('#rCores').innerHTML=`<option value="0">Automatic (${Math.min(AUTO,MAXC)})</option>`+Array.from({length:MAXC},(_,k)=>`<option value="${k+1}">${k+1}</option>`).join('');
+function renderRes(){
+  const on=Object.keys(RES).find(k=>Object.keys(RES[k]).every(x=>RES[k][x]===st[x]));
+  for(const b of $$('#resSet button'))b.setAttribute('aria-pressed',b.dataset.v===on);
+  $('#resNote').textContent=on?RESN[on]:'Your own mix.';
+  $('#rCores').value=st.cores;$('#rCores').disabled=ready&&build==='single';$('#rHash').value=st.hash;$('#rIdle').value=st.idle;
+}
+function setRes(o){
+  const engine=['cores','hash'].some(k=>k in o&&o[k]!==st[k]);Object.assign(st,o);save();
+  if(engine){smallMem=false;boot(builds())}
+  think();
+}
+$('#resSet').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setRes(RES[b.dataset.v])});
+for(const[id,k]of[['#rCores','cores'],['#rHash','hash'],['#rIdle','idle']])$(id).addEventListener('change',e=>setRes({[k]:+e.target.value}));
+$('#netDel').addEventListener('click',async()=>{await caches.delete(FULLC);netHave=false;const was=st.net;st.net='lite';save();if(was==='full'){forget();boot(builds());think()}renderNet()});
+$('#oNet').addEventListener('change',e=>{st.net=e.target.checked?'full':'lite';save();forget();if(e.target.checked)bootMark('full',0);boot(builds());think()});
 $('#oPon').addEventListener('change',e=>{st.ponder=e.target.checked;save();think()});
 netCheck();
 
