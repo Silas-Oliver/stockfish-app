@@ -13,10 +13,9 @@
 <meta name="theme-color" content="#000000">
 <title>Brilliancy</title>
 <meta name="claude:search" content="A chess app built around a large green board where you choose your color, strength and think time, then play against the Stockfish 19 engine in the browser or analyze positions with its top lines. Moves are marked Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss or Blunder, Stockfish can play in styles such as Aggressive, Defensive, Positional, Tactical, Quick finish, Grinder, Brilliancy or Gambiteer, the three best opening book moves are drawn as arrows, an opening explorer plays out every named line from the current position, a screenshot of a board is read into the position editor on the device, and a game-over card shows the result. Positions can be set up by hand or imported from FEN, PGN, links or a screenshot.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Archivo;font-weight:600 800;font-display:swap;src:url(archivo.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(inter.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#161310);--ink:light-dark(#1d1a17,#efe8dc);--mute:light-dark(#6b6157,#a69b8d);--panel:light-dark(#fffdf9,#221d19);--line:light-dark(#ddd2c2,#3a322b);--acc:#d4442c;--lt:#ebecd0;--dk:#739552;--book:#a88865;--hdr:46px;--bar:22px;--side:380px;--gap:20px;
   --mat:26px;--bs:min(calc(100dvh - var(--hdr) - 18px - 2*var(--mat)),calc(100vw - var(--side) - var(--bar) - var(--gap) - 48px),860px)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -230,6 +229,30 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
 #setMsg{font-size:13px;margin:-6px 0;min-height:0}#setMsg:empty{display:none}
 #setMsg.err{color:var(--acc)}
 .credits{font-size:12px;color:var(--mute)}
+/* dock: the buttons you need most, always in reach under the panel */
+#dock{flex:none;border-top:1px solid var(--line);padding:8px 10px}
+#dock:empty,#dock.none{display:none}
+#dock>div{display:flex;gap:6px}#dock>div[hidden]{display:none}
+.dk{flex:1;min-height:48px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font:600 11px/1 Inter,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:4px 2px;transition:transform .1s,opacity .15s}
+.dk:active:not(:disabled){transform:scale(.95)}.dk:disabled{opacity:.35;cursor:default}
+#dock .btn{min-height:48px;font-size:15px}
+.line{display:flex;align-items:center;gap:12px;min-height:44px}.line h3{width:78px;flex:none}
+.line .out{display:grid;justify-items:end;gap:1px;min-width:74px;line-height:1.15}.line .out b{color:var(--ink);font-size:13px}.line .out small{font-size:11px}
+.line .seg button{min-height:42px}.line select{min-height:44px}
+/* analyze: the verdict and the engine's lines come first */
+.eng{display:grid;gap:8px}
+#aStat{background:none;color:var(--ink);padding:0;min-height:24px;border-radius:0}#aStat small{opacity:1;font:700 15px Inter,sans-serif}
+#lines{gap:4px}
+.ln{width:100%;border:0;background:var(--bg);color:var(--ink);font:inherit;text-align:left;border-radius:8px;padding:0 9px 0 5px;min-height:38px;align-items:center;cursor:pointer}
+.ln>*{pointer-events:none}.ln:disabled{cursor:default}
+.metar{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:30px}
+.lnum{display:flex;align-items:center;gap:2px;font-size:12px;color:var(--mute)}
+.lnum button{width:34px;height:30px;border:0;border-radius:7px;background:none;color:var(--mute);font:600 13px Inter,sans-serif;cursor:pointer}
+.lnum button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#pmoves button{border:0;background:none;color:inherit;font:inherit;padding:3px 5px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:3px;min-height:30px}
+#pmoves button.on{background:var(--acc);color:#fff}
+#resign.sure{background:var(--acc);color:#fff;border-color:var(--acc)}
+#netNote{min-height:1.4em}
 #installNote.anim{animation:fadeUp .3s ease-out;color:var(--ink)}.credits a{color:inherit}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -238,7 +261,7 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
 @keyframes grow{from{transform:scaleX(0)}to{transform:none}}
 /* phone: board on top, panel fills the rest, nothing scrolls but the panel */
 @media(max-width:860px){
-  :root{--hdr:46px;--bar:14px;--mat:24px;--bs:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc(100dvh - var(--hdr) - 2*var(--mat) - var(--bar) - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+  :root{--hdr:40px;--bar:14px;--mat:22px;--bs:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc(100dvh - var(--hdr) - 2*var(--mat) - var(--bar) - 170px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
   .stage{width:100%;align-items:center}
   #board{border-radius:0;box-shadow:none}
   .mat{font-size:12px;width:var(--bs);padding:0 12px}
@@ -254,10 +277,24 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
   aside{position:absolute;left:8px;right:8px;bottom:6px;width:auto;height:auto;min-height:0;border-radius:16px;z-index:20;
     top:calc(2px + 2*var(--mat) + var(--bs) + var(--bar) + 8px);transition:top .32s cubic-bezier(.2,.8,.2,1),box-shadow .32s}
   aside.big{top:2px;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
-  #grip{display:flex}
-  .pane{padding:14px 14px 18px;gap:16px}
-  .tabs button{min-height:40px;font-size:12px}
+  #grip{display:flex;height:20px;order:0}
+  .pane{order:1;padding:2px 12px 14px;gap:14px;-webkit-mask-image:linear-gradient(#000 calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
+  /* thumbs reach the bottom of the screen: buttons, then tabs, sit there and never move */
+  #dock{order:2;padding:6px 8px;border-top:0}.dk{min-height:44px}#dock .btn{min-height:44px}
+  .tabs{order:3;border-bottom:0;border-top:1px solid var(--line)}
+  .tabs button{min-height:44px;font-size:11.5px}
+  .tabs button[aria-selected=true]::after{bottom:auto;top:0;border-radius:0 0 3px 3px}
+  .pane{scrollbar-width:none}.pane::-webkit-scrollbar{display:none}
+  .xping #xp{order:-1}.xping #xp>summary{display:none}
+  #preBox,#gameBox{gap:10px}.prehead{display:none}.prehead.custom{display:flex}.prehead b{font-size:16px}
+  .stat{min-height:36px;padding:7px 12px;border-radius:10px}.stat b{font-size:15px}
   .btn{font-size:13px;padding:6px 8px}
+}
+/* short screens: slimmer buttons, so the board keeps the full width and the lines stay visible */
+@media(max-width:860px) and (max-height:710px){
+  aside:not(.big) #aStat{display:none} /* the eval bar already says it */
+  #grip{height:14px}#dock{padding:4px 8px}#dock .btn{min-height:40px}.dk{min-height:38px;font-size:10px;gap:1px}.dk .nv{width:18px;height:18px}
+  .tabs button{min-height:36px;flex-direction:row;gap:5px}.tabs button svg{width:16px;height:16px}
 }
 @media(max-width:860px) and (display-mode:standalone){header{padding-top:10px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
@@ -293,46 +330,42 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
     <div class="pane" id="p-play" role="tabpanel">
       <div id="preBox">
         <div class="prehead"><b>New game</b><small id="preFrom">Standard starting position</small></div>
-        <div class="sect"><h3>Play as</h3><div class="seg big" id="color"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div>
-        <div class="sect"><h3>Strength<span class="out" id="skillOut"></span></h3><input type="range" id="skill" min="0" max="20" step="1" aria-label="Strength"><p class="note" id="skillNote"></p></div>
+        <div class="line"><h3>Play as</h3><div class="seg" id="color"><button data-v="w">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div>
+        <div class="line"><h3>Strength</h3><input type="range" id="skill" min="0" max="20" step="1" aria-label="Strength"><span class="out"><b id="skillOut"></b><small id="skillNote"></small></span></div>
+        <div class="line"><h3>Think time</h3><select id="time" aria-label="Think time"><option value="200">Up to 0.2 seconds</option><option value="500">Up to 0.5 seconds</option><option value="1000">Up to 1 second</option><option value="2000">Up to 2 seconds</option><option value="5000">Up to 5 seconds</option><option value="10000">Up to 10 seconds</option></select></div>
         <details class="xp" id="pStyleBox"><summary>Style<small id="pStyleCur"></small></summary><div class="xpbody">
           <div class="chips" id="pStyle"></div><p class="note" id="pStyleNote"></p><div class="seg" id="pTol"><button data-v="30">Subtle</button><button data-v="70">Noticeable</button><button data-v="150">Strong</button></div></div></details>
-        <div class="sect"><h3>Think time</h3><select id="time"><option value="200">0.2 seconds</option><option value="500">0.5 seconds</option><option value="1000">1 second</option><option value="2000">2 seconds</option><option value="5000">5 seconds</option><option value="10000">10 seconds</option></select></div>
-        <div class="sect"><button class="btn acc big" id="startGame">Start game</button>
-          <div class="btns"><button class="btn" id="preStd" hidden>Use standard start</button><button class="btn" id="preCancel" hidden>Back to current game</button></div></div>
+        <button class="btn" id="preStd" hidden>Use standard start</button>
       </div>
       <div id="gameBox">
         <div class="stat" id="pStat"><b id="pT">Your move</b><small id="pS"></small></div>
-        <div class="sect"><div class="btns"><button class="btn pri" id="new">New game</button><button class="btn acc" id="toAn">Analyze this position</button></div><div class="btns"><button class="btn" id="hint">Hint</button><button class="btn" id="takeback">Takeback</button><button class="btn" id="resign">Resign</button></div></div>
         <div class="sect"><h3>Moves</h3><div id="pmoves"><span class="empty">No moves yet.</span></div></div>
+        <div class="btns"><button class="btn pri" id="toAn">Analyze</button><button class="btn" id="new">New game</button><button class="btn" id="resign">Resign</button></div>
         <p class="note" id="gameInfo"></p>
       </div>
     </div>
 
     <div class="pane" id="p-an" role="tabpanel">
-      <div class="stat" id="aStat"><b id="aT">White to move</b><small id="aS"></small></div>
-      <div class="sect"><div class="btns"><button class="btn pri" id="anNew">New game</button><button class="btn" id="anFlip">Flip board</button><button class="btn acc" id="anPlay">Play from here</button></div>
-      <div class="navr"><button class="btn" id="first" aria-label="First move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5v11M15 5l-6 5 6 5"/></svg></button><button class="btn" id="back" aria-label="Back one move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 5 7.5 10l5 5"/></svg></button><button class="btn" id="fwd" aria-label="Forward one move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg></button><button class="btn" id="last" aria-label="Last move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5v11M5 5l6 5-6 5"/></svg></button></div></div>
-      <div class="sect"><p class="opn" id="opn">Starting position</p><div id="book"></div><button class="btn" id="bookMore" hidden>Show all book moves</button>
-        <details class="xp" id="xp"><summary>Explore opening lines<small id="xpCount"></small></summary><div class="xpbody">
+      <div class="eng"><div class="stat" id="aStat"><b id="aT">White to move</b><small id="aS"></small></div>
+        <div id="lines"></div>
+        <div class="metar"><span id="meta"></span><span class="lnum" id="lnum" role="group" aria-label="Number of engine lines">Lines<button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></span></div></div>
+      <div class="sect"><p class="opn" id="opn">Starting position</p><div id="book"></div><button class="btn" id="bookMore" hidden>Show all book moves</button></div>
+      <div class="sect"><h3>Moves</h3><div id="moves"></div></div>
+      <div class="sect" id="sumBox" hidden><h3>Move classifications<button id="sumMore">Show all</button></h3><div class="sum" id="summary"></div><p class="note" id="revNote" hidden></p></div>
+      <details class="xp" id="xp"><summary>Explore opening lines<small id="xpCount"></small></summary><div class="xpbody">
           <div id="xpPick"><input type="text" id="xpQ" placeholder="Filter by name, e.g. Najdorf" aria-label="Filter opening lines" autocomplete="off"><div id="xpList"></div><button class="btn" id="xpMore" hidden>Show more lines</button></div>
           <div id="xpPrev" hidden>
             <p class="opn" id="xpName"></p>
             <div class="xpm" id="xpMoves"></div>
-            <div class="navr five"><button class="btn" id="xpFirst" aria-label="Start of line"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5v11M15 5l-6 5 6 5"/></svg></button><button class="btn" id="xpBack" aria-label="Previous move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 5 7.5 10l5 5"/></svg></button><button class="btn" id="xpPlay" aria-label="Play or pause"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z"/></svg></button><button class="btn" id="xpFwd" aria-label="Next move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg></button><button class="btn" id="xpLast" aria-label="End of line"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5v11M5 5l6 5-6 5"/></svg></button></div>
-            <div class="btns"><button class="btn acc" id="xpAdd">Add to board</button><button class="btn" id="xpClose">Close preview</button></div>
           </div>
-        </div></details></div>
-      <div class="sect"><h3>Engine lines</h3>
-        <details class="xp" id="aStyleBox"><summary>Style suggestion<small id="aStyleCur"></small></summary><div class="xpbody">
+        </div></details>
+      <details class="xp" id="aStyleBox"><summary>Style suggestion<small id="aStyleCur"></small></summary><div class="xpbody">
           <div class="chips" id="aStyle"></div><p class="note" id="aStyleNote"></p><div class="seg" id="aTol"><button data-v="30">Subtle</button><button data-v="70">Noticeable</button><button data-v="150">Strong</button></div></div></details>
-        <div id="lines"><p class="empty">Stockfish's best lines show here.</p></div><div id="meta"></div></div>
-      <div class="sect"><h3>Moves</h3><div id="moves"></div></div>
-      <div class="sect" id="sumBox" hidden><h3>Move classifications<button id="sumMore">Show all</button></h3><div class="sum" id="summary"></div><p class="note" id="revNote" hidden></p></div>
+      <div class="btns"><button class="btn" id="anNew">New analysis</button><button class="btn pri" id="anPlay">Play from here</button></div>
     </div>
 
     <div class="pane" id="p-setup" role="tabpanel">
-      <p class="note">Tap a piece below, then tap squares to place it. Tap a square again to remove it.</p>
+      <p class="note">Pick a piece, then tap squares. Tap again to remove.</p>
       <div class="palette" id="palette"></div>
       <div class="row"><label>To move</label><div class="seg" id="edTurn"><button data-v="w">White</button><button data-v="b">Black</button></div></div>
       <div class="sect"><h3>Castling available</h3><div class="castle">
@@ -341,7 +374,6 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
       </div></div>
       <div class="btns"><button class="btn" id="edStart">Start position</button><button class="btn" id="edClear">Clear board</button><button class="btn" id="edFlip">Flip</button></div>
       <p id="setMsg" aria-live="polite"></p>
-      <div class="btns"><button class="btn acc" id="edAnalyze">Analyze this</button><button class="btn pri" id="edPlay">Play from here</button></div>
       <div class="sect"><h3>Import</h3>
         <label class="drop" id="drop"><input type="file" id="shot" accept="image/*" hidden><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></span><span class="tx"><b id="shotLbl">Read a screenshot</b><small>Tap to choose an image, or drop or paste one here. It's read on this device.</small></span></label>
         <textarea id="imp" placeholder="Paste a FEN, a PGN, or a Lichess or Chess.com analysis link" spellcheck="false" aria-label="Import text"></textarea>
@@ -365,6 +397,11 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
         <label class="chk2">Classifications during a game<input type="checkbox" id="oClsP"></label>
         <label class="chk2">Evaluation bar during a game<input type="checkbox" id="oBarP"></label>
       </div></div>
+      <div class="sect"><h3>Engine</h3><div class="opts">
+        <label class="chk2">Think during your turn<input type="checkbox" id="oPon"></label>
+        <label class="chk2" id="netRow">Use the full network<input type="checkbox" id="oNet"></label></div>
+        <p class="note" id="netNote"></p><button class="btn" id="netGet" hidden>Download full network (95 MB)</button>
+      </div>
       <div class="sect"><h3>Copy</h3>
         <div class="btns"><button class="btn" id="copyFen">Copy FEN</button><button class="btn" id="copyPgn">Copy PGN</button></div>
         <p class="note" id="copyMsg"></p><textarea id="copyBox" hidden readonly aria-label="Text to copy"></textarea>
@@ -373,7 +410,14 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
         <button class="btn pri" id="install">Install on this device</button>
         <p class="note" id="installNote">Adds Brilliancy to your home screen. It opens full screen and works offline, engine and opening book included.</p>
       </div>
-      <p class="credits">Engine: Stockfish 19 (lite network, single thread) by the Stockfish developers, compiled to WebAssembly by Stockfish.js, GPL-3.0. Pieces by Colin M.L. Burnett, GPL-2.0+. The screenshot reader runs on your device and matches shapes against the cburnett, merida and mpchess (GPL), chessnut (Apache-2.0), and fantasy, celtic and spatial (MIT, Maurizio Monge) piece sets from Lichess. Move rules by chess.js (Jeff Hlywa), BSD-2-Clause. Opening book from the Lichess chess-openings list, CC0; book moves ranked by full Stockfish 19 at depth 16. Classifications come from a second Stockfish in the background. Right-click squares to mark them, right-drag to draw arrows. <a href="https://github.com/nmrugg/stockfish.js">Source</a> · <a href="Copying.txt">License</a></p>
+      <p class="credits">Engine: Stockfish 19 by the Stockfish developers, compiled to WebAssembly by Stockfish.js, GPL-3.0, with a small change to how the multi-core builds reserve memory. Fonts: Archivo and Inter, OFL-1.1. Pieces by Colin M.L. Burnett, GPL-2.0+. The screenshot reader runs on your device and matches shapes against the cburnett, merida and mpchess (GPL), chessnut (Apache-2.0), and fantasy, celtic and spatial (MIT, Maurizio Monge) piece sets from Lichess. Move rules by chess.js (Jeff Hlywa), BSD-2-Clause. Opening book from the Lichess chess-openings list, CC0; book moves ranked by full Stockfish 19 at depth 16. Classifications come from a second Stockfish in the background. Right-click squares to mark them, right-drag to draw arrows. <a href="https://github.com/nmrugg/stockfish.js">Source</a> · <a href="Copying.txt">License</a></p>
+    </div>
+    <div id="dock">
+      <div data-d="pre"><button class="btn" id="preCancel" hidden>Back to game</button><button class="btn acc" id="startGame">Start game</button></div>
+      <div data-d="play"><button class="dk" id="pBack" aria-label="Look back one move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 5 7.5 10l5 5"/></svg><span>Back</span></button><button class="dk" id="pFwd" aria-label="Look forward one move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg><span>Next</span></button><button class="dk" id="hint" aria-label="Hint"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 14.2h5M8.3 17h3.4M7.6 14.2c0-1.9-2.6-2.7-2.6-6a5 5 0 0 1 10 0c0 3.3-2.6 4.1-2.6 6"/></svg><span>Hint</span></button><button class="dk" id="takeback" aria-label="Take back your move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4 3.5 8l4 4M3.8 8h8a4.4 4.4 0 0 1 0 8.8H8"/></svg><span>Undo</span></button><button class="dk" id="pFlip" aria-label="Flip board"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16V4.5M3.5 7.5l3-3 3 3M13.5 4v11.5M10.5 12.5l3 3 3-3"/></svg><span>Flip</span></button></div>
+      <div data-d="an"><button class="dk" id="first" aria-label="First move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5v11M15 5l-6 5 6 5"/></svg><span>Start</span></button><button class="dk" id="back" aria-label="Back one move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 5 7.5 10l5 5"/></svg><span>Back</span></button><button class="dk" id="fwd" aria-label="Forward one move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg><span>Next</span></button><button class="dk" id="last" aria-label="Last move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.5v11M5 5l6 5-6 5"/></svg><span>End</span></button><button class="dk" id="anFlip" aria-label="Flip board"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16V4.5M3.5 7.5l3-3 3 3M13.5 4v11.5M10.5 12.5l3 3 3-3"/></svg><span>Flip</span></button></div>
+      <div data-d="xp"><button class="dk" id="xpClose" aria-label="Close preview"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l10 10M15 5 5 15"/></svg><span>Close</span></button><button class="dk" id="xpBack" aria-label="Previous move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 5 7.5 10l5 5"/></svg><span>Back</span></button><button class="dk" id="xpPlay" aria-label="Play or pause"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z"/></svg><span>Play</span></button><button class="dk" id="xpFwd" aria-label="Next move"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 5 5 5-5 5"/></svg><span>Next</span></button><button class="dk" id="xpAdd" aria-label="Add this line to the board"><svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.6 3.6 7.4-8"/></svg><span>Use line</span></button></div>
+      <div data-d="setup"><button class="btn" id="edPlay">Play from here</button><button class="btn acc" id="edAnalyze">Analyze this</button></div>
     </div>
   </aside>
 </main>
@@ -386,7 +430,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const glyph=(t,c)=>`<i class="pc ${c}${t}"></i>`;
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const files='abcdefgh';
-const st={tab:'play',mode:'play',color:'w',pick:'w',pStyle:'balanced',pTol:70,aStyle:'balanced',aTol:70,skill:12,time:1000,flip:false,bkPlay:true,classify:true,clsPlay:false,bkArrows:true,evalBar:true,evalPlay:false,dots:true,coords:true};
+const st={tab:'play',mode:'play',color:'w',pick:'w',pStyle:'balanced',pTol:70,aStyle:'balanced',aTol:70,skill:12,time:1000,flip:false,bkPlay:true,classify:true,clsPlay:false,bkArrows:true,evalBar:true,evalPlay:false,dots:true,coords:true,lines:2,ponder:true,net:'lite'};
 try{Object.assign(st,JSON.parse(localStorage.getItem('sf19')||'{}'))}catch(e){}
 st.pStyle='balanced';st.aStyle='balanced'; // styles always start off
 if(!['play','an','setup','opt'].includes(st.tab))st.tab=st.mode==='an'?'an':'play';
@@ -404,6 +448,7 @@ const loadSlot=()=>{const c=G[st.mode];startFen=c.s;hist=c.h;pos=c.p;resigned=c.
 const saveGame=()=>{G[st.mode]={s:startFen,h:hist,p:pos,res:resigned,pre,prev};try{localStorage.setItem('sf19g',JSON.stringify(G))}catch(e){}};
 loadSlot();
 let sel=null,lines=[],evalW=null,hintMv=null,meta='',marks=new Set(),uArrows=new Set(),showBook=false;
+let look=null,lookG=null; // looking back through a game without changing it
 let anim=null,animQ=false,noAnim=false,resultClosed='',styleMv=null,styC={k:'',t:0,p:null};
 
 /* ---------- classification icons (original artwork; one slot to swap a set in) ---------- */
@@ -427,8 +472,12 @@ function icon(k){
 let BOOK=null;
 const bkey=f=>f.split(' ').slice(0,4).join(' ');
 fetch('book.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{BOOK=j;think()}).catch(()=>{BOOK={};$('#opn').textContent='The opening book could not load.'});
+const BM=new Map();
 function bookMoves(g=game){
-  const e=BOOK&&BOOK[bkey(g.fen())];if(!e)return[];
+  if(!BOOK)return[];const k=g.fen();let r=BM.get(k);if(!r){if(BM.size>300)BM.clear();r=bookMoves0(g);BM.set(k,r)}return r.slice();
+}
+function bookMoves0(g){
+  const e=BOOK[bkey(g.fen())];if(!e)return[];
   const t=new Chess(g.fen()),tot=Object.values(e[2]).reduce((a,b)=>a+b,0);
   return Object.entries(e[2]).map(([san,n])=>{
     const m=t.move(san);if(!m)return null;
@@ -440,20 +489,40 @@ function bookMoves(g=game){
 }
 function openingName(){
   if(!BOOK)return null;
-  const g=new Chess(startFen);let best=null;
-  const look=()=>{const e=BOOK[bkey(g.fen())];if(e&&e[1])best=e};
-  look();for(let i=0;i<pos;i++){g.move(hist[i]);look()}
-  return best;
+  const f=lineFens();for(let i=pos;i>=0;i--){const e=BOOK[bkey(f[i])];if(e&&e[1])return e}
+  return null;
 }
 
 /* ---------- engine ---------- */
-let eng=null,ready=false,busy=false,cur=null,pend=null,raf=0;
+let eng=null,ready=false,busy=false,cur=null,pend=null,raf=0,build='',bootT=0,lastMsg=0,pingAt=0,bootN=0;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+/* several cores need a cross-origin isolated page: sw.js adds the headers. Without them, one core. */
+const ISO=self.crossOriginIsolated===true&&typeof SharedArrayBuffer!=='undefined';
+const THREADS=isIOS?4:Math.max(2,Math.min(6,Math.ceil((navigator.hardwareConcurrency||4)*.6))); // iPhones under-report their cores
+const BUILDS={full:'stockfish-19.js',lite:'stockfish-19-lite.js',single:'stockfish-19-lite-single.js'};
 const send=c=>eng&&eng.postMessage(c);
 const setEng=(t,c)=>{const e=$('#engstate');e.textContent=t;e.className=c||''};
-try{eng=new Worker('stockfish-19-lite-single.js');eng.onmessage=e=>onLine(String(e.data));eng.onerror=()=>setEng('Engine failed to load','err');send('uci')}catch(e){setEng('Engine failed to start','err')}
+/* a build that keeps dying while it starts (usually too little memory) is skipped next time */
+const bootMark=(b,d)=>{try{const m=JSON.parse(localStorage.getItem('sf19boot')||'{}');m[b]=d?(m[b]||0)+1:0;localStorage.setItem('sf19boot',JSON.stringify(m));return m}catch(e){return{}}};
+function builds(){
+  let m={};try{m=JSON.parse(localStorage.getItem('sf19boot')||'{}')}catch(e){}
+  return[ISO&&st.net==='full'&&(m.full||0)<2&&'full',ISO&&(m.lite||0)<3&&'lite','single'].filter(Boolean);
+}
+function boot(list){
+  const b=list[0];build=b;clearTimeout(bootT);
+  if(eng){eng.onmessage=eng.onerror=null;eng.terminate()}
+  if(busy&&cur&&!pend&&!cur.x)pend=cur;
+  ready=busy=false;cur=null;pingAt=0;lastMsg=performance.now();
+  if(b!=='single')bootMark(b,1);
+  setEng(b==='full'?'Loading full network':'Loading engine');
+  const next=()=>{clearTimeout(bootT);if(list.length>1)boot(list.slice(1));else setEng('Engine failed to load','err')};
+  try{const w=eng=new Worker(BUILDS[b]);w.onmessage=e=>{if(w===eng)onLine(String(e.data))};w.onerror=()=>{if(w===eng)next()};send('uci')}catch(e){next();return}
+  bootT=setTimeout(()=>{if(!ready)next()},b==='full'?60000:b==='lite'?12000:30000);
+}
 function onLine(l){
-  if(l==='uciok'){send('setoption name Hash value 32');send('isready');return}
-  if(l==='readyok'&&!ready){ready=true;setEng('Stockfish 19 ready','ok');if(pend){const p=pend;pend=null;run(p)}render();return}
+  lastMsg=performance.now();pingAt=0;
+  if(l==='uciok'){if(build!=='single')send('setoption name Threads value '+THREADS);send('setoption name Hash value '+(build==='single'?32:isIOS?64:128));send('isready');return}
+  if(l==='readyok'){if(ready)return;ready=true;clearTimeout(bootT);bootMark(build,0);renderNet();setEng('Stockfish 19 ready','ok');if(pend){const p=pend;pend=null;run(p)}render();rvBoot();return}
   if(l.startsWith('info')&&cur&&!pend&&!cur.x){info(l);return}
   if(l.startsWith('bestmove')){
     const j=cur;busy=false;cur=null;
@@ -462,40 +531,70 @@ function onLine(l){
     render();
   }
 }
-function search(j){if(!ready||busy){pend=j;if(busy&&cur)cur.x=true,send('stop');return}run(j)}
+/* iOS can freeze or kill a background worker: if the engine stops answering, start it again */
+setInterval(()=>{if(!ready||!busy||document.hidden)return;const t=performance.now();
+  if(pingAt){if(t-pingAt>4000&&bootN++<5)boot(builds())}else if(t-lastMsg>4000){pingAt=t;send('isready')}},1500);
+let paused=null;
+document.addEventListener('visibilitychange',()=>{ // don't analyze (or drain the battery) in the background
+  if(document.hidden){if(cur&&!cur.x&&(cur.k==='an'||cur.k==='po')){paused=cur;halt()}}
+  else{const p=paused;paused=null;pingAt=0;lastMsg=performance.now();if(p&&!busy&&!pend&&p.fen===(xp?xp.view:game).fen())search({k:p.k,fen:p.fen,pos:p.pos});else if(p&&busy&&!pend&&cur&&cur.x&&p.fen===(xp?xp.view:game).fen())pend={k:p.k,fen:p.fen,pos:p.pos}}});
+function search(j){j.pos=j.pos||posCmd(j.fen);if(!ready||busy){pend=j;if(ready&&busy&&cur&&!cur.x){cur.x=true;send('stop')}return}run(j)}
+/* the whole game, not just the position, so the engine sees repetitions coming */
+function posCmd(fen){return!xp&&game&&fen===game.fen()?'fen '+startFen+(pos?' moves '+hist.slice(0,pos).map(m=>m.from+m.to+(m.promotion||'')).join(' '):''):'fen '+fen}
+/* results kept per position, so going back to one shows its lines at once */
+const AC=new Map();
 function run(j){
   cur=j;busy=true;lines=[];
-  const sty=j.k==='mv'?st.pStyle:j.k==='an'?st.aStyle:'balanced';
-  send('setoption name MultiPV value '+(j.sacs?Math.min(10,j.sacs.length):sty==='brilliant'||sty==='gambit'||sty==='tactical'?8:sty!=='balanced'?6:j.k==='an'?3:1));
+  const sty=j.k==='mv'?st.pStyle:j.k==='an'?st.aStyle:'balanced',plain=sty==='balanced';
+  j.n=j.sacs?Math.min(10,j.sacs.length):sty==='brilliant'||sty==='gambit'||sty==='tactical'?8:!plain?6:j.k==='an'?st.lines:1;
+  j.t=performance.now();j.lim=j.k==='mv'?Math.max(200,st.time*(sty==='brilliant'||sty==='tactical'?.5:1)):j.k==='hint'?1500:0;
+  /* below full strength Stockfish settles on its (weakened) move at depth level + 1: searching longer changes nothing */
+  const weak=j.k==='mv'&&st.skill<20;j.early=j.k==='hint'||j.k==='mv'&&(!weak||!plain)&&!j.sacs;
+  if(j.k==='an'){const c=AC.get(j.fen);if(c&&c.n===j.n){j.c=c;lines=c.lines.slice();evalW=c.ev;meta=c.meta;hintMv=lines[0].pv[0];sched()}}
+  send('setoption name MultiPV value '+j.n);
   send('setoption name Skill Level value '+(j.k==='mv'?st.skill:20));
-  send('position fen '+j.fen);
-  send(j.k==='an'?'go infinite':'go movetime '+(j.k==='mv'?Math.max(300,Math.round(st.time*(st.pStyle==='tactical'?1.5:1))):1500)+(j.sacs?' searchmoves '+j.sacs.join(' '):''));
+  send('position '+(j.pos||'fen '+j.fen));
+  send('go '+(j.k==='an'?'infinite':(weak&&plain?`depth ${st.skill+1} `:'')+'movetime '+Math.round(j.k==='po'?12000:j.lim))+(j.sacs?' searchmoves '+j.sacs.join(' '):''));
 }
+const sched=()=>{if(!raf)raf=setTimeout(()=>{raf=0;renderEng();drawArrow();drawBar()},90)};
 function halt(){pend=null;if(busy&&cur){cur.x=true;send('stop')}}
 function info(l){
   const g=k=>{const r=l.match(new RegExp(' '+k+' (\\S+)'));return r?r[1]:null};
   const sc=l.match(/ score (cp|mate) (-?\d+)/),pv=l.match(/ pv (.+)$/);
   if(!sc||!pv||/ (upper|lower)bound/.test(l))return;
-  let v=+sc[2];if(cur.fen.split(' ')[1]==='b')v=-v;
-  const i=(+g('multipv')||1)-1,mate=sc[1]==='mate';
+  const j=cur,dep=+g('depth')||0,i=(+g('multipv')||1)-1;
+  let v=+sc[2];if(j.fen.split(' ')[1]==='b')v=-v;const mate=sc[1]==='mate';
+  if(j.c){if(dep<j.c.dep)return;if(i)return;j.c=null} // still catching up with what is already shown
   lines[i]={mate,v,pv:pv[1].trim().split(' ')};
   if(!i){
-    const dep=+g('depth')||0;
-    if(!cur.sacs&&(dep>=(cur.k==='an'?10:7)||mate))evalW={mate,v};
-    const n=+g('nps')||0;meta=`Depth ${g('depth')} · ${n>=1e6?(n/1e6).toFixed(1)+'M':Math.round(n/1e3)+'k'} positions a second`;
-    if(cur.k==='an')hintMv=lines[0].pv[0];
+    if(!j.sacs&&(dep>=(j.k==='an'?10:7)||mate))evalW={mate,v};
+    const n=+g('nps')||0;meta=`Depth ${dep} · ${n>=1e6?(n/1e6).toFixed(1)+'M':Math.round(n/1e3)+'k'} positions/s`;
+    if(j.k==='an')hintMv=lines[0].pv[0];
+    if(j.early){ // done thinking once the best move has settled; think time is the limit, not a wait
+      const b=lines[0].pv[0];if(b===j.b&&Math.abs(v-j.bv)<=25)j.same++;else j.same=0;j.b=b;j.bv=v;
+      const el=performance.now()-j.t;
+      if((mate&&dep>=2*Math.abs(v)+2)||(dep>=18&&j.same>=6&&el>j.lim*.3))send('stop');
+    }
   }
-  if(!raf)raf=requestAnimationFrame(()=>{raf=0;renderEng();drawArrow();drawBar()});
+  j.dep=dep;
+  const all=lines.filter(Boolean).length;
+  if((j.k==='an'||j.k==='po')&&i===all-1){
+    if(j.k==='an'&&dep>=8){if(AC.size>400)AC.clear();AC.set(j.fen,{n:j.n,dep,lines:lines.slice(),ev:evalW,meta})}
+    // deep results also feed the move classifications, so nothing is searched twice
+    const o=EV[j.fen];if(all>1&&dep>=16&&(!o||dep>(o.d||0)+3)){EV[j.fen]={mate:lines[0].mate,v:lines[0].v,best:lines[0].pv[0],v2:{mate:lines[1].mate,v:lines[1].v},d:dep};if(clsOn())setTimeout(rvRender,0)}
+  }
+  sched();
 }
+const feel=(j,f)=>setTimeout(()=>{if(j.fen===game.fen()&&st.mode==='play'&&!editing()&&!over()&&game.turn()!==st.color)f()},Math.max(0,300-(performance.now()-(j.t0||j.t)))); // let the last piece land first
 function done(j,best){
   if(!best||best==='(none)'||j.fen!==game.fen())return;
   if(j.k==='mv'){
     if((st.pStyle==='brilliant'||st.pStyle==='tactical')&&!j.sacs){const sm=sacMoves(j.fen);
-      if(sm.length){search({k:'mv',fen:j.fen,sacs:sm,base:lines.filter(Boolean).map(l=>({...l}))});return}}
+      if(sm.length){search({k:'mv',fen:j.fen,t0:j.t,sacs:sm,base:lines.filter(Boolean).map(l=>({...l}))});return}}
     let u=best;
     if(j.sacs){const sacU=pickSac(j);if(sacU)u=sacU;else{const p=stylePick(j.fen,j.base,st.pStyle,st.pTol,true);u=p?p.pv[0]:(j.base[0]?j.base[0].pv[0]:best)}}
     else if(st.pStyle!=='balanced'){const p=stylePick(j.fen,lines,st.pStyle,st.pTol,true);if(p)u=p.pv[0]}
-    commit({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})}
+    feel(j,()=>commit({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}))}
   else if(j.k==='hint')hintMv=best;
 }
 
@@ -523,7 +622,8 @@ const SW={aggressive:{check:1.2,toKing:.5,nearEK:.8,pawnStorm:.8,capAny:.3,sac:1
   gambit:{pawnGift:1.4,develop:.7,check:.4,toKing:.3,forcing:.3,castle:.3,simplify:-.3,retreat:-.4,earlyQueen:-.6}};
 const TI=t=>t>=150?2:t>=70?1:0;
 /* a sacrifice: the moved piece can be taken at a loss, or another piece is left en prise */
-function sacLike(fen,mv){if(new Chess(fen).in_check())return false;return isSac(fen,mv)||gives(fen,mv)>=2}
+const SM=new Map();
+function sacLike(fen,mv){const k=fen+mv.san;let r=SM.get(k);if(r===undefined){if(SM.size>4000)SM.clear();r=!new Chess(fen).in_check()&&(isSac(fen,mv)||gives(fen,mv)>=2);SM.set(k,r)}return r}
 /* every legal sacrifice in a position, most valuable first */
 function sacMoves(fen){
   const g=new Chess(fen);if(g.in_check())return[];
@@ -628,7 +728,7 @@ function stylePick(fen,ls,style,tol,isPlay){
 const EV={},rv={w:null,ready:false,job:null};
 const rsend=c=>rv.w&&rv.w.postMessage(c);
 const wp=e=>e.mate?(e.v>0?100:0):50+50*(2/(1+Math.exp(-0.00368208*e.v))-1);
-try{rv.w=new Worker('stockfish-19-lite-single.js');rv.w.onmessage=e=>rvLine(String(e.data));rsend('uci')}catch(e){}
+function rvBoot(){if(rv.w)return;try{rv.w=new Worker(BUILDS.single);rv.w.onmessage=e=>rvLine(String(e.data));rsend('uci')}catch(e){}}
 function rvLine(l){
   if(l==='uciok'){rsend('setoption name Hash value 16');rsend('setoption name MultiPV value 2');rsend('isready');return}
   if(l==='readyok'){if(!rv.ready){rv.ready=true;rvNext()}return}
@@ -642,7 +742,7 @@ function rvLine(l){
     return;
   }
   if(l.startsWith('bestmove')){
-    rv.job=null;EV[j.fen]={...(j.r||{mate:false,v:0,best:null}),v2:j.r2||null};
+    rv.job=null;if(!EV[j.fen])EV[j.fen]={...(j.r||{mate:false,v:0,best:null}),v2:j.r2||null,d:14};
     rvRender();rvNext();
   }
 }
@@ -653,12 +753,21 @@ function evalOf(fen){
   if(g.game_over())return EV[fen]={mate:false,v:0,best:null};
   return null;
 }
-function lineFens(){const g=new Chess(startFen),f=[g.fen()];for(const m of hist){g.move(m);f.push(g.fen())}return f}
+/* every position and move of the game, extended move by move instead of replayed each time */
+let LF={s:null,k:[],f:[],m:[],g:null};
+function gameLine(){
+  const key=m=>m.from+m.to+(m.promotion||'');let n=0;
+  if(LF.s===startFen)while(n<LF.k.length&&n<hist.length&&LF.k[n]===key(hist[n]))n++;
+  if(LF.s!==startFen||n<LF.k.length){LF={s:startFen,k:LF.s===startFen?LF.k.slice(0,n):[],m:LF.s===startFen?LF.m.slice(0,n):[],f:LF.s===startFen?LF.f.slice(0,n+1):[new Chess(startFen).fen()],g:null};LF.g=new Chess(LF.f[n])}
+  for(;n<hist.length;n++){const m=LF.g.move(hist[n]);LF.k.push(key(hist[n]));LF.m.push(m);LF.f.push(LF.g.fen())}
+  return LF;
+}
+const lineFens=()=>gameLine().f;
 const clsOn=()=>st.classify&&(st.mode==='an'||st.clsPlay||over());
 function rvNext(){
   if(!rv.ready||rv.job||!clsOn()||st.tab==='setup')return;
-  const fs=lineFens(),order=[pos,pos-1];for(let i=fs.length-1;i>=0;i--)order.push(i);
-  for(const i of order)if(i>=0&&i<fs.length&&!evalOf(fs[i])){rv.job={fen:fs[i],r:null,r2:null};rsend('position fen '+fs[i]);rsend('go movetime 350');return}
+  const fs=lineFens(),live=cur&&cur.k==='an'&&!cur.x&&cur.n>1&&!over()?pos:-1,order=[pos-1,pos];for(let i=fs.length-1;i>=0;i--)order.push(i);
+  for(const i of order)if(i>=0&&i<fs.length&&i!==live&&!evalOf(fs[i])){rv.job={fen:fs[i],r:null,r2:null};rsend('position fen '+fs[i]);rsend('go depth 14 movetime 350');return}
 }
 const VAL={p:1,n:3,b:3,r:5,q:9,k:0};
 function isSac(fen,mv){
@@ -670,13 +779,13 @@ function isSac(fen,mv){
   return worst>=2;
 }
 function classify(){
-  const fs=lineFens(),g=new Chess(startFen),out=[];
+  const fs=lineFens(),gm=gameLine().m,out=[];
   for(let i=0;i<hist.length;i++){
-    const f=fs[i],e=BOOK&&BOOK[bkey(f)],c=f.split(' ')[1],mv=g.move(hist[i]);
+    const f=fs[i],e=BOOK&&BOOK[bkey(f)],c=f.split(' ')[1],mv=gm[i];
     if(e&&e[2][mv.san]){out.push('book');continue}
     const a=evalOf(f),b=evalOf(fs[i+1]);
     if(!a||!b){out.push(null);continue}
-    if(g.in_checkmate()){out.push('best');continue}
+    if(mv.san.endsWith('#')){out.push('best');continue}
     const me=x=>c==='w'?wp(x):100-wp(x),pa=me(a),pb=me(b),loss=pa-pb,isBest=mv.from+mv.to+(mv.promotion||'')===a.best;
     if((isBest||loss<=2)&&pb>=50&&pa<97&&sacLike(f,mv))out.push('brilliant');
     else if(isBest&&a.v2&&pa-me(a.v2)>=20&&pb>=40)out.push('great');
@@ -698,7 +807,7 @@ const editing=()=>st.tab==='setup';
 const waiting=()=>st.mode==='play'&&pre;
 const myTurn=()=>!editing()&&!waiting()&&!over()&&(st.mode==='an'||game.turn()===st.color);
 function think(){
-  xpEnd();hintMv=null;styleMv=null;showBook=false;sel=null;marks.clear();uArrows.clear();saveGame();setTimeout(rvNext,0);
+  xpEnd();look=null;hintMv=null;styleMv=null;showBook=false;sel=null;marks.clear();uArrows.clear();saveGame();setTimeout(rvNext,0);
   if(editing()||waiting()||over()){halt();lines=[];render();return}
   if(st.mode==='an')search({k:'an',fen:game.fen()});
   else if(game.turn()!==st.color){
@@ -707,9 +816,12 @@ function think(){
     if(bm.length){
       halt();lines=[];const f=game.fen();let r=Math.random(),pick=bm[bm.length-1];
       const tot=bm.reduce((s,m)=>s+m.n,0);for(const m of bm){if((r-=m.n/tot)<0){pick=m;break}}
-      setTimeout(()=>{if(game.fen()===f&&st.mode==='play'&&!editing()&&game.turn()!==st.color)commit(pick)},450);
-    }else search({k:'mv',fen:game.fen()});
-  }else{halt();lines=[]}
+      setTimeout(()=>{if(game.fen()===f&&st.mode==='play'&&!editing()&&game.turn()!==st.color)commit(pick)},320);
+    }else{const only=game.moves({verbose:true});
+      if(only.length===1){halt();lines=[];feel({fen:game.fen(),t:performance.now()},()=>commit(only[0]))}
+      else search({k:'mv',fen:game.fen()})}
+  }else if(st.ponder&&st.skill===20&&ready&&!(st.bkPlay&&bookMoves().length))search({k:'po',fen:game.fen()});
+  else{halt();lines=[]}
   render();
 }
 function commit(mv){
@@ -739,24 +851,33 @@ $('#promo').addEventListener('click',e=>{
 function switchMode(m){if(st.mode===m)return;saveGame();st.mode=m;loadSlot();rebuild();evalW=null;lines=[]}
 /* pre-game: settings are chosen before anything moves; a game in progress is kept until Start */
 function enterPre(fen,pick){
+  sheet(false);
   if(!pre)prev=hist.length&&!over()?{s:startFen,h:hist,p:pos,res:resigned}:null;
   startFen=fen;hist=[];pos=0;resigned=null;pre=true;evalW=null;resultClosed='';
   if(pick)st.pick=pick;st.flip=st.pick==='b';rebuild();save();think();
 }
 function startGame(){
+  sheet(false);
   st.color=st.pick==='r'?(Math.random()<.5?'w':'b'):st.pick;st.flip=st.color==='b';
   pre=false;prev=null;save();think();
 }
 function cancelPre(){if(!prev)return;({s:startFen,h:hist,p:pos,res:resigned}=prev);prev=null;pre=false;rebuild();st.flip=st.color==='b';save();think()}
 const SKILL=n=>n<=3?'Beginner':n<=7?'Casual':n<=11?'Club player':n<=15?'Strong club player':n<=18?'Master':'Full strength';
 
+/* look back through the game you are playing; any tap on the board returns to the live position */
+const shown=()=>xp?xp.view:look!=null?lookG:game;
+function lookAt(n){
+  n=Math.max(0,Math.min(hist.length,n));const from=look??hist.length;if(n===from&&look!=null)return;
+  const m=n===from+1?hist[from]:n===from-1?hist[n]:null;if(m)anim=[n>from?[m.from,m.to]:[m.to,m.from]];
+  sel=null;look=n>=hist.length?null:n;lookG=look==null?null:new Chess(gameLine().f[n]);render();
+}
 /* ---------- board ---------- */
 function sqName(r,c){return st.flip?files[7-c]+(r+1):files[c]+(8-r)}
 function xy(s){const f=files.indexOf(s[0]),r=+s[1];return st.flip?[7-f+.5,r-1+.5]:[f+.5,8-r+.5]}
 function kingSq(g,color){const b=g.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.type==='k'&&p.color===color)return files[c]+(8-r)}return null}
 const NAMES={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
 function renderBoard(){
-  const E=editing(),V=xp?xp.view:game,last=xp?(xp.i?xp.mv[xp.i-1]:null):(!E&&pos?hist[pos-1]:null),dots=!E&&!xp&&sel?legal(sel):[];
+  const E=editing(),V=shown(),at=look??pos,last=xp?(xp.i?xp.mv[xp.i-1]:null):(!E&&at?hist[at-1]:null),dots=!E&&!xp&&look==null&&sel?legal(sel):[];
   const chk=!E&&V.in_check()?kingSq(V,V.turn()):null;
   const get=s=>{if(E){const p=ed.b[s];return p?{color:p[0],type:p[1]}:null}return V.get(s)};
   let h='';
@@ -793,6 +914,7 @@ function arrow(mv,col,w,op){
 }
 function drawArrow(){
   if(xp){let h='';const m=xp.mv[xp.i];if(m)h=arrow(m.from+m.to,'#a8743c',.17,.88);for(const a of uArrows)h+=arrow(a,'#ffaa00',.17,.8);$('#arrows').innerHTML=h;return}
+  if(look!=null){$('#arrows').innerHTML='';return}
   let h='',bookOn=false;
   if(!editing()&&(st.bkArrows&&st.mode==='an'||showBook)&&myTurn()){
     const top=bookMoves().slice(0,3);bookOn=top.length>0;
@@ -824,6 +946,8 @@ function sanLine(fen,pv){
   }
   return out.join(' ');
 }
+const SL=new Map();
+function sanMemo(fen,pv){const k=fen+pv.slice(0,12).join();let r=SL.get(k);if(r===undefined){if(SL.size>300)SL.clear();r=sanLine(fen,pv);SL.set(k,r)}return r}
 const setHTML=(el,h)=>{if(el._h===h)return false;el._h=h;el.innerHTML=h;return true};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 function renderEng(){
@@ -831,12 +955,20 @@ function renderEng(){
   styleMv=null;let sr='';
   const sb=st.mode==='an'&&st.aStyle!=='balanced'&&!over()&&!xp?styleBook(game.fen(),st.aStyle,st.aTol,false):null;
   if(sb&&sb.pick){const g=new Chess(game.fen()),m=g.move(sb.pick.san);styleMv=m.from+m.to+(m.promotion||'');
-    sr=`<div class="ln sty"><b>Book</b><span><em>${STYLES[st.aStyle][0]}</em>${numbered(game.fen(),[sb.pick.san]).trim()} · ${esc((BOOK[bkey(g.fen())]||[])[1]||sb.pick.name)}</span></div>`}
+    sr=`<b>Book</b><span><em>${STYLES[st.aStyle][0]}</em>${numbered(game.fen(),[sb.pick.san]).trim()} · ${esc((BOOK[bkey(g.fen())]||[])[1]||sb.pick.name)}</span>`}
   else if(st.mode==='an'&&st.aStyle!=='balanced'&&ls.length&&!over()){
     const k=fen+st.aStyle+st.aTol,now=performance.now();
     if(k!==styC.k||!busy||now-styC.t>700)styC={k,t:now,p:stylePick(fen,ls,st.aStyle,st.aTol)};
-    const p=styC.p;if(p){styleMv=p.pv[0];sr=`<div class="ln sty"><b>${fmt(p)}</b><span><em>${STYLES[st.aStyle][0]}${p.pv[0]===ls[0].pv[0]?' (same as best)':''}</em>${sanLine(fen,p.pv)}</span></div>`}}
-  $('#lines').innerHTML=ls.length?sr+ls.slice(0,3).map(l=>`<div class="ln"><b class="${l.v<0?'neg':''}">${fmt(l)}</b><span>${sanLine(fen,l.pv)}</span></div>`).join(''):`<p class="empty">${over()?'The game is over.':busy?'Thinking…':'Stockfish\'s best lines show here.'}</p>`;
+    const p=styC.p;if(p){styleMv=p.pv[0];sr=`<b>${fmt(p)}</b><span><em>${STYLES[st.aStyle][0]}${p.pv[0]===ls[0].pv[0]?' (same as best)':''}</em>${sanMemo(fen,p.pv)}</span>`}}
+  const rows=[];
+  if(sr)rows.push(['ln sty',styleMv,sr]);
+  for(const l of ls.slice(0,st.lines))rows.push(['ln',l.pv[0],`<b class="${l.v<0?'neg':''}">${fmt(l)}</b><span>${sanMemo(fen,l.pv)}</span>`]);
+  const box=$('#lines');
+  if(!rows.length){box._n=0;setHTML(box,`<p class="empty">${over()?'The game is over.':ready?'Thinking…':'Loading the engine…'}</p>`)}
+  else{if(!box._n){box._h=null;box.innerHTML=''}
+    while(box.children.length>rows.length)box.lastChild.remove();
+    while(box.children.length<rows.length)box.append(document.createElement('button'));
+    box._n=rows.length;rows.forEach(([c,u,h],k)=>{const b=box.children[k];if(b.className!==c)b.className=c;b.dataset.u=u||'';b.disabled=!!xp;setHTML(b,h)})}
   $('#meta').textContent=ls.length?meta:'';
   if(st.mode==='an'&&!over())$('#aS').textContent=evalW?fmt(evalW):'';
 }
@@ -851,12 +983,11 @@ function renderBook(){
 }
 let sumAll=false;
 function renderMoves(){
-  const g=new Chess(startFen),v=[],cls=clsOn()?classify():[];
-  for(const m of hist)v.push(g.move(m).san);
+  const v=gameLine().m.map(m=>m.san),cls=clsOn()?classify():[];
   const blackFirst=startFen.split(' ')[1]==='b';let n0=+startFen.split(' ')[5];
   // badge on the last move's square
-  const b=$('#badge'),k=pos-1,c=k>=0?cls[k]:null;
-  if(!c||editing()){b.hidden=true;b._k=''}else{
+  const b=$('#badge'),k=(look??pos)-1,c=k>=0?cls[k]:null;
+  if(!c||editing()||xp){b.hidden=true;b._k=''}else{
     const[x,y]=xy(hist[k].to),key=k+c+st.flip;b.hidden=false;
     if(b._k!==key){b._k=key;b.style.left=Math.min((x+.5)*12.5-3.2,93.4)+'%';b.style.top=Math.max((y-.5)*12.5-3.4,0)+'%';b.innerHTML=icon(c);b.classList.remove('anim');void b.offsetWidth;b.classList.add('anim')}
   }
@@ -864,7 +995,7 @@ function renderMoves(){
     let h='',n=n0,i=0;
     if(!v.length)h='<span class="empty">No moves yet.</span>';
     else{if(blackFirst){h+=`<i>${n}.</i><span>…</span>`}
-      for(;i<v.length;i++){const w=(i+(blackFirst?1:0))%2===0;if(w)h+=`<i>${n}.</i>`;h+=`<span>${esc(v[i])}${cls[i]?icon(cls[i]):''}</span>`;if(!w)n++}}
+      for(;i<v.length;i++){const w=(i+(blackFirst?1:0))%2===0;if(w)h+=`<i>${n}.</i>`;h+=`<button data-i="${i+1}" class="${i+1===(look??hist.length)?'on':''}">${esc(v[i])}${cls[i]?icon(cls[i]):''}</button>`;if(!w)n++}}
     setHTML($('#pmoves'),h);
     return;
   }
@@ -900,7 +1031,8 @@ function status(){
   if(st.mode==='play'){
     if(e)t=e.winner?(e.winner===st.color?'You won':'Stockfish won'):'Draw',s=e.how;
     else if(game.turn()!==st.color){t='Stockfish is thinking';s=ready?`Strength ${st.skill} of 20`:'Loading engine'}
-    else{t=game.in_check()?'Check — your move':'Your move';s=`You play ${st.color==='w'?'White':'Black'}`}
+    else{t=game.in_check()?'Check, your move':'Your move';s=`You play ${st.color==='w'?'White':'Black'}`}
+    if(look!=null){t=look?`Move ${Math.ceil((look+(startFen.split(' ')[1]==='b'?1:0))/2)} of the game`:'Start of the game';s='Tap the board to return'}
     const el=$('#pT');if(el.textContent!==t){el.textContent=t;$('#pStat').classList.remove('anim');void el.offsetWidth;$('#pStat').classList.add('anim')}
     $('#pS').textContent=s;
   }else{
@@ -911,7 +1043,7 @@ function status(){
 }
 /* game over: a card over the board, plus marks on both kings */
 function renderResult(){
-  const r=$('#result'),k1=$('#kb1'),k2=$('#kb2'),e=editing()?null:endInfo();
+  const r=$('#result'),k1=$('#kb1'),k2=$('#kb2'),e=editing()||look!=null?null:endInfo();
   const key=e?st.mode+'|'+startFen+'|'+hist.length+'|'+e.how:'';
   for(const kb of[k1,k2])kb.hidden=!e;
   if(!e){r.hidden=true;r._k='';return}
@@ -951,7 +1083,7 @@ function renderMat(){
   const t=$('#matTop'),b=$('#matBot');
   if(editing()){t.style.visibility=b.style.visibility='hidden';return}
   t.style.visibility=b.style.visibility='';
-  const V=xp?xp.view:game,have={w:{p:0,n:0,b:0,r:0,q:0},b:{p:0,n:0,b:0,r:0,q:0}},FULL={p:8,n:2,b:2,r:2,q:1};
+  const V=shown(),have={w:{p:0,n:0,b:0,r:0,q:0},b:{p:0,n:0,b:0,r:0,q:0}},FULL={p:8,n:2,b:2,r:2,q:1};
   for(const r of V.board())for(const q of r)if(q&&q.type!=='k')have[q.color][q.type]++;
   const sum=c=>Object.entries(have[c]).reduce((a,[k,n])=>a+n*VAL[k],0),diff=sum('w')-sum('b');
   const name=c=>st.mode==='play'&&!pre?(c===st.color?'You':`Stockfish${st.pStyle!=='balanced'?' · '+STYLES[st.pStyle][0]:''}`):(c==='w'?'White':'Black');
@@ -968,10 +1100,16 @@ function render(){
   for(const b of $$('.tabs button'))b.setAttribute('aria-selected',b.dataset.t===st.tab);
   for(const p of $$('.pane')){const on=p.id==='p-'+st.tab;if(p.hidden===on){p.hidden=!on;if(on){p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}}}
   for(const b of $$('#color button'))b.setAttribute('aria-pressed',b.dataset.v===st.pick);
+  const dock=editing()?'setup':st.tab==='opt'?'':xp?'xp':st.mode==='an'?'an':pre?'pre':'play';
+  $('#dock').classList.toggle('none',!dock);for(const d of $$('#dock>div'))d.hidden=d.dataset.d!==dock;
+  $('.prehead').classList.toggle('custom',startFen!==START);
+  $('#pBack').disabled=(look??hist.length)<=0;$('#pFwd').disabled=look==null;
+  for(const b of $$('#lnum button'))b.setAttribute('aria-pressed',+b.dataset.v===st.lines);
+  $('#oPon').checked=st.ponder;renderNet();
   $('#preBox').hidden=!pre;$('#gameBox').hidden=pre;
   if(pre){const t=startFen.split(' ')[1]==='w'?'White':'Black';$('#preFrom').textContent=startFen===START?'Standard starting position':`From a custom position · ${t} to move`;$('#preStd').hidden=startFen===START;$('#preCancel').hidden=!prev}
   $('#skillNote').textContent=SKILL(st.skill);
-  $('#gameInfo').textContent=`You play ${st.color==='w'?'White':'Black'} · Strength ${st.skill} · ${st.time/1000} s per move${st.pStyle!=='balanced'?` · ${STYLES[st.pStyle][0]} (${TOLN[st.pTol]})`:''}`;
+  $('#gameInfo').textContent=`You play ${st.color==='w'?'White':'Black'} · Strength ${st.skill} · up to ${st.time/1000} s per move${st.pStyle!=='balanced'?` · ${STYLES[st.pStyle][0]} (${TOLN[st.pTol]})`:''}`;
   setHTML($('#pStyle'),Object.keys(STYLES).map(k=>`<button data-v="${k}">${STYLES[k][0]}</button>`).join(''));
   for(const b of $$('#pStyle button'))b.setAttribute('aria-pressed',b.dataset.v===st.pStyle);
   $('#pStyleNote').textContent=STYLES[st.pStyle][1];$('#pTol').hidden=st.pStyle==='balanced';
@@ -1011,12 +1149,12 @@ function renderXp(){
   const d=$('#xp');if(st.mode!=='an'||editing()){d.hidden=true;return}
   xpAll=BOOK?xpLines():[];d.hidden=!xpAll.length&&!xp;
   $('#xpCount').textContent=xpAll.length?`${xpAll.length} line${xpAll.length>1?'s':''}`:'';
-  $('#xpPick').hidden=!!xp;$('#xpPrev').hidden=!xp;
+  $('#xpPick').hidden=!!xp;$('#xpPrev').hidden=!xp;$('#p-an').classList.toggle('xping',!!xp);
   if(xp){
     $('#xpName').innerHTML=`<small>${esc(xp.eco)}</small>${esc(xp.name)}`;
     $('#xpMoves').innerHTML=numbered(xp.base,xp.mv.map(m=>m.san),0,xp.i);
-    $('#xpPlay').innerHTML=xpTimer?'<svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><rect x="5.5" y="4.5" width="3" height="11" rx="1"/><rect x="11.5" y="4.5" width="3" height="11" rx="1"/></svg>':'<svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z"/></svg>';
-    $('#xpFirst').disabled=$('#xpBack').disabled=!xp.i;$('#xpFwd').disabled=$('#xpLast').disabled=xp.i>=xp.mv.length;
+    $('#xpPlay').innerHTML=xpTimer?'<svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><rect x="5.5" y="4.5" width="3" height="11" rx="1"/><rect x="11.5" y="4.5" width="3" height="11" rx="1"/></svg><span>Pause</span>':'<svg class="nv" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z"/></svg><span>Play</span>';
+    $('#xpBack').disabled=!xp.i;$('#xpFwd').disabled=xp.i>=xp.mv.length;
     return;
   }
   if(!d.open)return;
@@ -1029,7 +1167,8 @@ function xpStart(name){
   const l=xpAll.find(x=>x.name===name);if(!l)return;
   const g=new Chess(game.fen()),mv=[];for(const s of l.rest){const m=g.move(s);if(!m)break;mv.push(m)}
   sel=null;xp={name:l.name,eco:l.eco,base:game.fen(),mv,i:0,view:new Chess(game.fen())};
-  xpGo(0);xpAuto(true);
+  xpGo(0);xpAuto(true);sheet(false);
+  if(innerWidth<=860)$('#p-an').scrollTop=0; // the preview moves to the top of the panel (see .xping)
 }
 function xpGo(i){
   i=Math.max(0,Math.min(xp.mv.length,i));
@@ -1051,10 +1190,8 @@ $('#xpQ').addEventListener('input',()=>{xpN=25;renderXp()});
 $('#xpList').addEventListener('click',e=>{const b=e.target.closest('.xl');if(b)xpStart(b.dataset.n)});
 $('#xpMore').addEventListener('click',()=>{xpN+=25;renderXp()});
 $('#xpMoves').addEventListener('click',e=>{const b=e.target.closest('button');if(b){xpAuto(false);xpGo(+b.dataset.i)}});
-$('#xpFirst').addEventListener('click',()=>{xpAuto(false);xpGo(0)});
 $('#xpBack').addEventListener('click',()=>{xpAuto(false);xpGo(xp.i-1)});
 $('#xpFwd').addEventListener('click',()=>{xpAuto(false);xpGo(xp.i+1)});
-$('#xpLast').addEventListener('click',()=>{xpAuto(false);xpGo(xp.mv.length)});
 $('#xpPlay').addEventListener('click',()=>{if(xpTimer)xpAuto(false);else{if(xp.i>=xp.mv.length)xpGo(0);xpAuto(true)}});
 $('#xpClose').addEventListener('click',()=>{xpEnd();think()});
 $('#xpAdd').addEventListener('click',()=>{
@@ -1109,6 +1246,7 @@ $('#edStart').addEventListener('click',()=>{edLoad(START);say('');render()});
 $('#edClear').addEventListener('click',()=>{ed.b={};ed.from=null;say('');render()});
 $('#edFlip').addEventListener('click',()=>{st.flip=!st.flip;save();render()});
 function edFinish(mode){
+  sheet(false);
   const f=edFen(),p=fenProblem(f);if(p){say(p,true);return}
   switchMode(mode);st.tab=mode;
   if(mode==='play'){enterPre(f,ed.turn);return}
@@ -1131,7 +1269,7 @@ function importText(t){
   if(/^[1-8pnbrqkPNBRQK]+(\/[1-8pnbrqkPNBRQK]+){7}(\s|$)/.test(t)){
     const f=padFen(t),v=new Chess().validate_fen(f);
     if(!v.valid){say('That FEN isn\'t valid: '+v.error,true);return}
-    edLoad(f);render();say('Position loaded. Check whose move it is and the castling rights, then press Analyze or Play.');return;
+    edLoad(f);render();say('Position loaded. Check whose move it is and the castling rights, then tap Analyze this or Play from here.');return;
   }
   const g=new Chess();
   if(g.load_pgn(t.replace(/\r/g,''),{sloppy:true})){
@@ -1170,7 +1308,7 @@ async function readShot(blob){
     let cs='';if(at('e1')==='K'){if(at('h1')==='R')cs+='K';if(at('a1')==='R')cs+='Q'}if(at('e8')==='k'){if(at('h8')==='r')cs+='k';if(at('a8')==='r')cs+='q'}
     edLoad(r.placement+' '+(r.turn||'w')+' '+(cs||'-')+' - 0 1');
     if(st.flip!==r.flipped){st.flip=r.flipped;save()}render();
-    say(`Screenshot read: ${r.pieces} pieces. ${r.turn?`${r.turn==='w'?'White':'Black'} to move, going by the highlighted last move.`:'Set whose move it is.'} Check the pieces and castling, then press Analyze or Play.`);
+    say(`Screenshot read: ${r.pieces} pieces. ${r.turn?`${r.turn==='w'?'White':'Black'} to move, going by the highlighted last move.`:'Set whose move it is.'} Check the pieces and castling, then tap Analyze this or Play from here.`);
   }catch(e){const m=e&&e.message;console.error('screenshot reader:',e);
     say(m==='decode'?'That image couldn\'t be opened. Try saving it as a PNG or JPEG screenshot and choosing it again.':
       m==='no board'||m==='empty'?'Couldn\'t find a chessboard in that image. Use a screenshot that shows the whole board, without menus or arrows covering it.':
@@ -1182,6 +1320,7 @@ async function readShot(blob){
 const board=$('#board'),ghost=$('#ghost');let drag=null,rdrag=null;
 const sqAt=(x,y)=>{const el=document.elementFromPoint(x,y);const b=el&&el.closest('#board .sq');return b?b.dataset.s:null};
 function pick(s){
+  if(look!=null){look=null;render();return null}
   if(sel&&sel!==s&&tryMove(sel,s))return 'moved';
   const p=game.get(s);
   if(p&&p.color===game.turn()&&myTurn()){const again=sel===s;sel=s;renderBoard();return again?'again':'picked'}
@@ -1192,6 +1331,7 @@ board.addEventListener('pointerdown',e=>{
   const b=e.target.closest('.sq');if(!b)return;
   if(editing()){if(e.button===0)edTap(b.dataset.s);return}
   if(xp&&e.button===0)return;
+  if(look!=null){look=null;render();return}
   if(e.button===2){rdrag=b.dataset.s;try{board.setPointerCapture(e.pointerId)}catch(_){}return}
   if(e.button>0)return;
   if(marks.size||uArrows.size){marks.clear();uArrows.clear();drawArrow()}
@@ -1220,7 +1360,9 @@ board.addEventListener('pointercancel',e=>endDrag(e,true));
 board.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('.sq');if(!b)return;if(editing())edTap(b.dataset.s);else pick(b.dataset.s);const n=board.querySelector(`[data-s="${b.dataset.s}"]`);if(n)n.focus()});
 
 $('.tabs').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||b.dataset.t===st.tab)return;const t=b.dataset.t;xpEnd();
+  const b=e.target.closest('button');if(!b)return;const t=b.dataset.t;
+  if(t===st.tab){sheet(!$('#side').classList.contains('big'));return} // tapping the open tab grows or shrinks the panel
+  xpEnd();look=null;$('#p-'+t).scrollTop=0;sheet(t==='opt');
   if(t==='setup'){edLoad(game.fen());say('')}
   st.tab=t;if(t==='play'||t==='an')switchMode(t);save();think();
 });
@@ -1236,19 +1378,24 @@ $('#preCancel').addEventListener('click',cancelPre);
 $('#anPlay').addEventListener('click',()=>{if(over())return;const f=game.fen();switchMode('play');st.tab='play';enterPre(f,f.split(' ')[1])});
 $('#time').addEventListener('change',e=>{st.time=+e.target.value;save()});
 $('#new').addEventListener('click',()=>enterPre(START));
-$('#hint').addEventListener('click',()=>{if(!myTurn())return;if(bookMoves().length){showBook=true;drawArrow()}else search({k:'hint',fen:game.fen()})});
+$('#hint').addEventListener('click',()=>{if(!myTurn())return;if(bookMoves().length){showBook=true;drawArrow()}else if(cur&&cur.k==='po'&&lines[0]&&cur.dep>=16){hintMv=lines[0].pv[0];drawArrow()}else search({k:'hint',fen:game.fen()})});
 $('#takeback').addEventListener('click',()=>{
   resigned=null;resultClosed='';let n=pos-1;
   if(n>0){const g2=new Chess(startFen);for(let i=0;i<n;i++)g2.move(hist[i]);if(g2.turn()!==st.color)n--}
   n=Math.max(0,n);if(n!==pos)goTo(n);hist=hist.slice(0,n);think();
 });
-$('#resign').addEventListener('click',()=>{if(over())return;resigned=st.color;hist=hist.slice(0,pos);halt();think()});
+let sureT=0;const unsure=()=>{clearTimeout(sureT);const b=$('#resign');b.classList.remove('sure');b.textContent='Resign'};
+$('#resign').addEventListener('click',()=>{if(over())return;if(!$('#resign').classList.contains('sure')){$('#resign').classList.add('sure');$('#resign').textContent='Tap to confirm';sureT=setTimeout(unsure,3000);return}unsure();resigned=st.color;hist=hist.slice(0,pos);halt();think()});
 const nav=n=>goTo(n);
 $('#first').addEventListener('click',()=>nav(0));$('#back').addEventListener('click',()=>nav(pos-1));$('#fwd').addEventListener('click',()=>nav(pos+1));$('#last').addEventListener('click',()=>nav(hist.length));
-$('#moves').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTo(+b.dataset.i)});
+$('#moves').addEventListener('click',e=>{const b=e.target.closest('button');if(b){goTo(+b.dataset.i);sheet(false)}});
 $('#anNew').addEventListener('click',()=>{startFen=START;hist=[];pos=0;evalW=null;resultClosed='';rebuild();think()});
-$('#anFlip').addEventListener('click',()=>{st.flip=!st.flip;save();render()});
-$('#book').addEventListener('click',e=>{const b=e.target.closest('.bm');if(!b||b.disabled)return;const m=bookList[+b.dataset.i];if(m)commit({from:m.from,to:m.to,promotion:m.promotion})});
+for(const id of['#anFlip','#pFlip'])$(id).addEventListener('click',()=>{st.flip=!st.flip;save();render()});
+$('#pBack').addEventListener('click',()=>lookAt((look??hist.length)-1));$('#pFwd').addEventListener('click',()=>{if(look!=null)lookAt(look+1)});
+$('#pmoves').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lookAt(+b.dataset.i);sheet(false)}});
+$('#lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.u||xp||!myTurn())return;const u=b.dataset.u;if(!legal(u.slice(0,2)).some(m=>m.to===u.slice(2,4)))return;sheet(false);commit({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})});
+$('#lnum').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.lines=+b.dataset.v;save();if(xp)xpGo(xp.i);else think()});
+$('#book').addEventListener('click',e=>{const b=e.target.closest('.bm');if(!b||b.disabled)return;const m=bookList[+b.dataset.i];if(m)sheet(false);if(m)commit({from:m.from,to:m.to,promotion:m.promotion})});
 $('#bookMore').addEventListener('click',()=>{bookAll=!bookAll;renderBook()});
 $('#sumMore').addEventListener('click',()=>{sumAll=!sumAll;$('#summary')._h='';renderMoves()});
 const opt=(id,k,fn)=>$(id).addEventListener('change',e=>{st[k]=e.target.checked;save();(fn||render)()});
@@ -1257,6 +1404,7 @@ opt('#oCls','classify',()=>{render();rvNext()});opt('#oClsP','clsPlay',()=>{rend
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input,select,textarea'))return;
   if(xp){if(e.key==='ArrowLeft'){e.preventDefault();xpAuto(false);xpGo(xp.i-1)}if(e.key==='ArrowRight'){e.preventDefault();xpAuto(false);xpGo(xp.i+1)}if(e.key==='Escape'){xpEnd();think()}return}
+  if(st.mode==='play'&&!editing()&&!pre){if(e.key==='ArrowLeft'){e.preventDefault();lookAt((look??hist.length)-1)}if(e.key==='ArrowRight'&&look!=null){e.preventDefault();lookAt(look+1)}}
   if(st.mode==='an'&&!editing()){if(e.key==='ArrowLeft'){e.preventDefault();nav(pos-1)}if(e.key==='ArrowRight'){e.preventDefault();nav(pos+1)}}
   if(e.key==='Escape'){$('#promo').classList.remove('on');sel=null;render()}
 });
@@ -1270,10 +1418,11 @@ $('#copyPgn').addEventListener('click',()=>{const g=new Chess(startFen);if(start
 
 if(st.xpOpen)$('#xp').open=true;
 $('#toAn').addEventListener('click',()=>{const g={s:startFen,h:hist.slice(),p:pos};switchMode('an');startFen=g.s;hist=g.h;pos=g.p;resultClosed='';rebuild();st.tab='an';save();think()});
-/* ---------- phone panel: tap or swipe the handle to expand / collapse ---------- */
+/* ---------- phone panel: tap or swipe the handle, or tap the open tab, to expand / collapse ---------- */
+function sheet(v){
+  const side=$('#side'),grip=$('#grip');side.classList.toggle('big',v);grip.setAttribute('aria-expanded',v);grip.setAttribute('aria-label',v?'Collapse panel':'Expand panel')}
 {
-  const side=$('#side'),grip=$('#grip');
-  const setBig=v=>{side.classList.toggle('big',v);grip.setAttribute('aria-expanded',v);grip.setAttribute('aria-label',v?'Collapse panel':'Expand panel')};
+  const side=$('#side'),grip=$('#grip'),setBig=sheet;
   let y0=null,moved=false;
   grip.addEventListener('pointerdown',e=>{y0=e.clientY;moved=false;grip.setPointerCapture(e.pointerId)});
   grip.addEventListener('pointermove',e=>{if(y0!==null&&Math.abs(e.clientY-y0)>12)moved=true});
@@ -1281,10 +1430,8 @@ $('#toAn').addEventListener('click',()=>{const g={s:startFen,h:hist.slice(),p:po
     if(moved&&Math.abs(dy)>24)setBig(dy<0);else setBig(!side.classList.contains('big'))});
   grip.addEventListener('pointercancel',()=>{y0=null});
   grip.addEventListener('click',e=>{if(e.detail===0)setBig(!side.classList.contains('big'))}); // keyboard/assistive taps
-  // swipe down on the tab row also collapses; swipe up expands
-  let t0=null;const tabs=side.querySelector('.tabs');
-  tabs.addEventListener('touchstart',e=>{t0=e.touches[0].clientY},{passive:true});
-  tabs.addEventListener('touchend',e=>{if(t0===null)return;const dy=e.changedTouches[0].clientY-t0;t0=null;if(Math.abs(dy)>30)setBig(dy<0)},{passive:true});
+  // typing needs room above the keyboard
+  for(const el of[$('#xpQ'),$('#imp')])el.addEventListener('focus',()=>sheet(true));
   // moves are made on the board, so tapping it brings the board back
   $('#board').addEventListener('pointerdown',()=>{if(side.classList.contains('big'))setBig(false)});
 }
@@ -1301,6 +1448,29 @@ function fitScreen(){
   if(H>document.body.getBoundingClientRect().height+20){document.body.style.bottom='auto';document.body.style.setProperty('height',H+'px','important')}
 }
 fitScreen();addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,300));
+
+/* ---------- full network ---------- */
+const FULLC='sf19-full-1',FULLF=['stockfish-19.js','stockfish-19.wasm'];let netHave=false,netBusy=false,netErr='';
+const netCheck=()=>ISO&&self.caches?caches.open(FULLC).then(c=>Promise.all(FULLF.map(f=>c.match(f)))).then(r=>{netHave=r.every(Boolean);renderNet()}).catch(()=>{}):0;
+function renderNet(){
+  $('#netRow').hidden=!netHave;$('#oNet').checked=st.net==='full';$('#netGet').hidden=!ISO||netHave;$('#netGet').disabled=netBusy;
+  if(!netBusy)$('#netNote').textContent=netErr||(!ready?'Loading the engine.':(build==='single'?'Running on one processor core.':`Running on ${THREADS} processor cores${build==='full'?' with the full network':''}.`)+(ISO&&!netHave?' The full network judges positions more accurately. It downloads once and stays on this device.':netHave&&st.net==='full'&&build!=='full'?' The full network couldn\'t start on this device, so the small one is in use.':''));
+}
+$('#netGet').addEventListener('click',async()=>{
+  netBusy=true;netErr='';renderNet();const say=t=>$('#netNote').textContent=t;say('Starting the download…');
+  try{
+    const c=await caches.open(FULLC);await c.add(FULLF[0]);
+    const r=await fetch(FULLF[1]);if(!r.ok)throw 0;const rd=r.body.getReader(),parts=[];let n=0,shown=0;
+    for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;const mb=Math.floor(n/1048576);if(mb!==shown){shown=mb;say(`Downloading: ${mb} of 95 MB`)}}
+    if(n<9e7)throw 0;
+    await c.put(FULLF[1],new Response(new Blob(parts,{type:'application/wasm'}),{headers:{'Content-Type':'application/wasm'}}));
+    netHave=true;st.net='full';save();bootMark('full',0);boot(builds());
+  }catch(e){netErr='The download didn\'t finish. Check your connection and free space, then try again.';caches.delete(FULLC)}
+  netBusy=false;renderNet();
+});
+$('#oNet').addEventListener('change',e=>{st.net=e.target.checked?'full':'lite';save();if(e.target.checked)bootMark('full',0);boot(builds());think()});
+$('#oPon').addEventListener('change',e=>{st.ponder=e.target.checked;save();think()});
+netCheck();
 
 /* ---------- installable app ---------- */
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1326,14 +1496,16 @@ renderInstall();
 if('serviceWorker' in navigator&&!framed&&(location.protocol==='https:'||location.hostname==='localhost'))
   { // check for a new version on every launch; reload once when it takes over
     const had=!!navigator.serviceWorker.controller;let reloaded=false;
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+    const once=()=>{try{if(sessionStorage.getItem('sf19iso'))return false;sessionStorage.setItem('sf19iso','1');return true}catch(e){return false}};
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!reloaded&&(had||!ISO&&once())){reloaded=true;location.reload()}});
+    if(had&&!ISO&&once()){reloaded=true;location.reload()} // the worker is in charge now: load again with several cores
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
       r.update().catch(()=>{});
       document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})});
     }).catch(()=>{});
   }
 
-rebuild();if(st.tab==='setup')edLoad(game.fen());think();
+rebuild();if(st.tab==='setup')edLoad(game.fen());think();boot(builds());
 }
 </script>
 </body>

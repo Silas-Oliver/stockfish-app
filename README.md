@@ -8,6 +8,18 @@ A chess app for playing and analyzing with Stockfish 19, entirely in the browser
 - **Analyze:** see engine lines and move classifications, and explore every named opening line.
 - **Setup:** set up a position by hand, paste a FEN, PGN or link, or read a screenshot of a board on the device.
 
+## Engine
+
+The app picks the strongest engine the browser can run:
+
+1. `stockfish-19.js`: several cores, full network. Optional 95 MB download from Options.
+2. `stockfish-19-lite.js`: several cores, small network. The default.
+3. `stockfish-19-lite-single.js`: one core. Used when the page isn't cross-origin isolated, or when the others can't start.
+
+Several cores need the `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-Policy` headers. GitHub Pages can't send them, so `sw.js` adds them, and everything the page loads must come from this site.
+
+The multi-core builds are changed in one place: they reserve up to 512 MB of memory instead of 2 GB, and less if that is refused, because phones refuse the original amount.
+
 ## Updating
 
 Bump `VERSION` in `sw.js` whenever a file changes, so installed copies fetch the new files.
@@ -17,5 +29,6 @@ Bump `VERSION` in `sw.js` whenever a file changes, so installed copies fetch the
 - **Engine:** Stockfish 19 by the Stockfish developers, compiled to WebAssembly by Stockfish.js. GPL-3.0; see `Copying.txt`. This app is distributed under the same license.
 - **Pieces:** by Colin M.L. Burnett, GPL-2.0+.
 - **Move rules:** chess.js by Jeff Hlywa, BSD-2-Clause.
+- **Fonts:** Archivo and Inter, OFL-1.1.
 - **Opening book:** the Lichess chess-openings list, CC0.
 - **Screenshot reader:** compares piece shapes against Lichess piece sets: cburnett, merida and mpchess (GPL); chessnut (Apache-2.0); fantasy, celtic and spatial by Maurizio Monge (MIT).
