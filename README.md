@@ -22,7 +22,7 @@ The multi-core builds are changed in one place: they reserve up to 512 MB of mem
 
 ## Game Review
 
-The review is a screen inside the app: `index.html` loads `review/review.js` and hands it the game. It has the coach's review, free moves on the board with Stockfish's reply, analysis with an opening explorer, opening, tactics, strategy and endgame review with practice, and skills.
+The review is a screen inside the app: `index.html` loads `review/review.js` and hands it the game. It has the coach's review, free moves on the board with Stockfish's reply, analysis with an opening explorer, opening, tactics, strategy and endgame review with practice.
 
 Its source is in `review-src/`. The interface (`src/app/`) is Brilliancy's own; the analysis underneath is from [chess-game-review](https://github.com/JohanBruns/chess-game-review) by Johan Bruns (MIT license, see `review-src/NOTICE.md`).
 
@@ -40,6 +40,7 @@ Bump `VERSION` in `sw.js` whenever a file changes, so installed copies fetch the
 
 - **Engine:** Stockfish 19 by the Stockfish developers, compiled to WebAssembly by Stockfish.js. GPL-3.0; see `Copying.txt`. This app is distributed under the same license.
 - **Pieces:** by Colin M.L. Burnett, GPL-2.0+.
+- **Review sounds:** by [Enigmahack](https://github.com/Enigmahack), from Lichess, AGPL-3.0-or-later.
 - **Move rules:** chess.js by Jeff Hlywa, BSD-2-Clause.
 - **Fonts:** Archivo, Inter and Figtree, OFL-1.1.
 - **Opening book:** the Lichess chess-openings list, CC0.

@@ -420,7 +420,7 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
         <button class="btn pri" id="install">Install on this device</button>
         <p class="note" id="installNote">Adds Brilliancy to your home screen. It opens full screen and works offline, engine and opening book included.</p>
       </div>
-      <p class="credits">Engine: Stockfish 19 by the Stockfish developers, compiled to WebAssembly by Stockfish.js, GPL-3.0, with a small change to how the multi-core builds reserve memory. Fonts: Archivo and Inter, OFL-1.1. Pieces by Colin M.L. Burnett, GPL-2.0+. The screenshot reader runs on your device and matches shapes against the cburnett, merida and mpchess (GPL), chessnut (Apache-2.0), and fantasy, celtic and spatial (MIT, Maurizio Monge) piece sets from Lichess. Move rules by chess.js (Jeff Hlywa), BSD-2-Clause. Opening book from the Lichess chess-openings list, CC0; book moves ranked by full Stockfish 19 at depth 16. Classifications come from a second Stockfish in the background. Right-click squares to mark them, right-drag to draw arrows. <a href="https://github.com/nmrugg/stockfish.js">Source</a> · <a href="Copying.txt">License</a></p>
+      <p class="credits">Engine: Stockfish 19 by the Stockfish developers, compiled to WebAssembly by Stockfish.js, GPL-3.0, with a small change to how the multi-core builds reserve memory. Fonts: Archivo, Inter and Figtree, OFL-1.1. Pieces by Colin M.L. Burnett, GPL-2.0+. Review sounds by Enigmahack, from Lichess, AGPL-3.0+. The screenshot reader runs on your device and matches shapes against the cburnett, merida and mpchess (GPL), chessnut (Apache-2.0), and fantasy, celtic and spatial (MIT, Maurizio Monge) piece sets from Lichess. Move rules by chess.js (Jeff Hlywa), BSD-2-Clause. Opening book from the Lichess chess-openings list, CC0; book moves ranked by full Stockfish 19 at depth 16. Classifications come from a second Stockfish in the background. Right-click squares to mark them, right-drag to draw arrows. <a href="https://github.com/nmrugg/stockfish.js">Source</a> · <a href="Copying.txt">License</a></p>
     </div>
     <div id="dock">
       <div data-d="pre"><button class="btn" id="preCancel" hidden>Back to game</button><button class="btn acc" id="startGame">Start game</button></div>
@@ -1585,7 +1585,7 @@ async function openReview(o={}){
   if(revOn)return;revOn=true;halt();
   const done=()=>{revOn=false;for(const e of [document.querySelector('header'),document.querySelector('main')])if(e)e.inert=false;think()};
   try{const m=await loadReview();for(const e of [document.querySelector('header'),document.querySelector('main')])if(e)e.inert=true;
-    m.open({pgn:hist.length?reviewPgn(o):null,you:o.you||null,onClose:done})}
+    m.open({pgn:hist.length?reviewPgn(o):null,you:o.you||null,dots:st.dots,coords:st.coords,onClose:done})}
   catch(e){done();alert('Game Review could not load. Check your connection and try again.')}
 }
 if('requestIdleCallback' in window)requestIdleCallback(()=>loadReview().catch(()=>{}),{timeout:6000});else setTimeout(()=>loadReview().catch(()=>{}),4000);

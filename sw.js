@@ -2,14 +2,14 @@
    Also marks every page and file as cross-origin isolated, which browsers require
    before the engine may use more than one processor core.
    Bump VERSION whenever a file changes so phones pick up the new copy. */
-const VERSION = 'sf19-v13';
+const VERSION = 'sf19-v14';
 const FULL = 'sf19-full-1'; // the optional 95 MB full network: downloaded from Options, kept across versions
 const FILES = [
   './', 'index.html', 'vision.js', 'chess.min.js', 'book.json',
   'stockfish-19-lite.js', 'stockfish-19-lite.wasm',
   'stockfish-19-lite-single.js', 'stockfish-19-lite-single.wasm',
   'archivo.woff2', 'inter.woff2', 'figtree.woff2',
-  'review/review.js', 'review/openings.js', 'review/sounds/move.wav', 'review/sounds/capture.wav',
+  'review/review.js', 'review/openings.js', 'review/sounds/move.mp3', 'review/sounds/capture.mp3', 'review/sounds/check.mp3',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
 // The page itself and the screenshot reader are checked online first, so changes show up at once.

@@ -1,6 +1,7 @@
-// The review's chess board: sliding pieces, dragging, legal-move dots, arrows, tints, move marks.
+// The review's chess board: the same board as the main app's (../../../index.html), with the same
+// colors, pieces, slide, lift, dots, arrows and badge. Colors come from the app's own variables.
 import { Chess, type Move, type Square } from 'chess.js'
-import { PIECE, COLOR, mark, type Mark } from './art'
+import { PIECE, mark, type Mark } from './art'
 
 export type Tone = 'green' | 'red' | 'orange' | 'blue'
 export interface Arrow { from: string; to: string; tone: Tone }
@@ -12,147 +13,157 @@ export interface View {
   arrows?: Arrow[]
   tints?: Tint[]
   movable?: 'w' | 'b' | 'both' | null
-  instant?: boolean
 }
-const RGB: Record<Tone, string> = { green: '#96be46', red: '#eb6150', orange: '#ffaa00', blue: '#48c1f9' }
-const MARK_TINT = (m: Mark) => (m === 'Right' ? COLOR.Best : m === 'Wrong' ? COLOR.Blunder : m === 'Skill' ? '#e8b031' : COLOR[m as keyof typeof COLOR])
-const file = (s: string) => s.charCodeAt(0) - 97
-const rank = (s: string) => +s[1] - 1
+const RGB: Record<Tone, string> = { green: '#7fb04a', red: '#eb6150', orange: '#ffaa00', blue: '#4d8fd6' }
+const FILES = 'abcdefgh'
+const NAMES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
+const img = (t: string) => `<i class="pc" style='background-image:${PIECE[t]}'></i>`
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+function read(fen: string) {
+  const m = new Map<string, string>()
+  fen.split(' ')[0].split('/').forEach((row, r) => { let f = 0; for (const ch of row) { if (/\d/.test(ch)) f += +ch; else { m.set(FILES[f] + (8 - r), (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase()); f++ } } })
+  return m
+}
+// Which pieces slid between two positions. Bigger jumps than one move aren't animated, as in the app.
+function slides(a: Map<string, string>, b: Map<string, string>) {
+  const gone = [...a].filter(([s, t]) => b.get(s) !== t), come = [...b].filter(([s, t]) => a.get(s) !== t), out: [string, string][] = []
+  for (const [s, t] of come) {
+    let i = gone.findIndex(g => g[1] === t)
+    if (i < 0) i = gone.findIndex(g => g[1][0] === t[0] && ((g[1][1] === 'p' && /[18]/.test(s) && /[27]/.test(g[0])) || (t[1] === 'p' && /[18]/.test(g[0]) && /[27]/.test(s))))
+    if (i >= 0) out.push([gone.splice(i, 1)[0][0], s])
+  }
+  return out.length <= 2 && gone.length <= 1 ? out : []
+}
 
 export class Board {
   el: HTMLElement
   flipped = false
+  dots = true
+  coords = true
   onMove: (from: string, to: string, promo?: string) => void = () => {}
-  private sq: HTMLElement; private pc: HTMLElement; private ar: SVGSVGElement; private mk: HTMLElement; private dots: HTMLElement
-  private pieces = new Map<string, { t: string; el: HTMLElement }>()
+  private grid: HTMLElement; private ar: HTMLElement; private bdg: HTMLElement; private box: HTMLElement; private ghost: HTMLElement
+  private cells: { el: HTMLElement; k: string; c: string }[] = []
   private view: View = { fen: '' }
+  private pcs = new Map<string, string>()
   private sel: string | null = null
   private legal: Move[] = []
+  private uArrows = new Set<string>()
+  private marks = new Set<string>()
+  private quiet = false
 
   constructor(host: HTMLElement) {
     this.el = host
-    host.innerHTML = '<div class="sqs"></div><div class="dots"></div><div class="pcs"></div><svg class="ars" viewBox="0 0 800 800"></svg><div class="mks"></div>'
-    const [a, b, c, d, e] = Array.from(host.children)
-    this.sq = a as HTMLElement; this.dots = b as HTMLElement; this.pc = c as HTMLElement; this.ar = d as unknown as SVGSVGElement; this.mk = e as HTMLElement
-    host.addEventListener('pointerdown', ev => this.down(ev))
+    host.innerHTML = '<div class="grid"></div><svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg><div class="badge" hidden></div><div class="promo"><div></div></div>'
+    const [a, b, c, d] = Array.from(host.children) as HTMLElement[]
+    this.grid = a; this.ar = b; this.bdg = c; this.box = d
+    this.ghost = document.createElement('div'); this.ghost.className = 'ghost'; this.ghost.hidden = true; host.closest('.gr')!.append(this.ghost)
+    for (let i = 0; i < 64; i++) { const el = document.createElement('button'); el.type = 'button'; a.append(el); this.cells.push({ el, k: '', c: '' }) }
+    a.addEventListener('pointerdown', ev => this.down(ev))
+    a.addEventListener('contextmenu', e => e.preventDefault())
+    a.addEventListener('click', e => { const s = (e.target as HTMLElement).closest<HTMLElement>('.sq')?.dataset.s; if (e.detail === 0 && s) this.tap(s) }) // keyboard
   }
-  private xy(s: string) { return this.flipped ? [7 - file(s), rank(s)] : [file(s), 7 - rank(s)] }
-  private at(ev: PointerEvent) {
-    const r = this.el.getBoundingClientRect(), x = Math.floor(((ev.clientX - r.left) / r.width) * 8), y = Math.floor(((ev.clientY - r.top) / r.height) * 8)
-    if (x < 0 || x > 7 || y < 0 || y > 7) return null
-    return this.flipped ? 'hgfedcba'[x] + (y + 1) : 'abcdefgh'[x] + (8 - y)
+  private name(i: number) { const r = i >> 3, c = i & 7; return this.flipped ? FILES[7 - c] + (r + 1) : FILES[c] + (8 - r) }
+  private xy(s: string) { const f = FILES.indexOf(s[0]), r = +s[1]; return this.flipped ? [7 - f + 0.5, r - 0.5] : [f + 0.5, 8 - r + 0.5] }
+  private at(e: PointerEvent) {
+    const r = this.grid.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width) * 8), y = Math.floor(((e.clientY - r.top) / r.height) * 8)
+    return x < 0 || x > 7 || y < 0 || y > 7 ? null : this.name(y * 8 + x)
   }
-  private place(el: HTMLElement, s: string) { const [x, y] = this.xy(s); el.style.transform = `translate(${x * 100}%,${y * 100}%)` }
-  flip(to?: boolean) { this.flipped = to ?? !this.flipped; this.set({ ...this.view, instant: true }) }
+  private pic(s: string) { return this.cells.find(c => c.el.dataset.s === s)?.el.querySelector<HTMLElement>('.pc') ?? null }
+  flip(to?: boolean) { this.flipped = to ?? !this.flipped; if (this.view.fen) this.set(this.view) }
 
   set(v: View) {
-    const old = this.view; this.view = v
-    if (old.fen !== v.fen) this.pick(null)
-    this.squares(v)
-    this.move(v.fen, !!v.instant)
-    this.arrows(v.arrows ?? [])
-    const key = v.mark && v.last ? v.mark + v.last.to + v.fen + this.flipped : ''
-    if (this.mk.dataset.k !== key) {
-      this.mk.dataset.k = key; this.mk.innerHTML = ''
-      if (v.mark && v.last) {
-        const m = document.createElement('div'); m.className = 'bdg'; m.innerHTML = mark(v.mark)
-        const [x, y] = this.xy(v.last.to), edge = x === 7
-        m.style.left = `${(x + (edge ? 0.76 : 0.925)) * 12.5}%`; m.style.top = `${(y + (y === 0 ? 0.24 : 0.09)) * 12.5}%`; this.mk.append(m)
-      }
-    }
+    const old = this.pcs, moved = this.view.fen !== v.fen, had = !!this.view.fen
+    this.view = v; this.pcs = read(v.fen)
+    if (moved) { this.sel = null; this.uArrows.clear(); this.marks.clear(); this.box.classList.remove('on') }
     try { this.legal = v.movable ? new Chess(v.fen).moves({ verbose: true }) : [] } catch { this.legal = [] }
     const turn = v.fen.split(' ')[1]; if (v.movable && v.movable !== 'both' && v.movable !== turn) this.legal = []
-    this.el.classList.toggle('can', this.legal.length > 0)
-  }
-  private squares(v: View) {
-    let h = ''
-    const tint = new Map<string, string>()
-    if (v.last) { const c = v.mark ? MARK_TINT(v.mark) : '#ffff33'; tint.set(v.last.from, c); tint.set(v.last.to, c) }
-    const over = new Map((v.tints ?? []).map(t => [t.sq, t.color]))
-    for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-      const s = this.flipped ? 'hgfedcba'[x] + (y + 1) : 'abcdefgh'[x] + (8 - y), dark = (x + y) % 2 === 1
-      h += `<i class="${dark ? 'dk' : 'lt'}">${tint.has(s) ? `<b style="background:${tint.get(s)}"></b>` : ''}${over.has(s) ? `<b class="ov" style="background:${over.get(s)}"></b>` : ''}${this.sel === s ? '<b style="background:#ffff33"></b>' : ''}${x === 0 ? `<u>${s[1]}</u>` : ''}${y === 7 ? `<s>${s[0]}</s>` : ''}</i>`
+    this.draw()
+    if (moved && had && !this.quiet && !still()) for (const [f, t] of slides(old, this.pcs)) {
+      const A = this.xy(f), B = this.xy(t)
+      this.pic(t)?.animate([{ transform: `translate(${(A[0] - B[0]) * 100}%,${(A[1] - B[1]) * 100}%) scale(1.06)`, zIndex: 6 }, { transform: 'none', zIndex: 6 }], { duration: 200, easing: 'cubic-bezier(.3,.7,.4,1)' })
     }
-    if (this.sq.dataset.h !== h) { this.sq.dataset.h = h; this.sq.innerHTML = h }
+    this.badge()
   }
-  // Slides each piece to its new square; captured pieces fade out under the arriving one.
-  private move(fen: string, instant: boolean) {
-    const next = new Map<string, string>()
-    fen.split(' ')[0].split('/').forEach((row, r) => { let f = 0; for (const ch of row) { if (/\d/.test(ch)) f += +ch; else { next.set('abcdefgh'[f] + (8 - r), (ch === ch.toUpperCase() ? 'w' : 'b') + ch.toLowerCase()); f++ } } })
-    const free: { s: string; t: string; el: HTMLElement }[] = [], done = new Map<string, { t: string; el: HTMLElement }>()
-    for (const [s, p] of this.pieces) if (next.get(s) === p.t) done.set(s, p); else free.push({ s, ...p })
-    this.pc.classList.toggle('still', instant)
-    for (const [s, t] of next) {
-      if (done.has(s)) { if (instant) this.place(done.get(s)!.el, s); continue }
-      let best = -1, dist = 99
-      free.forEach((p, i) => {
-        const same = p.t === t, promo = p.t[0] === t[0] && p.t[1] === 'p' && /[18]/.test(s) && /[27]/.test(p.s)
-        const back = p.t[0] === t[0] && t[1] === 'p' && /[18]/.test(p.s) && /[27]/.test(s)
-        if (!same && !promo && !back) return
-        const d = Math.abs(file(p.s) - file(s)) + Math.abs(rank(p.s) - rank(s)) + (same ? 0 : 10); if (d < dist) { dist = d; best = i }
-      })
-      if (best >= 0) { const [p] = free.splice(best, 1); p.el.style.backgroundImage = PIECE[t]; p.el.classList.add('mv'); this.place(p.el, s); done.set(s, { t, el: p.el }) }
-      else { const el = document.createElement('div'); el.className = 'pc'; el.style.backgroundImage = PIECE[t]; this.place(el, s); if (!instant) el.classList.add('in'); this.pc.append(el); done.set(s, { t, el }) }
-    }
-    for (const p of free) { if (instant) p.el.remove(); else { p.el.classList.add('out'); setTimeout(() => p.el.remove(), 180) } }
-    for (const p of done.values()) if (p.el.classList.contains('mv')) setTimeout(() => p.el.classList.remove('mv'), 230)
-    this.pieces = done
+  // Only squares that changed are touched, so a slide keeps running while arrows and marks arrive.
+  private draw() {
+    const v = this.view, tint = new Map((v.tints ?? []).map(t => [t.sq, t.color])), to = this.sel ? this.legal.filter(m => m.from === this.sel) : []
+    let chk = ''; try { const c = new Chess(v.fen); if (c.isCheck()) chk = [...this.pcs].find(([, t]) => t === c.turn() + 'k')?.[0] ?? '' } catch { /* not a legal position */ }
+    this.cells.forEach((q, i) => {
+      const s = this.name(i), p = this.pcs.get(s) ?? '', r = i >> 3, c = i & 7, co = this.coords
+      const cls = ['sq', (r + c) % 2 ? 'd' : '', v.last && (s === v.last.from || s === v.last.to) ? 'last' : '', s === this.sel ? 'sel' : '', s === chk ? 'chk' : '', this.marks.has(s) ? 'noted' : '', this.dots && to.some(m => m.to === s) ? (p ? 'hit' : 'dot') : '', p && this.legal.some(m => m.from === s) ? 'can' : ''].filter(Boolean).join(' ')
+      if (q.c !== cls) { q.c = cls; q.el.className = cls }
+      const k = s + p + (tint.get(s) ?? '') + co
+      if (q.k === k) return
+      q.k = k; q.el.dataset.s = s; q.el.setAttribute('aria-label', p ? `${p[0] === 'w' ? 'White' : 'Black'} ${NAMES[p[1]]} on ${s}` : s)
+      const pc = q.el.querySelector<HTMLElement>('.pc'), same = pc && pc.dataset.t === p
+      q.el.innerHTML = (co && c === 0 ? `<span class="co r">${s[1]}</span>` : '') + (co && r === 7 ? `<span class="co f">${s[0]}</span>` : '') + (tint.has(s) ? `<b style="background:${tint.get(s)}"></b>` : '') + (p && !same ? img(p) : '')
+      if (p) { if (same) q.el.append(pc); else q.el.querySelector<HTMLElement>('.pc')!.dataset.t = p }
+    })
+    this.arrows(v.arrows ?? [])
+  }
+  private badge() {
+    const v = this.view, b = this.bdg, key = v.mark && v.last ? v.mark + v.last.to + v.fen + this.flipped : ''
+    if (b.dataset.k === key) return
+    b.dataset.k = key; b.hidden = !key; if (!key) return
+    const [x, y] = this.xy(v.last!.to)
+    b.style.left = `${Math.min((x + 0.5) * 12.5 - 3.2, 93.4)}%`; b.style.top = `${Math.max((y - 0.5) * 12.5 - 3.4, 0)}%`
+    b.innerHTML = mark(v.mark!); b.classList.remove('anim'); void b.offsetWidth; b.classList.add('anim')
+  }
+  private arrow(from: string, to: string, col: string, w = 0.17, op = 0.85) {
+    const a = this.xy(from), b = this.xy(to), dx = b[0] - a[0], dy = b[1] - a[1], pts = [a]
+    if (Math.abs(dx) * Math.abs(dy) === 2) pts.push(Math.abs(dy) > Math.abs(dx) ? [a[0], b[1]] : [b[0], a[1]])
+    const n = pts[1] ?? b, L0 = Math.hypot(n[0] - a[0], n[1] - a[1])
+    pts[0] = [a[0] + ((n[0] - a[0]) / L0) * 0.3, a[1] + ((n[1] - a[1]) / L0) * 0.3]
+    const q = pts[pts.length - 1], L = Math.hypot(b[0] - q[0], b[1] - q[1]), ux = (b[0] - q[0]) / L, uy = (b[1] - q[1]) / L
+    const tip = [b[0] - ux * 0.1, b[1] - uy * 0.1], hl = Math.max(0.3, w * 2), hw = Math.max(0.2, w * 1.35), base = [tip[0] - ux * hl, tip[1] - uy * hl]
+    const line = [...pts, base].map(p => p.map(z => +z.toFixed(3)).join(',')).join(' ')
+    return `<g opacity="${op}"><polyline points="${line}" fill="none" stroke="${col}" stroke-width="${w}"/><polygon points="${base[0] - uy * hw},${base[1] + ux * hw} ${tip} ${base[0] + uy * hw},${base[1] - ux * hw}" fill="${col}"/></g>`
   }
   private arrows(list: Arrow[]) {
-    const c = (s: string) => { const [x, y] = this.xy(s); return [x * 100 + 50, y * 100 + 50] }
-    let h = ''; const seen = new Set<string>()
-    for (const a of list) {
-      const id = a.from + a.to; if (a.from === a.to || seen.has(id)) continue; seen.add(id)
-      const [x1, y1] = c(a.from), [x2, y2] = c(a.to), dx = x2 - x1, dy = y2 - y1, w = 11, hw = 26, hl = 36, off = 36
-      let pts: number[][]
-      const knight = Math.abs(dx * dy) === 20000
-      if (knight) { // drawn as an L: the long leg first
-        const long = Math.abs(dx) > Math.abs(dy), L = Math.max(Math.abs(dx), Math.abs(dy)), S = Math.min(Math.abs(dx), Math.abs(dy))
-        const loc = [[off, -w], [L + w, -w], [L + w, S - hl], [L + hw, S - hl], [L, S], [L - hw, S - hl], [L - w, S - hl], [L - w, w], [off, w]]
-        pts = loc.map(([u, v]) => (long ? [x1 + u * Math.sign(dx), y1 + v * Math.sign(dy)] : [x1 + v * Math.sign(dx), y1 + u * Math.sign(dy)]))
-      } else {
-        const L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L
-        pts = [[off, -w], [L - hl, -w], [L - hl, -hw], [L, 0], [L - hl, hw], [L - hl, w], [off, w]].map(([u, v]) => [x1 + u * ux - v * uy, y1 + u * uy + v * ux])
-      }
-      h += `<polygon class="ar" fill="${RGB[a.tone]}" points="${pts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ')}"/>`
-    }
+    const seen = new Set<string>(); let h = ''
+    for (const a of list) { const id = a.from + a.to; if (a.from === a.to || seen.has(id)) continue; seen.add(id); h += this.arrow(a.from, a.to, RGB[a.tone]) }
+    for (const a of this.uArrows) h += this.arrow(a.slice(0, 2), a.slice(2), '#ffaa00', 0.17, 0.8)
     if (this.ar.dataset.h !== h) { this.ar.dataset.h = h; this.ar.innerHTML = h }
   }
-  private pick(s: string | null) {
-    this.sel = s; const to = s ? this.legal.filter(m => m.from === s) : []
-    this.dots.innerHTML = [...new Map(to.map(m => [m.to, m])).values()].map(m => { const [x, y] = this.xy(m.to); return `<i class="${m.captured ? 'cap' : ''}" style="left:${x * 12.5}%;top:${y * 12.5}%"></i>` }).join('')
-    if (this.view.fen) this.squares(this.view)
-  }
-  private go(from: string, to: string) {
-    const ms = this.legal.filter(m => m.from === from && m.to === to); this.pick(null)
-    if (!ms.length) return false
-    if (ms[0].promotion) this.promo(from, to, ms[0].color); else this.onMove(from, to)
+  private play(from: string, to: string, dragged = false) {
+    const ms = this.legal.filter(m => m.from === from && m.to === to); if (!ms.length) return false
+    this.sel = null
+    if (ms[0].promotion) { this.draw(); this.promo(from, to, ms[0].color) } else { this.quiet = dragged; this.onMove(from, to); this.quiet = false }
     return true
   }
   private promo(from: string, to: string, c: 'w' | 'b') {
-    const d = document.createElement('div'); d.className = 'promo'; const [x, y] = this.xy(to)
-    d.innerHTML = `<div style="left:${x * 12.5}%;${y < 4 ? 'top:0' : 'bottom:0'}">${'qnrb'.split('').map(p => `<button data-p="${p}" aria-label="${{ q: 'Queen', n: 'Knight', r: 'Rook', b: 'Bishop' }[p]}" style='background-image:${PIECE[c + p]}'></button>`).join('')}</div>`
-    d.onpointerdown = e => { e.stopPropagation(); const b = (e.target as HTMLElement).closest('button'); d.remove(); if (b) this.onMove(from, to, b.dataset.p); else this.set({ ...this.view, instant: true }) }
-    this.el.append(d)
+    const b = this.box.firstElementChild!
+    b.innerHTML = ['q', 'r', 'b', 'n'].map(p => `<button type="button" data-p="${p}" aria-label="Promote to ${NAMES[p]}">${img(c + p)}</button>`).join('')
+    this.box.classList.add('on')
+    this.box.onclick = e => { e.stopPropagation(); const p = (e.target as HTMLElement).closest('button')?.dataset.p; this.box.classList.remove('on'); if (p) this.onMove(from, to, p); else this.draw() }
   }
-  private down(ev: PointerEvent) {
-    if (ev.button || !this.legal.length) return
-    const s = this.at(ev); if (!s) return
-    if (this.sel && this.sel !== s && this.legal.some(m => m.from === this.sel && m.to === s)) { this.go(this.sel, s); return }
-    const p = this.pieces.get(s); if (!p || !this.legal.some(m => m.from === (s as Square))) { this.pick(null); return }
-    const again = this.sel === s; this.pick(s); ev.preventDefault()
-    const r = this.el.getBoundingClientRect(), q = r.width / 8, x0 = ev.clientX, y0 = ev.clientY; let drag = false
-    const mv = (e: PointerEvent) => {
-      if (!drag && Math.hypot(e.clientX - x0, e.clientY - y0) < 5) return
-      drag = true; p.el.classList.add('drag'); const lift = e.pointerType === 'touch' ? q * 0.6 : 0
-      p.el.style.transform = `translate(${e.clientX - r.left - q / 2}px,${e.clientY - r.top - q / 2 - lift}px)${lift ? ' scale(1.35)' : ''}`
+  private tap(s: string) {
+    if (this.sel && this.sel !== s && this.play(this.sel, s)) return 'moved'
+    if (this.legal.some(m => m.from === (s as Square))) { const again = this.sel === s; this.sel = s; this.draw(); return again ? 'again' : 'picked' }
+    if (this.sel) { this.sel = null; this.draw() }
+    return null
+  }
+  private down(e: PointerEvent) {
+    const s = this.at(e); if (!s || !e.isPrimary) return
+    if (e.button === 2) {
+      const up = (x: PointerEvent) => { const t = this.at(x), tog = (S: Set<string>, k: string) => { if (!S.delete(k)) S.add(k) }; if (!t) return; if (t === s) tog(this.marks, t); else tog(this.uArrows, s + t); this.draw() }
+      addEventListener('pointerup', up, { once: true }); return
     }
-    const up = (e: PointerEvent) => {
-      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up)
-      p.el.classList.remove('drag')
-      if (!drag) { if (again) this.pick(null); return }
-      const t = this.at(e); p.el.classList.add('snap'); setTimeout(() => p.el.classList.remove('snap'), 60)
-      if (t && t !== s && e.type === 'pointerup' && this.legal.some(m => m.from === s && m.to === t)) { this.place(p.el, t); this.go(s, t) } else this.place(p.el, s)
+    if (e.button) return
+    if (this.marks.size || this.uArrows.size) { this.marks.clear(); this.uArrows.clear(); this.draw() }
+    const r = this.tap(s); if (r !== 'picked' && r !== 'again') return
+    const x0 = e.clientX, y0 = e.clientY, far = e.pointerType !== 'mouse' ? 14 : 6, g = this.ghost; let on = false
+    const mv = (x: PointerEvent) => {
+      if (x.pointerId !== e.pointerId) return
+      if (!on && Math.hypot(x.clientX - x0, x.clientY - y0) > far) { on = true; g.innerHTML = img(this.pcs.get(s)!); g.hidden = false; g.style.width = g.style.height = `${this.grid.clientWidth / 8}px`; this.pic(s)?.classList.add('lift') }
+      if (on) { g.style.left = `${x.clientX}px`; g.style.top = `${x.clientY}px` }
+    }
+    const up = (x: PointerEvent) => {
+      if (x.pointerId !== e.pointerId) return
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); g.hidden = true
+      this.pic(s)?.classList.remove('lift')
+      if (on) { const t = x.type === 'pointerup' ? this.at(x) : null; if (t && t !== s) this.play(s, t, true) }
+      else if (r === 'again') { this.sel = null; this.draw() }
     }
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up)
   }

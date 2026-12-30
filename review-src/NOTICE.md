@@ -4,8 +4,9 @@ The analysis in this folder (move classes, accuracy, game rating, phases, puzzle
 loading and the engine pool) comes from [chess-game-review](https://github.com/JohanBruns/chess-game-review)
 by Johan Bruns, released under the MIT license, adapted for Brilliancy in December 2026.
 
-The interface in `src/app/` is Brilliancy's own: layout, board, pieces, marks, coaches, coach
-wording, skills, practice and sounds. It isn't affiliated with or endorsed by Chess.com.
+The interface in `src/app/` is Brilliancy's own: layout, board, marks, coaches, coach
+wording and practice. The pieces are by Colin M.L. Burnett (GPL-2.0+), as in the main app. The sounds
+are by Enigmahack, from Lichess (AGPL-3.0-or-later). It isn't affiliated with or endorsed by Chess.com.
 
 Build with `npm install` and `npm run build`; the result goes to `../review`, which `../index.html` loads.
 

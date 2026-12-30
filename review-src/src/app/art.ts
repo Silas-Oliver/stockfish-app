@@ -1,44 +1,23 @@
-// Every picture in the review: chess pieces, move marks, interface icons and coaches.
-// All of it is drawn here for Brilliancy.
+// Every picture in the review: the app's pieces, move marks, interface icons and coaches.
+import { SVG } from './pieces'
 import type { MoveClass } from '../lib/analysis/classify'
 
 export type Cls = MoveClass | 'Tricky'
 
-const BASE = 'M24 75h52c3 0 5 2 5 5v8H19v-8c0-3 2-5 5-5z'
-const SHAPE: Record<string, { body: string[]; extra?: string }> = {
-  p: { body: ['M50 44c9 0 11 2 11 5 0 3-3 4-3 6 1 9 11 13 14 23 1 4 1 7 1 10H27c0-3 0-6 1-10 3-10 13-14 14-23 0-2-3-3-3-6 0-3 2-5 11-5z', 'M50 18a14 14 0 1 1 0 28 14 14 0 0 1 0-28z'] },
-  r: { body: ['M24 20h12v8h8v-8h12v8h8v-8h12v17l-8 7 3 31H29l3-31-8-7z', BASE] },
-  b: { body: ['M50 22c13 9 20 20 18 32-1 6-5 10-9 12l3 9H38l3-9c-4-2-8-6-9-12-2-12 5-23 18-32z', 'M50 11a6 6 0 1 1 0 12 6 6 0 0 1 0-12z', BASE], extra: 'M58 33 48 50' },
-  n: { body: ['M45 20l6-9 5 10c18 6 24 25 20 54H33c0-14 16-17 18-29-6 5-12 4-17 9-4 5-12 4-15-2-3-7 9-18 13-25 3-5 8-7 13-8z', BASE], extra: 'EYE' },
-  q: { body: ['M17 34l16 21 1-30 12 27 4-31 4 31 12-27 1 30 16-21-8 41H25z', 'M16 27a6 6 0 1 1 0 12 6 6 0 0 1 0-12z', 'M33 17a6 6 0 1 1 0 12 6 6 0 0 1 0-12z', 'M50 12a6 6 0 1 1 0 12 6 6 0 0 1 0-12z', 'M67 17a6 6 0 1 1 0 12 6 6 0 0 1 0-12z', 'M84 27a6 6 0 1 1 0 12 6 6 0 0 1 0-12z', BASE] },
-  k: { body: ['M46 8h8v6h6v8h-6v9h-8v-9h-6v-8h6z', 'M50 30c8 0 9 6 9 11 11-8 27-3 27 11 0 10-9 15-12 23H26c-3-8-12-13-12-23 0-14 16-19 27-11 0-5 1-11 9-11z', BASE], extra: 'M50 45c-3 8-3 20 0 30' },
-}
-const TONE = {
-  w: { fill: '#f9f9f9', shade: '#d4d3d1', line: '#4c4845', mark: '#4c4845' },
-  b: { fill: '#5c5755', shade: '#47423f', line: '#282523', mark: '#8d8784' },
-}
-const pieceSvg = (p: string, c: 'w' | 'b') => {
-  const s = SHAPE[p], t = TONE[c], all = s.body.join('')
-  const extra = s.extra === 'EYE' ? `<circle cx="42" cy="33" r="3" fill="${t.mark}"/>`
-    : s.extra ? `<path d="${s.extra}" fill="none" stroke="${t.mark}" stroke-width="4.4" stroke-linecap="round"/>` : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><clipPath id="c"><path d="${all}"/></clipPath></defs>` +
-    `<g stroke="${t.line}" stroke-width="6.4" stroke-linejoin="round">${s.body.map(d => `<path d="${d}"/>`).join('')}</g>` +
-    `<path d="${all}" fill="${t.fill}"/><path clip-path="url(#c)" fill="${t.shade}" d="M64 0h36v100H19v-6h44c8-14 2-30 0-44s4-30 1-50z"/>` +
-    `<g fill="none" stroke="${t.line}" stroke-width="2.6" stroke-linejoin="round">${s.body.map(d => `<path d="${d}"/>`).join('')}</g>${extra}</svg>`
-}
-export const PIECE: Record<string, string> = {}
-for (const c of ['w', 'b'] as const) for (const p of 'pnbrqk') PIECE[c + p] = `url("data:image/svg+xml,${encodeURIComponent(pieceSvg(p, c))}")`
+export const PIECE: Record<string, string> = Object.fromEntries(Object.entries(SVG).map(([k, v]) => [k, `url("data:image/svg+xml,${encodeURIComponent(v)}")`]))
 
-// Small piece figure used inside move text: solid or outlined, in the text's own colour.
-export const fig = (p: string, solid: boolean) =>
-  `<svg class="fig" viewBox="8 6 84 86" aria-hidden="true">${SHAPE[p].body.map(d => `<path d="${d}" ${solid ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="5.5" stroke-linejoin="round"'}/>`).join('')}</svg>`
+// The same pieces as small figures inside move text: solid or outlined, in the text's own color.
+export const fig = (p: string, solid: boolean) => {
+  const s = SVG[(solid ? 'b' : 'w') + p].replace(/ width="45" height="45"/, ' class="fig" viewBox="4 4.5 37 37" aria-hidden="true"').replace(/#ececec/g, 'var(--fb)').replace(/#fff/g, 'none').replace(/#000/g, 'currentColor').replace(/stroke-width="1.5"/g, `stroke-width="${solid ? 1.5 : 2.4}"`)
+  return solid ? s.replace('<svg ', '<svg fill="currentColor" ') : s
+}
 
 export const COLOR: Record<Cls, string> = {
   Brilliant: '#26c2a3', Great: '#749bbf', Tricky: '#7a66f4', Book: '#d5a47d', Best: '#81b64c', Excellent: '#81b64c', Good: '#95b776',
   Inaccuracy: '#f7c631', Mistake: '#ffa459', Miss: '#ff7769', Blunder: '#fa412d', Forced: '#96af8b',
 }
 const glyph = (t: string, size = 12.5, y = 13.6) => `<text x="9" y="${y}" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="900" font-size="${size}">${t}</text>`
-const draw: Record<Cls | 'Right' | 'Wrong' | 'Skill', string> = {
+const draw: Record<Cls | 'Right' | 'Wrong', string> = {
   Brilliant: glyph('!!', 12.6), Great: glyph('!', 13), Tricky: glyph('!?', 11.6, 13.2), Inaccuracy: glyph('?!', 11.6, 13.2), Mistake: glyph('?', 12.8), Blunder: glyph('??', 11.4, 13.2),
   Best: '<path d="M9 3.2l1.75 3.75 4.1.5-3 2.85.76 4.05L9 12.35l-3.6 2 .75-4.05-3-2.85 4.1-.5z"/>',
   Excellent: '<path d="M4 8.2h2.1v5.6H4zM6.9 8.1C8.3 7 8.6 5.6 8.7 4c1.5-.1 2 1 1.7 3h2.7c.9 0 1.3.7 1.1 1.4l-1.2 4.4c-.2.7-.7 1-1.4 1H8.2l-1.3-.6z"/>',
@@ -48,9 +27,8 @@ const draw: Record<Cls | 'Right' | 'Wrong' | 'Skill', string> = {
   Forced: '<path d="M4 7.500h5.200V4.600L14.300 9l-5.100 4.400v-2.900H4z"/>',
   Right: '<path d="M7.600 13.600 3.700 9.800l1.600-1.600 2.300 2.200L12.700 5l1.600 1.600z"/>',
   Wrong: '<path d="M5.700 4.200 9 7.500l3.300-3.300 1.500 1.500L10.500 9l3.300 3.300-1.500 1.500L9 10.500l-3.300 3.300-1.500-1.500L7.500 9 4.200 5.700z"/>',
-  Skill: '<path d="M9 3.200l1.750 3.750 4.100.5-3 2.850.760 4.050L9 12.350l-3.600 2 .750-4.050-3-2.850 4.100-.5z"/>',
 }
-const EXTRA = { Right: '#81b64c', Wrong: '#fa412d', Skill: '#e8b031' }
+const EXTRA = { Right: '#81b64c', Wrong: '#fa412d' }
 export type Mark = keyof typeof draw
 export const mark = (m: Mark, cls = '') => {
   const c = (EXTRA as Record<string, string>)[m] ?? COLOR[m as Cls]
@@ -58,7 +36,6 @@ export const mark = (m: Mark, cls = '') => {
 }
 
 const svg = (d: string, vb = '0 0 24 24') => `<svg viewBox="${vb}" fill="currentColor" aria-hidden="true">${d}</svg>`
-const STAR = 'M12 4.600l2.250 4.800 5.250.650-3.850 3.650.970 5.200L12 16.350 7.380 18.900l.970-5.200L4.500 10.050l5.250-.650z'
 export const IC = {
   back: svg('<path d="M10.600 4.200 3 12l7.600 7.800 2.300-2.300-3.800-3.900H21v-3.200H9.100l3.800-3.900z"/>'),
   close: svg('<path d="M5.600 3.600 12 10l6.400-6.400 2 2L14 12l6.400 6.400-2 2L12 14l-6.400 6.400-2-2L10 12 3.600 5.600z"/>'),
@@ -68,7 +45,6 @@ export const IC = {
   best: svg(`<path fill-rule="evenodd" d="M12 1.500a10.500 10.500 0 1 1 0 21 10.500 10.500 0 0 1 0-21zM12 5l2.050 4.500 4.900.6-3.600 3.400.9 4.850L12 15.950l-4.250 2.400.9-4.850-3.600-3.400 4.900-.6z"/>`),
   retry: svg('<path d="M3 3.500 4.900 6.700A10 10 0 1 1 2.600 15l3-.7A7 7 0 1 0 7.500 8.500l3 1.900L2 12.200z"/>'),
   hint: svg('<path d="M12 6a5.600 5.600 0 0 1 3.300 10.100c-.4.300-.6.700-.6 1.200v.4H9.300v-.4c0-.5-.2-.9-.6-1.200A5.600 5.600 0 0 1 12 6zM9.300 18.800h5.400v1.300H9.300zM10 21.200h4c-.3 1-1 1.500-2 1.500s-1.700-.5-2-1.500zM11.300 1h1.400v3h-1.400zM4.800 3.900l1-1 2.100 2.100-1 1zM16.100 5l2.100-2.100 1 1L17.100 6zM2 10.300h3v1.400H2zM19 10.300h3v1.400h-3z"/>'),
-  star: svg(`<path transform="translate(-3.600 -3.700) scale(1.300)" d="${STAR}"/>`),
   left: svg('<path d="M15.300 3.200 18 5.800 11.700 12l6.300 6.200-2.700 2.600L6.500 12z"/>'),
   right: svg('<path d="M8.700 3.200 6 5.800l6.300 6.200L6 18.200l2.700 2.600L17.500 12z"/>'),
   first: svg('<path d="M4 4h3v16H4zM17.300 4 20 6.600 14.500 12l5.500 5.400-2.700 2.600L9.200 12z"/>'),
