@@ -88,7 +88,7 @@ const TITLES: Record<Screen, string> = { load: 'Pick a Game', busy: 'Game Review
 function render() {
   if (!root) return
   root.dataset.v = view === 'busy' || view === 'load' || view === 'take' ? 'sum' : view
-  root.classList.toggle('flip', bd.flipped)
+  root.classList.toggle('flip', bd.flipped); root.toggleAttribute('data-l', view === 'load'); tag()
   const lens = view === 'ana' || view === 'load' || view === 'busy', leave = view === 'load' || !picked && (view === 'sum' || view === 'busy'), title = view === 'drill' && D ? { tactics: 'Puzzles', strategy: 'Strategy', opening: 'Opening', endgame: 'Endgame' }[D.kind] : TITLES[view]
   const hd = `<button data-a="back" aria-label="${leave ? 'Close' : 'Back'}">${leave ? IC.close : IC.back}</button><h1>${view === 'ana' ? IC.lens : ''}${title}</h1><div>${lens ? '' : `<button data-a="lens" aria-label="Analysis">${IC.lens}</button>`}<button data-a="gear" aria-label="Settings">${IC.gear}</button></div>`
   put('.hd', hd)
@@ -291,9 +291,10 @@ function takeaways() {
 }
 
 // ---------- load another game ----------
+const outcome = (g: ChessComGame, u: string) => { const w = g.white.username.toLowerCase() === u.toLowerCase(), r = (w ? g.white : g.black).result; return r === 'win' ? 'w' : /agreed|repetition|stalemate|insufficient|50move|timevsinsufficient/.test(r) ? 'd' : 'l' }
 function loader() {
   const u = readStorage(USERNAME_KEY) ?? '', y = $('.pane').scrollTop, cu = root!.querySelector<HTMLInputElement>('#gru')?.value ?? u, cp = root!.querySelector<HTMLTextAreaElement>('#grp')?.value ?? ''
-  const res = (g: ChessComGame) => { const w = g.white.username.toLowerCase() === u.toLowerCase(), r = (w ? g.white : g.black).result; return r === 'win' ? 'w' : /agreed|repetition|stalemate|insufficient|50move|timevsinsufficient/.test(r) ? 'd' : 'l' }
+  const res = (g: ChessComGame) => outcome(g, u)
   put('.pane', coachRow('<div class="bt">Which game should we look at?</div>') + `<label class="lb" for="gru">Chess.com username</label><div style="display:grid;grid-template-columns:1fr 92px;gap:8px"><input class="fld" id="gru" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username"><button class="sec" data-a="recent" ${loadBusy ? 'disabled' : ''}>${loadBusy ? '…' : 'Find'}</button></div>${loadErr ? `<div class="err" role="alert">${esc(loadErr)}</div>` : ''}${recent ? recent.map((g, i) => `<button class="gm" data-gm="${i}"><i class="${res(g)}">${{ w: '+', d: '=', l: '–' }[res(g)]}</i><span>${esc(g.white.username)} vs ${esc(g.black.username)}<small>${g.time_class[0].toUpperCase() + g.time_class.slice(1)} · ${new Date(g.end_time * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></span></button>`).join('') || '<div class="err" style="color:var(--mute)">No games in the last two months.</div>' : ''}<label class="lb" for="grp">Or paste a PGN or Chess.com link</label><textarea class="fld" id="grp" placeholder="1. e4 e5 2. Nf3 …"></textarea>`)
   $<HTMLInputElement>('#gru').value = cu; $<HTMLTextAreaElement>('#grp').value = cp; $('.pane').scrollTop = y
   put('.foot', '<button class="go" data-a="load">Review Game</button>')
@@ -503,11 +504,11 @@ async function endReply(mine: Move | null, before: EvalResult | null) {
 // ---------- sheets ----------
 function sheet(title: string, html: string, o: { big?: boolean; full?: boolean; id?: string } = {}) {
   let s = root!.querySelector<HTMLElement>('.shade'); const y = s && s.dataset.id === o.id ? s.querySelector('.sheet')!.scrollTop : 0, again = s?.dataset.id === o.id && !!s
-  if (!s) { s = document.createElement('div'); s.className = 'shade'; root!.append(s) }
+  if (!s) { s = document.createElement('div'); s.className = 'shade'; root!.append(s); tag() }
   s.dataset.id = o.id ?? ''; s.innerHTML = `<div class="sheet ${o.full ? 'full' : ''}" role="dialog" aria-modal="true" aria-label="${title}"><h2 class="${o.big ? 'big' : ''}"><span>${title}</span><button data-a="x" aria-label="Close">${IC.close}</button></h2>${html}</div>`
   if (again) { const e = s.querySelector<HTMLElement>('.sheet')!; e.style.animation = 'none'; e.scrollTop = y } else { const e = s.querySelector<HTMLElement>('.sheet')!; e.tabIndex = -1; e.focus({ preventScroll: true }) }
 }
-const unsheet = () => root!.querySelector('.shade')?.remove()
+const unsheet = () => { root!.querySelector('.shade')?.remove(); tag() }
 function settings() {
   const tg = (k: keyof Settings, l: string) => `<button class="set" role="switch" aria-checked="${set[k]}" data-tg="${k}">${l}<span class="tg"></span></button>`
   const sel = (k: keyof Settings, l: string, o: [string | number, string][]) => `<label class="set">${l}<em>${o.find(x => String(x[0]) === String(set[k]))?.[1] ?? ''}${IC.sort}</em><select data-sel="${k}">${o.map(x => `<option value="${x[0]}" ${String(x[0]) === String(set[k]) ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></label>`
@@ -597,6 +598,13 @@ const relook = () => { if (!root) return; last.clear(); bd.redraw(); const s = r
 const resized = () => { if (root) { last.delete('.strip'); render() } }
 export function close() {
   if (!root) return; halt(); token++; stopAnalysis(); live.kill(); try { speechSynthesis.cancel() } catch { /* none */ }
-  const r = root, h = holder; root = null; removeEventListener('look', relook); removeEventListener('keydown', keys, true); removeEventListener('resize', resized); r.classList.add('bye'); setTimeout(() => h.remove(), 240); onClose?.()
+  const r = root, h = holder; root = null; tag(); removeEventListener('look', relook); removeEventListener('keydown', keys, true); removeEventListener('resize', resized); r.classList.add('bye'); setTimeout(() => h.remove(), 240); onClose?.()
 }
 export const isOpen = () => !!root
+// Tells the page which screen is up, so its tab bar can stay over the game list only.
+const tag = () => { const d = document.documentElement.dataset; if (!root) delete d.rv; else d.rv = root.querySelector('.shade') ? 'sheet' : view }
+// The latest Chess.com games for the Home screen; the game list here shows the same ones.
+export async function recentGames(name: string) {
+  const g = await fetchRecentGames(name, { fresh: true }); writeStorage(USERNAME_KEY, name); recent = g
+  return g.map(x => { const w = x.white.username.toLowerCase() === name.toLowerCase(); return { name: (w ? x.black : x.white).username, res: outcome(x, name), time: x.time_class[0].toUpperCase() + x.time_class.slice(1), end: x.end_time, pgn: x.pgn } })
+}

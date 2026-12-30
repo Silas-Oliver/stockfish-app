@@ -4,6 +4,7 @@ A chess app for playing and analyzing with Stockfish 19, entirely in the browser
 
 **Open it:** https://silas-oliver.github.io/stockfish-app/
 
+- **Home:** continue your game or start one, and review your latest Chess.com games. Tabs along the bottom lead everywhere else.
 - **Play:** choose your color, strength, think time and a playing style before each game.
 - **Analyze:** see engine lines and move classifications, and explore every named opening line.
 - **Setup:** set up a position by hand, paste a FEN, PGN or link, or read a screenshot of a board on the device.

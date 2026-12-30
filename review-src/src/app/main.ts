@@ -1,1 +1,1 @@
-export { open, close, isOpen } from './ui'
+export { open, close, isOpen, recentGames } from './ui'

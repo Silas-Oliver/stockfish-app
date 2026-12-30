@@ -133,3 +133,6 @@
 
 .gr .coach:has(.t5) .face,.gr .bub.t5:before{display:none}.gr .bub.t5{left:16px}
 .gr .av{color:#5c5955}.gr .av img{width:100%;height:100%;object-fit:cover}.gr .av svg{width:70%;height:70%}
+
+/* the page's tab bar sits under the game list on phones */
+@media(max-width:860px){.gr[data-l] .foot{padding-bottom:calc(var(--navh) + 14px)}}
