@@ -40,7 +40,7 @@ Bump `VERSION` in `sw.js` whenever a file changes, so installed copies fetch the
 
 - **Engine:** Stockfish 19 by the Stockfish developers, compiled to WebAssembly by Stockfish.js. GPL-3.0; see `Copying.txt`. This app is distributed under the same license.
 - **Pieces:** by Colin M.L. Burnett, GPL-2.0+.
-- **Review sounds:** wood taps from [Kenney](https://kenney.nl)'s Impact Sounds, CC0.
+- **Review sounds:** wood taps from [Kenney](https://kenney.nl)'s Impact Sounds, CC0. Settings > Sound Pack in the review loads your own instead; those stay on the device.
 - **Move rules:** chess.js by Jeff Hlywa, BSD-2-Clause.
 - **Fonts:** Archivo, Inter and Figtree, OFL-1.1.
 - **Opening book:** the Lichess chess-openings list, CC0.

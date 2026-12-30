@@ -1,6 +1,7 @@
 // Brilliancy's Game Review: a screen of the app itself, opened over the board.
 import { Chess, type Color, type Move } from 'chess.js'
 import css from './review.css?inline'
+import { dropPack, hasPack, loadPack, play, wake, type Snd } from './sounds'
 import { Board, type Arrow, type Tint, type View } from './board'
 import { COACHES, COLOR, IC, PIECE, fig, mark, type Cls, type Mark } from './art'
 import { NAME, facts, headline, moveOf, talk, type Hint, type Talk, type Tok } from './coach'
@@ -42,17 +43,12 @@ const gameOver = (fen: string) => { const c = new Chess(fen); return c.isCheckma
 const overEval = (fen: string): EvalResult | null => { const o = gameOver(fen); if (!o) return null; return { cp: o === '1-0' ? 10000 : o === '0-1' ? -10000 : 0, mate: null, bestMoveSan: null, pv: null, secondBestCp: null, secondBestMoveSan: null, thirdBestCp: null, thirdBestMoveSan: null } }
 
 // ---------- sounds ----------
-// Recorded wood taps by Kenney (CC0). Moves alternate between three so they don't sound mechanical. Played through Web Audio, because <audio> lags on phones.
-type Snd = 'move' | 'capture' | 'check'
-let ac: AudioContext | null = null
-const FILES = ['move1', 'move2', 'move3', 'capture', 'check']; let turn = 0
-const clips = new Map<string, Promise<AudioBuffer>>()
-function wake() { try { ac ??= new AudioContext(); if (ac.state !== 'running') void ac.resume(); for (const n of FILES) if (!clips.has(n)) { const p = fetch(`review/sounds/${n}.wav`).then(r => r.arrayBuffer()).then(b => ac!.decodeAudioData(b)); clips.set(n, p); p.catch(() => clips.delete(n)) } } catch { /* no sound */ } }
-function sound(n: Snd) {
-  if (!set.sound) return; wake(); const t = performance.now()
-  clips.get(n === 'move' ? `move${(turn++ % 3) + 1}` : n)?.then(b => { if (!ac || performance.now() - t > 400) return; const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start() }).catch(() => {})
+const sound = (n: Snd) => { if (set.sound) void play(n) }
+const tick = (m: Move) => { const me = (view === 'drill' ? D?.you : youC()) ?? 'w'; sound(m.san.includes('#') ? 'end' : m.san.includes('+') ? 'check' : m.promotion ? 'promote' : m.captured ? 'capture' : m.san.startsWith('O-O') ? 'castle' : m.color === me ? 'move' : 'reply') }
+const packSheet = async () => {
+  const on = await hasPack()
+  sheet('Sound Pack', `<p style="line-height:21px;color:#c3c2c1;margin-bottom:16px">${on ? 'Your own sounds are on.' : 'Use your own sounds: pick a .zip or the sound files themselves.'} They stay on this device.</p><label class="go" style="display:grid;place-items:center;position:relative">${on ? 'Choose Different Sounds' : 'Choose File'}<input type="file" data-pack multiple accept=".zip,application/zip,audio/*" style="position:absolute;inset:0;opacity:0;width:100%;height:100%"></label>${on ? `<button class="sec" style="margin-top:10px" data-a="packoff">Use Built-in Sounds</button>` : ''}`, { id: 'pack' + on })
 }
-const tick = (m: Move) => sound(/[+#]/.test(m.san) ? 'check' : m.captured ? 'capture' : 'move')
 
 // ---------- state ----------
 let holder: HTMLElement, root: HTMLElement | null = null, bd: Board, G: Game | null = null, R: Report | null = null, onClose: (() => void) | undefined
@@ -475,13 +471,13 @@ function drillMove(a: string, b: string, p?: string) {
   }
   if (d.kind === 'endgame') { d.fen = m.after; d.prev = m; d.line.push(m); d.state = 'wait'; d.head = ''; d.mk = null; const before = d.ev; d.say = ['Let me think…']; render(); void endReply(m, before); return }
   const z = d.list[d.i], ok = m.san === z.best || m.san.endsWith('#'); d.fen = m.after; d.prev = m
-  const right = (t: Tok[], best: boolean) => { d.state = 'right'; if (d.hint < 2) d.solved++; d.head = `${san(m, true)} is ${best ? 'correct!' : 'good too!'}`; d.mk = 'Right'; d.say = t; render() }
+  const right = (t: Tok[], best: boolean) => { d.state = 'right'; if (d.hint < 2) d.solved++; d.head = `${san(m, true)} is ${best ? 'correct!' : 'good too!'}`; d.mk = 'Right'; d.say = t; sound('right'); render() }
   if (ok) { const f = facts(m, G!.moves[z.ply - 1])[0]; right(f && f.kind !== 'improve' ? f.ing[0] : ['That\'s the move Stockfish likes most. Nicely spotted!'], true); return }
   d.state = 'wait'; d.head = `${san(m, true)}`; d.say = ['Let me check that…']; render()
   void look(m.after).then(e => {
     if (D !== d || d.state !== 'wait') return; d.ev = e ?? d.ev; const s = d.you === 'w' ? 1 : -1, loss = winPct(s * ev100(R!.evals[z.ply])) - winPct(s * ev100(e))
     if (e && loss <= 2) { right([`Stockfish slightly prefers ${z.best}, but this works just as well.`], false); return }
-    d.state = 'wrong'; d.head = `${san(m, true)} isn't it`; d.mk = 'Wrong'; const r = e && moveOf(m.after, e.bestMoveSan); d.arrows = r ? [{ from: r.from, to: r.to, tone: 'red' }] : []; d.say = [m.san === z.played ? 'That\'s what happened in the game. Look for something stronger!' : r ? `The reply ${r.san} is a problem. Give it another try!` : 'Give it another try!']; render()
+    d.state = 'wrong'; d.head = `${san(m, true)} isn't it`; d.mk = 'Wrong'; sound('wrong'); const r = e && moveOf(m.after, e.bestMoveSan); d.arrows = r ? [{ from: r.from, to: r.to, tone: 'red' }] : []; d.say = [m.san === z.played ? 'That\'s what happened in the game. Look for something stronger!' : r ? `The reply ${r.san} is a problem. Give it another try!` : 'Give it another try!']; render()
   })
 }
 function reply() { const d = D!; if (new Chess(d.fen).turn() === d.you) return; if (d.kind === 'endgame') { d.state = 'wait'; render(); void endReply(null, d.ev); return }
@@ -515,7 +511,7 @@ function settings() {
   const tg = (k: keyof Settings, l: string) => `<button class="set" role="switch" aria-checked="${set[k]}" data-tg="${k}">${l}<span class="tg"></span></button>`
   const sel = (k: keyof Settings, l: string, o: [string | number, string][]) => `<label class="set">${l}<em>${o.find(x => String(x[0]) === String(set[k]))?.[1] ?? ''}${IC.sort}</em><select data-sel="${k}">${o.map(x => `<option value="${x[0]}" ${String(x[0]) === String(set[k]) ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></label>`
   sheet('Settings', tg('voice', 'Voice') + tg('face', 'Show Coach Avatar') + sel('arrows', 'Arrows', [['coach', "Coach's Arrows"], ['best', 'Best Move'], ['both', "Coach's Arrows + Best Move"], ['off', 'Off']]) + sel('as', 'Reviewing as', [['both', 'Both'], ['me', 'Myself'], ['w', 'White'], ['b', 'Black']]) + sel('bar', 'Eval Bar Location', [['top', 'Top'], ['off', 'Off']]) +
-    `<div class="set">Chess Engine<em>Stockfish 19</em></div>` + sel('depth', 'Strength', [[12, 'Fast'], [15, 'Standard'], [18, 'Deep']]) + tg('badges', 'Show Move Classification On Board') + tg('autoShow', 'Autoplay Show Moves') + sel('delay', 'Delay Between Moves', [[0.5, '0.5 seconds'], [1, '1 second'], [2, '2 seconds'], [3, '3 seconds']]) + tg('time', 'Show Time Spent On Move') + tg('sound', 'Sound') +
+    `<div class="set">Chess Engine<em>Stockfish 19</em></div>` + sel('depth', 'Strength', [[12, 'Fast'], [15, 'Standard'], [18, 'Deep']]) + tg('badges', 'Show Move Classification On Board') + tg('autoShow', 'Autoplay Show Moves') + sel('delay', 'Delay Between Moves', [[0.5, '0.5 seconds'], [1, '1 second'], [2, '2 seconds'], [3, '3 seconds']]) + tg('time', 'Show Time Spent On Move') + tg('sound', 'Sound') + `<button class="set" data-a="pack">Sound Pack<em>${IC.right}</em></button>` +
     `<button class="set" data-a="stops">Pause On<em>${set.stops.length} types${IC.right}</em></button><button class="set" data-a="coaches">Coach<em>${COACHES.find(c => c.id === set.coach)?.name}${IC.right}</em></button>`, { full: true, id: 'set' })
 }
 const ALL: Cls[] = ['Book', 'Brilliant', 'Great', 'Tricky', 'Best', 'Excellent', 'Good', 'Inaccuracy', 'Mistake', 'Miss', 'Blunder']
@@ -526,6 +522,7 @@ async function shareGame() { const t = G!.pgn; unsheet(); try { if (navigator.sh
 
 // ---------- input ----------
 const ACT: Record<string, () => void> = {
+  pack: () => void packSheet(), packoff: () => void dropPack().then(() => { toast('Built-in sounds are back'); return packSheet() }),
   back: () => { if (view === 'sum' || view === 'load' || view === 'busy') { if (view === 'load' && G && R) { view = 'sum'; render() } else close() } else if (view === 'rev') { if (mode !== 'idle' || sub) resume(); else { halt(); clear(); view = 'sum'; render() } } else if (view === 'ana') { live.stop(); clear(); view = anaBack === 'drill' ? 'take' : anaBack; render() } else if (view === 'drill') { live.stop(); D = null; bd.flip(youC() === 'b'); view = 'take'; render() } else { view = 'sum'; render() } },
   lens: analysisFrom, gear: settings, start: () => { clear(); ply = 0; view = 'rev'; render(); if (set.auto) auto(); else timer = window.setTimeout(() => { if (view === 'rev' && ply === 0 && mode === 'idle') next() }, 350) },
   chev: () => { expanded = !expanded; const y = $('.pane').scrollTop; root!.querySelectorAll('.fold').forEach(f => f.classList.toggle('op', expanded)); $('.chev').classList.toggle('up', expanded); $('.chev').setAttribute('aria-label', expanded ? 'Show fewer move types' : 'Show all move types'); $('.pane').scrollTop = y; last.delete('.pane') },
@@ -565,7 +562,10 @@ function click(e: Event) {
   else if (d.coach) { set.coach = d.coach; keep(); last.delete('.coach'); last.delete('.pane'); unsheet(); render() }
 }
 function apply() { $('.ev').style.visibility = set.bar === 'off' ? 'hidden' : ''; if (G && R) render() }
-function change(e: Event) { const s = e.target as HTMLSelectElement; const k = s.dataset?.sel as keyof Settings | undefined; if (!k) return; (set as Record<string, unknown>)[k] = typeof DEF[k] === 'number' ? +s.value : s.value; keep(); if (k === 'depth' && G) { unsheet(); void begin(G.pgn, G.you); return } settings(); apply() }
+function change(e: Event) {
+  const f = e.target as HTMLInputElement
+  if (f.dataset?.pack != null) { const l = [...(f.files ?? [])]; f.value = ''; if (l.length) loadPack(l).catch(() => 0).then(n => { if (!root) return; toast(n ? `${n} sounds loaded` : 'No chess sounds found in that file'); if (n) { set.sound = true; keep(); sound('move') } return packSheet() }); return }
+  const s = e.target as HTMLSelectElement; const k = s.dataset?.sel as keyof Settings | undefined; if (!k) return; (set as Record<string, unknown>)[k] = typeof DEF[k] === 'number' ? +s.value : s.value; keep(); if (k === 'depth' && G) { unsheet(); void begin(G.pgn, G.you); return } settings(); apply() }
 function keys(e: KeyboardEvent) {
   if (!root || e.metaKey || e.ctrlKey || e.altKey) return; const t = e.composedPath()[0] as HTMLElement; if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) && e.key !== 'Escape') return
   const sh = root.querySelector('.shade'); if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (sh) { unsheet(); render() } else ACT.back(); return } if (sh) return
