@@ -456,6 +456,11 @@ const files='abcdefgh';
 const st={tab:'play',mode:'play',color:'w',pick:'w',pStyle:'balanced',pTol:70,aStyle:'balanced',aTol:70,skill:12,time:1000,flip:false,bkPlay:true,classify:true,clsPlay:false,bkArrows:true,evalBar:true,evalPlay:false,dots:true,coords:true,lines:2,ponder:true,net:'lite',cores:0,hash:0,idle:0};
 try{Object.assign(st,JSON.parse(localStorage.getItem('sf19')||'{}'))}catch(e){}
 st.pStyle='balanced';st.aStyle='balanced'; // styles always start off
+/* Games last only while the app is open: closing it fully brings back a new game, settings kept. They are held in
+   sessionStorage so a reload (an update taking over, or iOS dropping the page in the background) doesn't lose one. */
+let kept=null;
+try{localStorage.removeItem('sf19g');if((performance.getEntriesByType('navigation')[0]||{}).type==='reload')kept=JSON.parse(sessionStorage.getItem('sf19g')||'null');else sessionStorage.removeItem('sf19g')}catch(e){}
+if(!kept){st.tab=st.mode='play';st.flip=st.pick==='b'}
 if(!['play','an','setup','opt'].includes(st.tab))st.tab=st.mode==='an'?'an':'play';
 if(st.tab==='setup'||st.tab==='opt')st.tab=st.mode;
 let optFrom=st.tab; // where Options goes back to
@@ -465,11 +470,11 @@ const save=()=>{try{localStorage.setItem('sf19',JSON.stringify(st))}catch(e){}};
 
 /* two separate games: one you play, one you analyze */
 let G={play:{s:START,h:[],p:0,res:null,pre:true},an:{s:START,h:[],p:0,res:null}};
-try{const g=JSON.parse(localStorage.getItem('sf19g')||'null');if(g&&g.play&&g.an)G=g}catch(e){}
+if(kept&&kept.play&&kept.an)G=kept;
 for(const k of['play','an']){try{const c=new Chess(G[k].s);for(const m of G[k].h)if(!c.move(m))throw 0;G[k].p=Math.min(G[k].p,G[k].h.length)}catch(e){G[k]={s:START,h:[],p:0,res:null}}}
 let startFen,hist,pos,resigned,game,pre=false,prev=null;
 const loadSlot=()=>{const c=G[st.mode];startFen=c.s;hist=c.h;pos=c.p;resigned=c.res||null;pre=!!c.pre;prev=c.prev||null};
-const saveGame=()=>{G[st.mode]={s:startFen,h:hist,p:pos,res:resigned,pre,prev};try{localStorage.setItem('sf19g',JSON.stringify(G))}catch(e){}};
+const saveGame=()=>{G[st.mode]={s:startFen,h:hist,p:pos,res:resigned,pre,prev};try{sessionStorage.setItem('sf19g',JSON.stringify(G))}catch(e){}};
 loadSlot();
 let sel=null,lines=[],evalW=null,hintMv=null,meta='',marks=new Set(),uArrows=new Set(),showBook=false;
 let look=null,lookG=null; // looking back through a game without changing it
