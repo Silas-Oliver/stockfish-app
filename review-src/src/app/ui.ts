@@ -1,7 +1,7 @@
 // Brilliancy's Game Review: a screen of the app itself, opened over the board.
 import { Chess, type Color, type Move } from 'chess.js'
 import css from './review.css?inline'
-import { dropPack, hasPack, loadPack, play, wake, type Snd } from './sounds'
+import { dropPack, hasPack, loadPack, play, rest, wake, type Snd } from './sounds'
 import { Board, type Arrow, type Tint, type View } from './board'
 import { COACHES, COLOR, IC, PIECE, fig, mark, type Cls, type Mark } from './art'
 import { NAME, facts, headline, moveOf, talk, type Hint, type Talk, type Tok } from './coach'
@@ -557,7 +557,7 @@ function click(e: Event) {
   else if (d.t) { const f = (n: TNode): TNode | null => { if (n.id === +d.t!) return n; for (const k of n.kids) { const r = f(k); if (r) return r } return null }; jump(f(tree)) }
   else if (d.line) { const [k, i] = d.line.split(',').map(Number), l = lines[k].san.slice(0, i + 1); for (const s of l) { const m = new Chess(cur.fen).move(s), x = cur.kids.find(q => q.m!.san === m.san); if (x) cur = x; else { const n: TNode = { id: ids++, m, fen: m.after, up: cur, kids: [], ev: null, ply: cur.ply + 1 }; cur.kids.push(n); cur = n } } tick(cur.m!); lines = []; think(); render() }
   else if (d.ex) { const m = new Chess(cur.fen).move(d.ex); tick(m); addNode(m) } else if (d.gm) { const g = recent![+d.gm], u = (readStorage(USERNAME_KEY) ?? '').toLowerCase(); void begin(g.pgn, g.white.username.toLowerCase() === u ? 'w' : 'b') }
-  else if (d.tg) { const k = d.tg as 'voice'; set[k] = !set[k]; keep(); if (k === 'voice' && !set.voice) try { speechSynthesis.cancel() } catch { /* none */ } settings(); apply() }
+  else if (d.tg) { const k = d.tg as 'voice'; set[k] = !set[k]; keep(); if (d.tg === 'sound' && !set.sound) rest(); if (k === 'voice' && !set.voice) try { speechSynthesis.cancel() } catch { /* none */ } settings(); apply() }
   else if (d.stop) { set.stops = set.stops.includes(d.stop) ? set.stops.filter(x => x !== d.stop) : [...set.stops, d.stop]; keep(); stops() }
   else if (d.coach) { set.coach = d.coach; keep(); last.delete('.coach'); last.delete('.pane'); unsheet(); render() }
 }
@@ -588,7 +588,7 @@ function dragCoach(el: HTMLElement) {
 
 // ---------- open and close ----------
 export function open(o: OpenOptions = {}) {
-  if (root) return; onClose = o.onClose; last.clear(); seen = ''; shell(); bd.dots = o.dots ?? true; bd.coords = o.coords ?? true; root!.addEventListener('pointerdown', wake); root!.addEventListener('change', change); addEventListener('resize', resized)
+  if (root) return; onClose = o.onClose; last.clear(); seen = ''; shell(); bd.dots = o.dots ?? true; bd.coords = o.coords ?? true; { const w = () => { if (set.sound) wake() }; for (const e of ['pointerup', 'click', 'keydown']) root!.addEventListener(e, w, true) } root!.addEventListener('change', change); addEventListener('resize', resized)
   $('.ev').style.visibility = set.bar === 'off' ? 'hidden' : ''; warmPool()
   if (o.pgn) void begin(o.pgn, o.you ?? null); else { G = null; R = null; view = 'load'; loadErr = ''; render() }
   root!.tabIndex = -1; root!.focus({ preventScroll: true })
@@ -596,6 +596,6 @@ export function open(o: OpenOptions = {}) {
 const resized = () => { if (root) { last.delete('.strip'); render() } }
 export function close() {
   if (!root) return; halt(); token++; stopAnalysis(); live.kill(); try { speechSynthesis.cancel() } catch { /* none */ }
-  const r = root, h = holder; root = null; removeEventListener('keydown', keys, true); removeEventListener('resize', resized); r.classList.add('bye'); setTimeout(() => h.remove(), 240); onClose?.()
+  const r = root, h = holder; root = null; rest(); removeEventListener('keydown', keys, true); removeEventListener('resize', resized); r.classList.add('bye'); setTimeout(() => h.remove(), 240); onClose?.()
 }
 export const isOpen = () => !!root
