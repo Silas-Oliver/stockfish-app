@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { extractPuzzles, PUZZLE_GAP_MIN } from './puzzles'
-import type { EvalResult } from '../engine/useEngine'
+import type { EvalResult } from '../engine/uci'
 import type { MoveAnalysis, MoveClass } from './classify'
 
 const ev = (cp: number, secondBestCp: number | null, bestMoveSan: string | null): EvalResult => ({

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { Chess, type Move } from 'chess.js'
-import type { EvalResult } from '../engine/useEngine'
+import type { EvalResult } from '../engine/uci'
 import { winPct, classifyMove, isSacrifice, sacrificeSquares, ignoredThreatSquares, sacrificeRegained, buildMoveAnalyses, moveAccuracy, playerAccuracy, phaseAccuracy, findKeyMoments } from './classify'
 import type { MoveAnalysis } from './classify'
 

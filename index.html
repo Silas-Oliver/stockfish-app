@@ -15,6 +15,7 @@
 <meta name="claude:search" content="A chess app built around a large green board where you choose your color, strength and think time, then play against the Stockfish 19 engine in the browser or analyze positions with its top lines. Moves are marked Brilliant, Great, Best, Excellent, Good, Book, Inaccuracy, Mistake, Miss or Blunder, Stockfish can play in styles such as Aggressive, Defensive, Positional, Tactical, Quick finish, Grinder, Brilliancy or Gambiteer, the three best opening book moves are drawn as arrows, an opening explorer plays out every named line from the current position, a screenshot of a board is read into the position editor on the device, and a game-over card shows the result. Positions can be set up by hand or imported from FEN, PGN, links or a screenshot.">
 <style>
 @font-face{font-family:Archivo;font-weight:600 800;font-display:swap;src:url(archivo.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:300 900;font-display:swap;src:url(figtree.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:400 700;font-display:swap;src:url(inter.woff2) format('woff2')}
 :root{color-scheme:light dark;--bg:light-dark(#efe9df,#161310);--ink:light-dark(#1d1a17,#efe8dc);--mute:light-dark(#6b6157,#a69b8d);--panel:light-dark(#fffdf9,#221d19);--line:light-dark(#ddd2c2,#3a322b);--acc:#d4442c;--lt:#ebecd0;--dk:#739552;--book:#a88865;--hdr:46px;--bar:22px;--side:380px;--gap:20px;
   --mat:26px;--bs:min(calc(100dvh - var(--hdr) - 18px - 2*var(--mat)),calc(100vw - var(--side) - var(--bar) - var(--gap) - 48px),860px)}
@@ -254,7 +255,6 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
 #pmoves button.on{background:var(--acc);color:#fff}
 #resign.sure{background:var(--acc);color:#fff;border-color:var(--acc)}
 #netNote{min-height:1.4em}
-#revFrame{position:fixed;z-index:200;border:0;background:var(--bg);top:env(safe-area-inset-top);left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 #installNote.anim{animation:fadeUp .3s ease-out;color:var(--ink)}.credits a{color:inherit}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -844,7 +844,7 @@ function rvNext(resume){
 }
 /* what the engine does while it is your move: analyze, or think ahead */
 function idle(){
-  if(revFrame||editing()||waiting()||over())return;
+  if(revOn||editing()||waiting()||over())return;
   if(st.mode==='an'){if(!(anDone===game.fen()&&lines.length))search({k:'an',fen:game.fen()})}
   else if(game.turn()===st.color&&st.ponder&&st.skill===20&&ready&&!(st.bkPlay&&bookMoves().length))search({k:'po',fen:game.fen()});
 }
@@ -888,7 +888,7 @@ const waiting=()=>st.mode==='play'&&pre;
 const myTurn=()=>!editing()&&!waiting()&&!over()&&(st.mode==='an'||game.turn()===st.color);
 function think(){
   xpEnd();look=null;hintMv=null;styleMv=null;showBook=false;sel=null;marks.clear();uArrows.clear();saveGame();anDone='';owed='';posT=performance.now();setTimeout(rvNext,0);
-  if(revFrame){halt();return}
+  if(revOn){halt();return}
   if(editing()||waiting()||over()){halt();lines=[];render();return}
   if(st.mode==='an')search({k:'an',fen:game.fen()});
   else if(game.turn()!==st.color){
@@ -1567,9 +1567,9 @@ function fitScreen(){
 fitScreen();addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,300));
 
 /* ---------- game review ----------
-   The review is its own page (review/, built from review-src/). It opens over the app with the
-   game handed across in this tab's storage, so nothing leaves the device. */
-let revFrame=null;
+   Part of this page: review/review.js (built from review-src/) draws it over the board and
+   gets the game handed to it directly. */
+let revOn=false,revMod=null;
 function reviewPgn({you,winner,skill,over}={}){
   const g=new Chess(startFen),h=(k,v)=>g.header(k,v);if(startFen!==START)h('SetUp','1','FEN',startFen);
   for(const m of hist)g.move(m);
@@ -1577,23 +1577,18 @@ function reviewPgn({you,winner,skill,over}={}){
   if(you&&skill<20)h(you==='w'?'BlackElo':'WhiteElo',String(eloOf(skill)));
   h('Result',winner?(winner==='w'?'1-0':'0-1'):over?'1/2-1/2':'*');return g.pgn();
 }
-function openReview(o){
-  if(revFrame)return;
-  // inside Claude a page can't open a second one within itself, so the review opens in its own tab there
-  if(framed){const q=hist.length?`?${o&&o.you?'username=You&':''}pgn=${encodeURIComponent(reviewPgn(o))}`:'';window.open('https://silas-oliver.github.io/stockfish-app/review/'+q,'_blank','noopener');return}
-  halt();try{if(hist.length)sessionStorage.setItem('review.pgn',reviewPgn(o));else sessionStorage.removeItem('review.pgn')}catch(e){}
-  const src='review/index.html?embed=1'+(o&&o.you?'&username=You':'');
-  const make=()=>{const f=revFrame=document.createElement('iframe');f.id='revFrame';f.title='Game Review';f.allow='clipboard-write; web-share; screen-wake-lock; autoplay; cross-origin-isolated';f.src=src;f.onload=()=>f.contentWindow.focus();return f};
-  make();const blank=()=>{try{return !revFrame.contentDocument.getElementById('root')}catch(e){return false}};
-  const show=n=>{if(!revFrame||revFrame.isConnected)return;document.body.append(revFrame);
-    // a frame that is still blank after a while gets a fresh start
-    const me=revFrame;if(n)setTimeout(()=>{if(revFrame===me&&blank()){me.remove();make();show(n-1)}},3500)};
-  // while the offline worker is taking over (first visit, or just after an update) a new frame can stay blank, so let it finish first
-  const sw=navigator.serviceWorker;if(!sw)return show(3);
-  sw.getRegistration().then(r=>{const w=r&&(r.waiting||r.active);if(!w||w.state==='activated')return show(3);w.addEventListener('statechange',()=>{if(w.state==='activated')show(3)});setTimeout(()=>show(3),3000)},()=>show(3));
+function loadReview(){
+  if(revMod)return revMod;
+  return revMod=import('./review/review.js').catch(e=>{revMod=null;throw e});
 }
-function closeReview(){if(!revFrame)return;revFrame.remove();revFrame=null;think()}
-addEventListener('message',e=>{if(revFrame&&e.source===revFrame.contentWindow&&e.origin===location.origin&&e.data==='review-close')closeReview()});
+async function openReview(o={}){
+  if(revOn)return;revOn=true;halt();
+  const done=()=>{revOn=false;for(const e of [document.querySelector('header'),document.querySelector('main')])if(e)e.inert=false;think()};
+  try{const m=await loadReview();for(const e of [document.querySelector('header'),document.querySelector('main')])if(e)e.inert=true;
+    m.open({pgn:hist.length?reviewPgn(o):null,you:o.you||null,onClose:done})}
+  catch(e){done();alert('Game Review could not load. Check your connection and try again.')}
+}
+if('requestIdleCallback' in window)requestIdleCallback(()=>loadReview().catch(()=>{}),{timeout:6000});else setTimeout(()=>loadReview().catch(()=>{}),4000);
 $('#anRev').addEventListener('click',()=>openReview());
 
 /* ---------- full network ---------- */

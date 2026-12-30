@@ -157,7 +157,7 @@ function handleMessage(pw: PoolWorker, line: string) {
 }
 
 function spawnWorker(): PoolWorker {
-  const worker = new Worker('../stockfish-19-lite-single.js')
+  const worker = new Worker('stockfish-19-lite-single.js')
   const pw: PoolWorker = { worker, ready: Promise.resolve(), alive: true, outstanding: 0, search: null }
   pw.ready = new Promise<void>((resolve, reject) => {
     const timeout = setTimeout(() => {

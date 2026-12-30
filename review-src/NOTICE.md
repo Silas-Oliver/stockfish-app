@@ -1,13 +1,13 @@
 # Game Review
 
-This folder is [chess-game-review](https://github.com/JohanBruns/chess-game-review) by Johan Bruns,
-released under the MIT license, adapted for Brilliancy in December 2026.
+The analysis in this folder (move classes, accuracy, game rating, phases, puzzles, openings, game
+loading and the engine pool) comes from [chess-game-review](https://github.com/JohanBruns/chess-game-review)
+by Johan Bruns, released under the MIT license, adapted for Brilliancy in December 2026.
 
-Changed here: colors and fonts, marks, pieces, boards, coach picture and sounds (all Brilliancy's
-own), the engine (Brilliancy's Stockfish 19), and the frame it opens in. Left out: analytics, the
-browser extension, and push notifications, which need the original's server.
+The interface in `src/app/` is Brilliancy's own: layout, board, pieces, marks, coaches, coach
+wording, skills, practice and sounds. It isn't affiliated with or endorsed by Chess.com.
 
-Build with `npm install` and `npm run build`; the result goes to `../review`.
+Build with `npm install` and `npm run build`; the result goes to `../review`, which `../index.html` loads.
 
 ## MIT License
 
