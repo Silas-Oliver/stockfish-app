@@ -20,6 +20,16 @@ Several cores need the `Cross-Origin-Opener-Policy` and `Cross-Origin-Embedder-P
 
 The multi-core builds are changed in one place: they reserve up to 512 MB of memory instead of 2 GB, and less if that is refused, because phones refuse the original amount.
 
+## Game Review
+
+The review is [chess-game-review](https://github.com/JohanBruns/chess-game-review) by Johan Bruns (MIT license), matched to Brilliancy's colors and fonts. Its source is in `review-src/`, with the license and the list of changes in `review-src/NOTICE.md`. The built page is in `review/`, which is what the app opens.
+
+To change it: edit `review-src/`, run `npm install` once and `npm run build` there, then bump `VERSION` in `sw.js`.
+
+## Strength levels
+
+Levels run from about 650 to 2930 Elo in steps of 120, then full strength. Below full strength the engine scores the moves and `humanPick` chooses one the way a player of that level might. `LEVELS` holds the measured settings.
+
 ## Updating
 
 Bump `VERSION` in `sw.js` whenever a file changes, so installed copies fetch the new files.

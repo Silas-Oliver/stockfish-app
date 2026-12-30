@@ -1,0 +1,29 @@
+# Game Review
+
+This folder is [chess-game-review](https://github.com/JohanBruns/chess-game-review) by Johan Bruns,
+released under the MIT license, adapted for Brilliancy in December 2026.
+
+Changed here: colors and fonts, marks, pieces, boards, coach picture and sounds (all Brilliancy's
+own), the engine (Brilliancy's Stockfish 19), and the frame it opens in. Left out: analytics, the
+browser extension, and push notifications, which need the original's server.
+
+Build with `npm install` and `npm run build`; the result goes to `../review`.
+
+## MIT License
+
+Copyright (c) 2026 Johan Bruns
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT
+OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

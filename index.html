@@ -254,6 +254,7 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
 #pmoves button.on{background:var(--acc);color:#fff}
 #resign.sure{background:var(--acc);color:#fff;border-color:var(--acc)}
 #netNote{min-height:1.4em}
+#revFrame{position:fixed;z-index:200;border:0;background:var(--bg);top:env(safe-area-inset-top);left:env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 #installNote.anim{animation:fadeUp .3s ease-out;color:var(--ink)}.credits a{color:inherit}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
@@ -351,7 +352,7 @@ textarea::placeholder{font:13px/1.4 Inter,sans-serif;color:var(--mute)}
         <div id="lines"></div>
         <div class="metar"><span id="meta"></span><span class="lnum" id="lnum" role="group" aria-label="Number of engine lines">Lines<button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></span></div></div>
       <div class="sect"><p class="opn" id="opn">Starting position</p><div id="book"></div><button class="btn" id="bookMore" hidden>Show all book moves</button></div>
-      <div class="sect"><h3>Moves</h3><div id="moves"></div></div>
+      <div class="sect"><h3>Moves</h3><div id="moves"></div><button class="btn acc" id="anRev">Game Review</button></div>
       <div class="sect" id="sumBox" hidden><h3>Move classifications<button id="sumMore">Show all</button></h3><div class="sum" id="summary"></div><p class="note" id="revNote" hidden></p></div>
       <details class="xp" id="xp"><summary>Explore opening lines<small id="xpCount"></small></summary><div class="xpbody">
           <div id="xpPick"><input type="text" id="xpQ" placeholder="Filter by name, e.g. Najdorf" aria-label="Filter opening lines" autocomplete="off"><div id="xpList"></div><button class="btn" id="xpMore" hidden>Show more lines</button></div>
@@ -563,14 +564,14 @@ function run(j){
   lines=[];
   const sty=j.k==='mv'?st.pStyle:j.k==='an'?st.aStyle:'balanced',plain=sty==='balanced';
   j.n=j.sacs?Math.min(10,j.sacs.length):sty==='brilliant'||sty==='gambit'||sty==='tactical'?8:!plain?6:j.k==='an'?st.lines:1;
+  const hum=j.k==='mv'&&st.skill<20&&!j.sacs?LEVEL(st.skill):null;if(hum)j.n=hum.k;j.hum=hum;
   j.t=performance.now();j.lim=j.k==='mv'?Math.max(200,st.time*(sty==='brilliant'||sty==='tactical'?.5:1)):j.k==='hint'?1500:0;
-  /* below full strength Stockfish settles on its (weakened) move at depth level + 1: searching longer changes nothing */
-  const weak=j.k==='mv'&&st.skill<20;j.early=j.k==='hint'||j.k==='mv'&&(!weak||!plain)&&!j.sacs;
+  j.early=j.k==='hint'||j.k==='mv'&&!hum&&!j.sacs;
   if(j.k==='an'){const c=AC.get(j.fen);if(c&&c.n===j.n){j.c=c;lines=c.lines.slice();evalW=c.ev;meta=c.meta;hintMv=lines[0].pv[0];sched()}}
   send('setoption name MultiPV value '+j.n);
-  send('setoption name Skill Level value '+(j.k==='mv'?st.skill:20));
+  send('setoption name Skill Level value 20');
   send('position '+(j.pos||'fen '+j.fen));
-  send('go '+(j.k==='an'?(st.idle?'movetime '+st.idle*1000:'infinite'):(weak&&plain?`depth ${st.skill+1} `:'')+'movetime '+Math.round(j.k==='po'?(st.idle?Math.min(12,st.idle)*1000:12000):j.lim))+(j.sacs?' searchmoves '+j.sacs.join(' '):''));
+  send('go '+(j.k==='an'?(st.idle?'movetime '+st.idle*1000:'infinite'):(hum?`depth ${hum.d} `:'')+'movetime '+Math.round(hum?Math.max(400,j.lim):j.k==='po'?(st.idle?Math.min(12,st.idle)*1000:12000):j.lim))+(j.sacs?' searchmoves '+j.sacs.join(' '):''));
   if(j.k==='an'||j.k==='po')for(const t of[1600,2600])setTimeout(()=>{if(cur===j)rvNext()},t);
 }
 const sched=()=>{if(!raf)raf=setTimeout(()=>{raf=0;renderEng();drawArrow();drawBar()},90)};
@@ -623,10 +624,11 @@ function done(j,best){
   if(j.k==='an')anDone=j.fen;
   if(!best||best==='(none)'||j.fen!==game.fen())return;
   if(j.k==='mv'){
-    if((st.pStyle==='brilliant'||st.pStyle==='tactical')&&!j.sacs){const sm=sacMoves(j.fen);
+    if((st.pStyle==='brilliant'||st.pStyle==='tactical')&&!j.sacs&&Math.random()<st.skill/20){const sm=sacMoves(j.fen);
       if(sm.length){search({k:'mv',fen:j.fen,t0:j.t,sacs:sm,base:lines.filter(Boolean).map(l=>({...l}))});return}}
     let u=best;
-    if(j.sacs){const sacU=pickSac(j);if(sacU)u=sacU;else{const p=stylePick(j.fen,j.base,st.pStyle,st.pTol,true);u=p?p.pv[0]:(j.base[0]?j.base[0].pv[0]:best)}}
+    if(j.sacs){const sacU=pickSac(j);if(sacU)u=sacU;else{const p=st.skill<20?levelPick(j.fen,j.base):stylePick(j.fen,j.base,st.pStyle,st.pTol,true);u=p?p.pv[0]:(j.base[0]?j.base[0].pv[0]:best)}}
+    else if(j.hum){const p=levelPick(j.fen,lines);if(p)u=p.pv[0]}
     else if(st.pStyle!=='balanced'){const p=stylePick(j.fen,lines,st.pStyle,st.pTol,true);if(p)u=p.pv[0]}
     feel(j.fen,()=>commit({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}))}
   else if(j.k==='hint')hintMv=best;
@@ -842,7 +844,7 @@ function rvNext(resume){
 }
 /* what the engine does while it is your move: analyze, or think ahead */
 function idle(){
-  if(editing()||waiting()||over())return;
+  if(revFrame||editing()||waiting()||over())return;
   if(st.mode==='an'){if(!(anDone===game.fen()&&lines.length))search({k:'an',fen:game.fen()})}
   else if(game.turn()===st.color&&st.ponder&&st.skill===20&&ready&&!(st.bkPlay&&bookMoves().length))search({k:'po',fen:game.fen()});
 }
@@ -886,10 +888,12 @@ const waiting=()=>st.mode==='play'&&pre;
 const myTurn=()=>!editing()&&!waiting()&&!over()&&(st.mode==='an'||game.turn()===st.color);
 function think(){
   xpEnd();look=null;hintMv=null;styleMv=null;showBook=false;sel=null;marks.clear();uArrows.clear();saveGame();anDone='';owed='';posT=performance.now();setTimeout(rvNext,0);
+  if(revFrame){halt();return}
   if(editing()||waiting()||over()){halt();lines=[];render();return}
   if(st.mode==='an')search({k:'an',fen:game.fen()});
   else if(game.turn()!==st.color){
-    let bm=st.bkPlay||st.pStyle!=='balanced'?bookMoves():[];
+    let bm=(st.bkPlay||st.pStyle!=='balanced')&&pos<bookPly(st.skill)?bookMoves():[]; // weaker players know less theory
+    if(st.pStyle==='balanced'&&bm.length&&eloOf(st.skill)>=2000){const top=bm[0].score,lim=st.skill>=20?30:60;bm=bm.filter(m=>top==null?st.skill<20:m.score!=null&&m.score>=top-lim)} // strong players skip the dubious ones
     if(bm.length&&st.pStyle!=='balanced'){const r=styleBook(game.fen(),st.pStyle,st.pTol,true);if(r)bm=r.pick?bm.filter(m=>m.san===r.pick.san):bm.filter(m=>r.ok.includes(m.san))}
     if(bm.length){
       halt();lines=[];const f=game.fen();let r=Math.random(),pick=bm[bm.length-1];
@@ -939,7 +943,43 @@ function startGame(){
   pre=false;prev=null;save();think();
 }
 function cancelPre(){if(!prev)return;({s:startFen,h:hist,p:pos,res:resigned}=prev);prev=null;pre=false;rebuild();st.flip=st.color==='b';save();think()}
-const SKILL=n=>n<=3?'Beginner':n<=7?'Casual':n<=11?'Club player':n<=15?'Strong club player':n<=18?'Master':'Full strength';
+/* ---------- playing strength ----------
+   Each step up adds the same amount of Elo. Stockfish's own weakest setting is still a decent club
+   player, so weaker levels search for every move's score and then err the way people do: small slips
+   often, big ones sometimes, more of both the lower the level. The table was measured by playing the
+   levels against each other and against Stockfish's own Elo setting. */
+const eloOf=n=>650+n*120,eloText=n=>n>=20?'Full strength':`About ${eloOf(n)} Elo`;
+/* Elo, tolerance for error, search depth, moves considered */
+const LEVELS=[[640,110,5,50],[730,28,5,50],[830,17,5,50],[1200,9.5,5,50],[1560,6,5,50],[1850,4.2,5,50],[2020,2.8,5,50],[2450,2,8,20],[2720,1.2,9,16],[3000,.7,11,10]];
+function LEVEL(n){
+  const e=eloOf(n);let k=1;while(k<LEVELS.length-1&&LEVELS[k][0]<e)k++;const a=LEVELS[k-1],b=LEVELS[k],x=Math.max(0,Math.min(1,(e-a[0])/(b[0]-a[0])));
+  return{t:Math.exp(Math.log(a[1])+(Math.log(b[1])-Math.log(a[1]))*x),d:Math.round(a[2]+(b[2]-a[2])*x),k:Math.round(a[3]+(b[3]-a[3])*x)};
+}
+const bookPly=n=>n>=20?999:Math.max(1,Math.round((eloOf(n)-300)/110));
+/* a weaker player: sees the engine's scores for every move, then errs the way people do. t is how much
+   it tolerates: near 0 is precise, large is careless. Natural-looking moves are preferred. */
+function humanPick(fen,ls,t,bonus,lastTo){
+  const side=fen.split(' ')[1],cp=l=>cpOf(l,side),W=l=>side==='w'?wp(l):100-wp(l),g=new Chess(fen),all=g.moves({verbose:true}),late=npm(g)<=20;
+  ls=ls.filter(l=>l&&l.pv&&l.pv.length);if(!ls.length)return null;
+  const bw=Math.max(...ls.map(W)),bc=Math.max(...ls.map(cp));let sum=0;
+  const c=ls.map(l=>{
+    const u=l.pv[0],m=all.find(x=>x.from+x.to+(x.promotion||'')===u),loss=bw-W(l)+Math.min(1500,bc-cp(l))/60;let n=1;
+    if(m){
+      if(m.captured)n*=1.3+VAL[m.captured]/4;if(m.captured&&m.to===lastTo)n*=2.5;if(/[+#]/.test(m.san))n*=1.5;
+      if(m.promotion)n*=m.promotion==='q'?3:.05;if(/^O-O/.test(m.san))n*=3;
+      if(m.piece==='k'&&!late&&!/^O/.test(m.san))n*=.3;if('nbrq'.includes(m.piece)&&(side==='w'?m.to[1]<m.from[1]:m.to[1]>m.from[1]))n*=.5;
+      if(m.piece==='p'&&'ah'.includes(m.from[0])&&!m.captured&&!late)n*=.6;if(m.piece==='p'&&'de'.includes(m.from[0]))n*=1.4;
+    }
+    const w=n*Math.exp(-loss/t+(bonus?bonus(l):0));sum+=w;return{l,w};
+  });
+  let r=Math.random()*sum;for(const x of c)if((r-=x.w)<0)return x.l;return c[0].l;
+}
+/* a level's move, leaning toward the chosen style if there is one */
+function levelPick(fen,ls){
+  const L=LEVEL(st.skill),w=st.pStyle!=='balanced'&&SW[st.pStyle],s=fen.split(' ')[1];
+  return humanPick(fen,ls,L.t,w?l=>{const f=feats(fen,l.pv,cpOf(l,s));if(!f)return 0;let q=0;for(const k in w)q+=(f[k]||0)*w[k];return Math.max(-3,Math.min(3,q*[.4,.8,1.3][TI(st.pTol)]))}:null,pos?hist[pos-1].to:'');
+}
+const SKILL=n=>{const e=eloOf(n);return n>=20?'No limits':e<850?'New to chess':e<1100?'Beginner':e<1400?'Casual player':e<1700?'Club player':e<2000?'Strong club player':e<2300?'Expert':e<2600?'Master':'Grandmaster'};
 
 /* look back through the game you are playing; any tap on the board returns to the live position */
 const shown=()=>xp?xp.view:look!=null?lookG:game;
@@ -1107,7 +1147,7 @@ function status(){
   const side=game.turn()==='w'?'White':'Black',e=endInfo();let t,s='';
   if(st.mode==='play'){
     if(e)t=e.winner?(e.winner===st.color?'You won':'Stockfish won'):'Draw',s=e.how;
-    else if(game.turn()!==st.color){t='Stockfish is thinking';s=ready?`Strength ${st.skill} of 20`:'Loading engine'}
+    else if(game.turn()!==st.color){t='Stockfish is thinking';s=ready?eloText(st.skill):'Loading engine'}
     else{t=game.in_check()?'Check, your move':'Your move';s=`You play ${st.color==='w'?'White':'Black'}`}
     if(look!=null){t=look?`Move ${Math.ceil((look+(startFen.split(' ')[1]==='b'?1:0))/2)} of the game`:'Start of the game';s='Tap the board to return'}
     const el=$('#pT');if(el.textContent!==t){el.textContent=t;$('#pStat').classList.remove('anim');void el.offsetWidth;$('#pStat').classList.add('anim')}
@@ -1134,7 +1174,7 @@ function renderResult(){
   const play=st.mode==='play',you=st.color;
   const title=play?(e.winner?(e.winner===you?'You Won!':'Stockfish Won'):'Draw'):(e.winner?(e.winner==='w'?'White':'Black')+' Won':'Draw');
   const tone=!e.winner?'draw':(play?(e.winner===you?'win':'loss'):'win');
-  const name=c=>play?(c===you?'You':`Stockfish · ${st.skill}`):(c==='w'?'White':'Black');
+  const name=c=>play?(c===you?'You':`Stockfish · ${eloText(st.skill)}`):(c==='w'?'White':'Black');
   const av=c=>`<div class="rp"><div class="av${c==='b'?' d':''}${e.winner===c?' win':''}">${glyph('k',c)}${icon(kindFor(c))}</div>${name(c)}</div>`;
   const order=play&&you==='b'?['b','w']:['w','b'];
   let stats='';
@@ -1147,12 +1187,12 @@ function renderResult(){
   r.innerHTML=`<div class="rcard" role="dialog" aria-label="${title}"><button class="rx" id="rClose" aria-label="Close">×</button>
     <div class="rhead ${tone}"><h2>${title}</h2><p>${e.how}</p></div>
     <div class="rplayers">${av(order[0])}<span class="rvs">vs</span>${av(order[1])}</div>${stats}
-    <div class="ract">${play?`<button class="btn acc" id="rReview">Game review</button><div class="btns"><button class="btn" id="rNew">New game</button><button class="btn" id="rRe">Rematch as ${you==='w'?'Black':'White'}</button></div>`:`<button class="btn pri" id="rClose2">Keep analyzing</button>`}</div></div>`;
+    <div class="ract">${play?`<button class="btn acc" id="rReview">Game Review</button><div class="btns"><button class="btn" id="rNew">New game</button><button class="btn" id="rRe">Rematch as ${you==='w'?'Black':'White'}</button></div>`:`<button class="btn pri" id="rClose2">Keep analyzing</button>`}</div></div>`;
 }
 $('#result').addEventListener('click',e=>{
   const id=e.target.closest('button')?.id;const r=$('#result');
   if(id==='rClose'||id==='rClose2'||e.target===r){resultClosed=r._k;r.hidden=true}
-  if(id==='rReview'){const g={s:startFen,h:hist.slice(),p:hist.length,res:null};resultClosed=r._k;switchMode('an');startFen=g.s;hist=g.h;pos=g.p;rebuild();st.tab='an';save();resultClosed=st.mode+'|'+startFen+'|'+hist.length+'|'+(endInfo()||{}).how;think()}
+  if(id==='rReview'){const e=endInfo()||{};openReview({you:st.color,winner:e.winner,skill:st.skill,over:true});return}
   if(id==='rNew')enterPre(START);
   if(id==='rRe'){st.pick=st.color==='w'?'b':'w';startFen=START;hist=[];pos=0;resigned=null;resultClosed='';rebuild();startGame()}
 });
@@ -1186,7 +1226,7 @@ function render(){
   $('#preBox').hidden=!pre;$('#gameBox').hidden=pre;
   if(pre){const t=startFen.split(' ')[1]==='w'?'White':'Black';$('#preFrom').textContent=startFen===START?'Standard starting position':`From a custom position · ${t} to move`;$('#preStd').hidden=startFen===START;$('#preCancel').hidden=!prev}
   $('#skillNote').textContent=SKILL(st.skill);
-  $('#gameInfo').textContent=`You play ${st.color==='w'?'White':'Black'} · Strength ${st.skill} · up to ${st.time/1000} s per move${st.pStyle!=='balanced'?` · ${STYLES[st.pStyle][0]} (${TOLN[st.pTol]})`:''}`;
+  $('#gameInfo').textContent=`You play ${st.color==='w'?'White':'Black'} · ${eloText(st.skill)} · up to ${st.time/1000} s per move${st.pStyle!=='balanced'?` · ${STYLES[st.pStyle][0]} (${TOLN[st.pTol]})`:''}`;
   setHTML($('#pStyle'),Object.keys(STYLES).map(k=>`<button data-v="${k}">${STYLES[k][0]}</button>`).join(''));
   for(const b of $$('#pStyle button'))b.setAttribute('aria-pressed',b.dataset.v===st.pStyle);
   $('#pStyleNote').textContent=STYLES[st.pStyle][1];$('#pTol').hidden=st.pStyle==='balanced';
@@ -1200,7 +1240,7 @@ function render(){
   for(const b of $$('#aTol button'))b.setAttribute('aria-pressed',+b.dataset.v===st.aTol);
   $('#anPlay').disabled=over()||st.mode!=='an';
   $('#hint').disabled=!myTurn()||!ready;$('#takeback').disabled=!hist.length||over()&&!resigned&&false;$('#resign').disabled=over()||!hist.length;
-  $('#skill').value=st.skill;$('#skillOut').textContent=st.skill+' of 20';$('#time').value=st.time;
+  $('#skill').value=st.skill;$('#skillOut').textContent=eloText(st.skill);$('#time').value=st.time;
   $('#back').disabled=$('#first').disabled=!pos;$('#fwd').disabled=$('#last').disabled=pos>=hist.length;
   $('#oFlip').checked=st.flip;$('#oDots').checked=st.dots;$('#oCoords').checked=st.coords;$('#oCls').checked=st.classify;$('#oBkA').checked=st.bkArrows;$('#oBar').checked=st.evalBar;$('#oBkP').checked=st.bkPlay;$('#oClsP').checked=st.clsPlay;$('#oBarP').checked=st.evalPlay;
 }
@@ -1444,7 +1484,7 @@ $('.tabs').addEventListener('click',e=>{
   st.tab=t;if(t==='play'||t==='an')switchMode(t);save();think();
 });
 $('#color').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pick=b.dataset.v;st.flip=st.pick==='b';save();render()});
-$('#skill').addEventListener('input',e=>{st.skill=+e.target.value;save();$('#skillOut').textContent=st.skill+' of 20';$('#skillNote').textContent=SKILL(st.skill)});
+$('#skill').addEventListener('input',e=>{st.skill=+e.target.value;save();$('#skillOut').textContent=eloText(st.skill);$('#skillNote').textContent=SKILL(st.skill)});
 $('#startGame').addEventListener('click',startGame);
 $('#pStyle').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pStyle=b.dataset.v;save();render()});
 $('#pTol').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pTol=+b.dataset.v;save();render()});
@@ -1525,6 +1565,33 @@ function fitScreen(){
   if(H>document.body.getBoundingClientRect().height+20){document.body.style.bottom='auto';document.body.style.setProperty('height',H+'px','important')}
 }
 fitScreen();addEventListener('resize',fitScreen);addEventListener('orientationchange',()=>setTimeout(fitScreen,300));
+
+/* ---------- game review ----------
+   The review is its own page (review/, built from review-src/). It opens over the app with the
+   game handed across in this tab's storage, so nothing leaves the device. */
+let revFrame=null;
+function reviewPgn({you,winner,skill,over}={}){
+  const g=new Chess(startFen),h=(k,v)=>g.header(k,v);if(startFen!==START)h('SetUp','1','FEN',startFen);
+  for(const m of hist)g.move(m);
+  const nm=c=>you?(c===you?'You':'Stockfish'):side(c),side=c=>c==='w'?'White':'Black';h('White',nm('w'));h('Black',nm('b'));
+  if(you&&skill<20)h(you==='w'?'BlackElo':'WhiteElo',String(eloOf(skill)));
+  h('Result',winner?(winner==='w'?'1-0':'0-1'):over?'1/2-1/2':'*');return g.pgn();
+}
+function openReview(o){
+  if(revFrame)return;halt();try{if(hist.length)sessionStorage.setItem('review.pgn',reviewPgn(o));else sessionStorage.removeItem('review.pgn')}catch(e){}
+  const src='review/index.html?embed=1'+(o&&o.you?'&username=You':'');
+  const make=()=>{const f=revFrame=document.createElement('iframe');f.id='revFrame';f.title='Game Review';f.allow='clipboard-write; web-share; screen-wake-lock; autoplay; cross-origin-isolated';f.src=src;f.onload=()=>f.contentWindow.focus();return f};
+  make();const blank=()=>{try{return !revFrame.contentDocument.getElementById('root')}catch(e){return false}};
+  const show=n=>{if(!revFrame||revFrame.isConnected)return;document.body.append(revFrame);
+    // a frame that is still blank after a while gets a fresh start
+    const me=revFrame;if(n)setTimeout(()=>{if(revFrame===me&&blank()){me.remove();make();show(n-1)}},3500)};
+  // while the offline worker is taking over (first visit, or just after an update) a new frame can stay blank, so let it finish first
+  const sw=navigator.serviceWorker;if(!sw)return show(3);
+  sw.getRegistration().then(r=>{const w=r&&(r.waiting||r.active);if(!w||w.state==='activated')return show(3);w.addEventListener('statechange',()=>{if(w.state==='activated')show(3)});setTimeout(()=>show(3),3000)},()=>show(3));
+}
+function closeReview(){if(!revFrame)return;revFrame.remove();revFrame=null;think()}
+addEventListener('message',e=>{if(revFrame&&e.source===revFrame.contentWindow&&e.origin===location.origin&&e.data==='review-close')closeReview()});
+$('#anRev').addEventListener('click',()=>openReview());
 
 /* ---------- full network ---------- */
 const FULLC='sf19-full-1',FULLF=['stockfish-19.js','stockfish-19.wasm'];let netHave=false,netBusy=false,netErr='';
