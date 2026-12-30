@@ -2,7 +2,7 @@
    Also marks every page and file as cross-origin isolated, which browsers require
    before the engine may use more than one processor core.
    Bump VERSION whenever a file changes so phones pick up the new copy. */
-const VERSION = 'sf19-v11';
+const VERSION = 'sf19-v12';
 const FULL = 'sf19-full-1'; // the optional 95 MB full network: downloaded from Options, kept across versions
 // the game review's pictures and sounds
 const REVIEW_ART = [

@@ -1578,7 +1578,10 @@ function reviewPgn({you,winner,skill,over}={}){
   h('Result',winner?(winner==='w'?'1-0':'0-1'):over?'1/2-1/2':'*');return g.pgn();
 }
 function openReview(o){
-  if(revFrame)return;halt();try{if(hist.length)sessionStorage.setItem('review.pgn',reviewPgn(o));else sessionStorage.removeItem('review.pgn')}catch(e){}
+  if(revFrame)return;
+  // inside Claude a page can't open a second one within itself, so the review opens in its own tab there
+  if(framed){const q=hist.length?`?${o&&o.you?'username=You&':''}pgn=${encodeURIComponent(reviewPgn(o))}`:'';window.open('https://silas-oliver.github.io/stockfish-app/review/'+q,'_blank','noopener');return}
+  halt();try{if(hist.length)sessionStorage.setItem('review.pgn',reviewPgn(o));else sessionStorage.removeItem('review.pgn')}catch(e){}
   const src='review/index.html?embed=1'+(o&&o.you?'&username=You':'');
   const make=()=>{const f=revFrame=document.createElement('iframe');f.id='revFrame';f.title='Game Review';f.allow='clipboard-write; web-share; screen-wake-lock; autoplay; cross-origin-isolated';f.src=src;f.onload=()=>f.contentWindow.focus();return f};
   make();const blank=()=>{try{return !revFrame.contentDocument.getElementById('root')}catch(e){return false}};
