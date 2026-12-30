@@ -10,7 +10,7 @@ const DEF = {
   pieces: 'classic', pcol: 'classic', wf: '', bf: '',
   mshape: 'circle', mstyle: 'filled', mpal: 'classic', mcol: {}, mhide: [],
   font: 'figtree', cfont: 'figtree', csize: 'm',
-  coach: 'theo', skin: '', hair: '', shirt: '', glasses: false, bubble: 'white', bubc: '', bubt: '',
+  coach: 'theo', skin: '', hair: '', shirt: '', glasses: false, bubble: 'white', bubc: '', bubt: '', coachw: 62,
   ink: '', evw: '#ffffff', evb: '#403d39',
   sound: true, silent: true,
 };
@@ -263,7 +263,7 @@ function apply() {
     bub, bubt: bt, bub1: mix(bub, bt, .065), bub2: mix(bub, bt, .4), bub3: mix(bub, bt, .62), fb: bg,
     sqlt: url('board') ? 'transparent' : url('sqlight') ? `url("${url('sqlight')}") center/cover` : L.lt || B[1], sqdk: url('board') ? 'transparent' : url('sqdark') ? `url("${url('sqdark')}") center/cover` : L.dk || B[2],
     bdimg: url('board') ? `url("${url('board')}") center/100% 100%` : 'none', bgimg: url('background') ? `url("${url('background')}") center/cover` : 'none', evw: L.evw, evb: L.evb, evwt: lum(L.evw) > .3 ? '#312e2b' : '#ffffff', evbt: lum(L.evb) > .3 ? '#312e2b' : '#ffffff',
-    font: L.font === 'own' && own.has('font') ? 'OwnFont,Figtree,sans-serif' : (FONTS[L.font] || FONTS.figtree)[1], cfont: L.cfont === 'own' && own.has('fontcoach') ? 'OwnCoachFont,Figtree,sans-serif' : (FONTS[L.cfont] || FONTS.figtree)[1], cs: { s: .93, m: 1, l: 1.12 }[L.csize] || 1,
+    font: L.font === 'own' && own.has('font') ? 'OwnFont,Figtree,sans-serif' : (FONTS[L.font] || FONTS.figtree)[1], cfont: L.cfont === 'own' && own.has('fontcoach') ? 'OwnCoachFont,Figtree,sans-serif' : (FONTS[L.cfont] || FONTS.figtree)[1], cw: Math.max(40, Math.min(110, L.coachw)) + 'px', cs: { s: .93, m: 1, l: 1.12 }[L.csize] || 1,
     rad: { square: '3px', soft: '9px', round: '18px' }[L.corners] || '9px', rs: { square: '2px', soft: '6px', round: '12px' }[L.corners] || '6px',
   };
   const flat = L.buttons === 'flat';

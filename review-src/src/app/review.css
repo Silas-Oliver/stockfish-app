@@ -17,8 +17,8 @@
 .gr.flip .ev{transform:scaleX(-1)}.gr.flip .ev b{transform:scaleX(-1)}
 /* coach */
 .gr .coach{flex:1 1 0;min-height:112px;position:relative;z-index:3;pointer-events:none;transition:transform .25s}
-.gr .face{position:absolute;left:16px;bottom:16px;width:62px;pointer-events:auto}.gr .face svg{width:62px;height:60px;overflow:visible;display:block}
-.gr .bub{position:absolute;left:92px;right:16px;bottom:16px;min-height:64px;background:var(--bub);color:var(--bubt);font-family:var(--cfont);border-radius:max(var(--rad),6px);padding:14px 16px;box-shadow:0 2px 6px #0005;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;justify-content:safe center;overflow:visible}
+.gr .face{position:absolute;left:16px;bottom:16px;width:var(--cw);pointer-events:auto}.gr .face svg{width:var(--cw);height:calc(var(--cw)*.968);overflow:visible;display:block}
+.gr .bub{position:absolute;left:calc(var(--cw) + 30px);right:16px;bottom:16px;min-height:64px;background:var(--bub);color:var(--bubt);font-family:var(--cfont);border-radius:max(var(--rad),6px);padding:14px 16px;box-shadow:0 2px 6px #0005;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;justify-content:safe center;overflow:visible}
 .gr .bub>.bt{flex:0 1 auto;min-height:36px;overflow-y:auto;scrollbar-width:none}.gr .bub>.bh,.gr .bub>.bl,.gr .bub>.bopen{flex:none}
 .gr .noface .bub{left:16px}.gr .noface .face,.gr .noface .bub:before{display:none}
 .gr .bub:before{content:"";position:absolute;left:-14px;bottom:22px;width:15px;height:26px;background:var(--bub);clip-path:path("M15 0C14 11 8 16 0 18c4 6 9 7.500 15 7.500z")}
@@ -71,7 +71,7 @@
 .gr button.sec{height:48px;border-radius:var(--rad);font:700 16px/48px var(--font);background:var(--raise);box-shadow:var(--secS);width:100%;display:flex;align-items:center;justify-content:center;gap:9px}.gr button.sec svg{width:18px;height:18px;color:var(--t2)}
 /* panes: summary, loading, takeaways */
 .gr .pane{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 18px;overscroll-behavior:contain;scrollbar-width:none}.gr .pane::-webkit-scrollbar{display:none}
-.gr .pane .cr{position:relative;min-height:78px;margin:4px -16px 16px;padding-top:21px}.gr .pane .cr .face{bottom:0}.gr .pane .cr .bub{position:relative;left:auto;right:auto;bottom:auto;margin:0 16px 0 92px;touch-action:auto}
+.gr .pane .cr{position:relative;min-height:max(78px,calc(var(--cw)*.968 + 8px));display:flex;flex-direction:column;justify-content:flex-end;margin:4px -16px 16px;padding-top:21px}.gr .pane .cr .face{bottom:0}.gr .pane .cr .bub{position:relative;left:auto;right:auto;bottom:auto;margin:0 16px 0 calc(var(--cw) + 30px);touch-action:auto}.gr .pane .noface .bub{margin-left:16px}
 .gr .graph{height:70px;border-radius:4px;overflow:hidden;background:var(--evb);position:relative;touch-action:none;cursor:pointer}.gr .graph svg{width:100%;height:100%;overflow:visible}.gr .graph .gd{position:absolute;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}.gr .graph .gl{position:absolute;top:0;bottom:0;width:2px;transform:translateX(-50%);background:#fff;pointer-events:none}
 .gr .graph.wipe{animation:wipe .7s ease-out}@keyframes wipe{from{clip-path:inset(0 100% 0 0 round 4px)}to{clip-path:inset(0 round 4px)}}
 .gr .row{display:grid;grid-template-columns:1fr 88px 31.500px 88px 15.500px;align-items:center;min-height:43px;font-size:14px;font-weight:600}.gr .row>*{justify-self:center}.gr .row>:first-child{justify-self:start}.gr .row .n{font:800 21px/1 var(--font)}
@@ -135,4 +135,4 @@
 .gr .av{color:#5c5955}.gr .av img{width:100%;height:100%;object-fit:cover}.gr .av svg{width:70%;height:70%}
 
 /* the page's tab bar sits under the game list on phones */
-@media(max-width:860px){.gr[data-l] .foot{padding-bottom:calc(var(--navh) + 14px)}}
+@media(max-width:860px){.gr[data-l] .foot{background:none;padding:10px 16px calc(var(--navt) + 14px)}.gr[data-l] .pane{-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),transparent);mask-image:linear-gradient(#000 calc(100% - 18px),transparent)}}
