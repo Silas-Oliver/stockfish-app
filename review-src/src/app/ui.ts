@@ -10,6 +10,7 @@ import { formatClock, formatMoveTime } from '../lib/analysis/clocks'
 import { fetchRecentGames, fetchSharedGamePgn, parseSharedGame, type ChessComGame } from '../lib/chesscom'
 import { describeLoadError } from '../lib/pgn'
 import { readStorage, USERNAME_KEY, writeStorage } from '../lib/storage'
+import { add as track, type Book } from './games'
 import type { EvalResult } from '../lib/engine/uci'
 
 type Screen = 'load' | 'busy' | 'sum' | 'rev' | 'ana' | 'take' | 'drill'
@@ -611,7 +612,8 @@ export const isOpen = () => !!root
 // Tells the page which screen is up, so its tab bar can stay over the game list only.
 const tag = () => { const d = document.documentElement.dataset; if (!root) delete d.rv; else d.rv = root.querySelector('.shade') ? 'sheet' : view }
 // The latest Chess.com games for the Home screen; the game list here shows the same ones.
-export async function recentGames(name: string) {
-  const g = await fetchRecentGames(name, { fresh: true }); writeStorage(USERNAME_KEY, name); recent = g
+export async function recentGames(name: string, book?: Promise<Book | null>) {
+  let all: ChessComGame[] = []; const g = await fetchRecentGames(name, { fresh: true, all: x => { all = x } }); writeStorage(USERNAME_KEY, name); recent = g
+  void book?.then(b => track(all, b)) // the same games also feed the opening tracker
   return g.map(x => { const w = x.white.username.toLowerCase() === name.toLowerCase(); return { name: (w ? x.black : x.white).username, res: outcome(x, name), time: x.time_class[0].toUpperCase() + x.time_class.slice(1), end: x.end_time, pgn: x.pgn } })
 }

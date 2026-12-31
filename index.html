@@ -525,7 +525,7 @@ const icon=k=>{const n=CL[k]?CL[k][0]:XI[k];return n?`<span title="${n}" style="
 /* ---------- opening book ---------- */
 let BOOK=null;
 const bkey=f=>f.split(' ').slice(0,4).join(' ');
-fetch('book.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{BOOK=j;think()}).catch(()=>{BOOK={};$('#opn').textContent='The opening book could not load.'});
+const bookIn=fetch('book.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{BOOK=j;think();return j}).catch(()=>{BOOK={};$('#opn').textContent='The opening book could not load.'});
 const BM=new Map();
 function bookMoves(g=game){
   if(!BOOK)return[];const k=g.fen();let r=BM.get(k);if(!r){if(BM.size>300)BM.clear();r=bookMoves0(g);BM.set(k,r)}return r.slice();
@@ -1670,7 +1670,7 @@ async function openReview(o={}){
 
 async function openOpenings(){
   if(revOn)return;revOn=true;halt();const cover=on=>{for(const e of $$('header,main,#home'))e.inert=on},done=()=>{revOn=false;cover(false);think()};
-  try{const m=await loadReview();revMade={close:m.closeTrainer};await m.openTrainer({dots:st.dots,coords:st.coords,onClose:done});cover(true)}
+  try{const m=await loadReview();revMade={close:m.closeTrainer};await m.openTrainer({book:await bookIn,dots:st.dots,coords:st.coords,onClose:done});cover(true)}
   catch(e){done();alert('Openings could not load. Check your connection and try again.')}
 }
 
@@ -1693,7 +1693,7 @@ const myName=()=>{try{return localStorage.getItem('chess-username')||''}catch(e)
 async function loadGames(name,force){
   const u=name||myName();if(!u||gamesBusy||!force&&u===gamesFor&&Date.now()-gamesAt<120000)return;
   if(u!==gamesFor)games=null;gamesBusy=true;gamesErr='';renderHome();
-  try{const m=await loadReview();games=await m.recentGames(u);gamesFor=u;gamesAt=Date.now();askName=false}
+  try{const m=await loadReview();games=await m.recentGames(u,bookIn);gamesFor=u;gamesAt=Date.now();askName=false}
   catch(e){gamesErr=e&&e.name!=='TypeError'&&e.message||'Your games could not load. Check your connection and try again.';if(name)askName=true}
   gamesBusy=false;renderHome()
 }

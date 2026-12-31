@@ -7,7 +7,7 @@ A chess app for playing and analyzing with Stockfish 19, entirely in the browser
 - **Home:** continue your game or start one, and review your latest Chess.com games. Tabs along the bottom lead everywhere else.
 - **Play:** choose your color, strength, think time and a playing style before each game.
 - **Analyze:** see engine lines and move classifications, and explore every named opening line.
-- **Openings:** learn 40 openings with the coach: main lines, sidelines, ideas, tactics and traps, then practice them from memory.
+- **Openings:** learn 40 openings with the coach: main lines, sidelines, ideas, tactics and traps, then practice them from memory. Your Games ranks the openings from your Chess.com games by how often you leave the book, by results or by how often you play them, and turns your own mistakes into practice.
 - **Setup:** set up a position by hand, paste a FEN, PGN or link, or read a screenshot of a board on the device.
 
 ## Engine

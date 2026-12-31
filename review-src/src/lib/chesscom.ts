@@ -159,9 +159,19 @@ export interface ChessComGame {
   url: string
   pgn: string
   time_class: string
+  rules?: string
   white: ChessComPlayer
   black: ChessComPlayer
   end_time: number
+}
+
+// One month of a player's games, or null when chess.com has none for it (404).
+export async function fetchMonth(username: string, year: number, month: number, fresh = false): Promise<ChessComGame[] | null> {
+  const url = `https://api.chess.com/pub/player/${encodeURIComponent(username)}/games/${year}/${String(month).padStart(2, '0')}`
+  const res = await (fresh ? fetch(url, { cache: 'no-cache' }) : fetch(url))
+  if (res.status === 404) return null
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  return ((await res.json()).games ?? []) as ChessComGame[]
 }
 
 // Why fetchRecentGames has no answer; the message is meant for the user.
@@ -172,7 +182,7 @@ export class RecentGamesError extends Error {}
 // instead of taking the browser's cached copy — for the automatic newest-game check, which runs
 // exactly when a just-finished game is expected. An empty list means the player exists but hasn't
 // played in these months; an unknown name or an unreachable chess.com throws a RecentGamesError.
-export async function fetchRecentGames(username: string, { fresh = false } = {}): Promise<ChessComGame[]> {
+export async function fetchRecentGames(username: string, { fresh = false, all }: { fresh?: boolean; all?: (g: ChessComGame[]) => void } = {}): Promise<ChessComGame[]> {
   const now = new Date()
   const months = [
     { year: now.getFullYear(), month: now.getMonth() + 1 },
@@ -183,13 +193,7 @@ export async function fetchRecentGames(username: string, { fresh = false } = {})
   const playerUrl = `https://api.chess.com/pub/player/${encodeURIComponent(username)}`
   // Per month: its games, or null when chess.com has no such archive (404).
   const results = await Promise.allSettled(
-    months.map(async ({ year, month }) => {
-      const url = `${playerUrl}/games/${year}/${String(month).padStart(2, '0')}`
-      const res = await (fresh ? fetch(url, { cache: 'no-cache' }) : fetch(url))
-      if (res.status === 404) return null
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      return ((await res.json()).games ?? []) as ChessComGame[]
-    }),
+    months.map(({ year, month }) => fetchMonth(username, year, month, fresh)),
   )
   const answers = results.filter(r => r.status === 'fulfilled').map(r => r.value)
   const games = answers.flatMap(a => a ?? [])
@@ -206,6 +210,7 @@ export async function fetchRecentGames(username: string, { fresh = false } = {})
       if (!profile.ok) throw unreachable
     }
   }
+  all?.(games)
   return games
     .filter(g => typeof g.pgn === 'string' && g.pgn.length > 10)
     .sort((a, b) => b.end_time - a.end_time)
