@@ -446,7 +446,7 @@ textarea::placeholder{font:13px/1.4 var(--font);color:var(--mute)}
         <div class="opts">
         <label class="chk2">Processor cores<select id="rCores"></select></label>
         <label class="chk2">Memory<select id="rHash"><option value="0">Automatic</option><option value="16">16 MB</option><option value="32">32 MB</option><option value="64">64 MB</option><option value="128">128 MB</option><option value="256">256 MB</option></select></label>
-        <label class="chk2">Analyze each position<select id="rIdle"><option value="5">For 5 seconds</option><option value="10">For 10 seconds</option><option value="30">For 30 seconds</option><option value="60">For 1 minute</option><option value="0">Until I move on</option></select></label>
+        <label class="chk2">Analyze each position<select id="rIdle"><option value="5">For 5 seconds</option><option value="10">For 10 seconds</option><option value="15">For 15 seconds</option><option value="30">For 30 seconds</option><option value="60">For 1 minute</option><option value="0">Until I move on</option></select></label>
         <label class="chk2">Think during your turn<input type="checkbox" id="oPon"></label></div>
       </div>
       <div class="sect"><h3>Engine</h3><div class="opts" id="netRow">
@@ -487,8 +487,10 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const glyph=(t,c)=>`<i class="pc ${c}${t}"></i>`;
 const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const files='abcdefgh';
-const st={tab:'play',mode:'play',color:'w',pick:'w',pStyle:'balanced',pTol:70,aStyle:'balanced',aTol:70,skill:12,time:1000,flip:false,bkPlay:true,classify:true,clsPlay:false,bkArrows:true,evalBar:true,evalPlay:false,dots:true,coords:true,lines:2,ponder:true,net:'lite',cores:0,hash:0,idle:0};
-try{Object.assign(st,JSON.parse(localStorage.getItem('sf19')||'{}'))}catch(e){}
+const st={tab:'play',mode:'play',color:'w',pick:'w',pStyle:'balanced',pTol:70,aStyle:'balanced',aTol:70,skill:12,time:1000,flip:false,bkPlay:true,classify:true,clsPlay:false,bkArrows:true,evalBar:true,evalPlay:false,dots:true,coords:true,lines:2,ponder:true,net:'lite',cores:0,hash:0,idle:15};
+try{const o=JSON.parse(localStorage.getItem('sf19')||'{}');Object.assign(st,o);
+  if(!o.rest){if(!st.idle)st.idle=o.cores||o.hash?60:15;st.rest=1;localStorage.removeItem('sf19boot');localStorage.setItem('sf19',JSON.stringify(st))} // analysis used to run without end, which heats a phone until everything on it slows down
+}catch(e){}
 st.pStyle='balanced';st.aStyle='balanced'; // styles always start off
 /* Games last only while the app is open: closing it fully brings back a new game, settings kept. They are held in
    sessionStorage so a reload (an update taking over, or iOS dropping the page in the background) doesn't lose one. */
@@ -550,8 +552,8 @@ let eng=null,ready=false,busy=false,cur=null,pend=null,raf=0,build='',bootT=0,la
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 /* several cores need a cross-origin isolated page: sw.js adds the headers. Without them, one core. */
 const ISO=self.crossOriginIsolated===true&&typeof SharedArrayBuffer!=='undefined';
-const AUTO=isIOS?4:Math.max(2,Math.min(6,Math.ceil((navigator.hardwareConcurrency||4)*.6))); // iPhones under-report their cores
-const MAXC=isIOS?6:Math.max(2,Math.min(8,navigator.hardwareConcurrency||4));
+const AUTO=isIOS?3:Math.max(2,Math.min(6,Math.ceil((navigator.hardwareConcurrency||4)*.6))); // iPhones under-report their cores. One fast core stays free for the screen
+const MAXC=isIOS?5:Math.max(2,Math.min(8,navigator.hardwareConcurrency||4));
 const threads=()=>st.cores?Math.min(st.cores,MAXC):Math.min(AUTO,MAXC),autoHash=isIOS?64:128;
 let smallMem=false; // set when the device refuses the memory asked for
 const hashMB=()=>smallMem?16:build==='single'?Math.min(64,st.hash||32):st.hash||autoHash;
@@ -591,6 +593,7 @@ function onLine(l){
 /* iOS can freeze or kill a background worker: if the engine stops answering, start it again */
 setInterval(()=>{if(!ready||!busy||document.hidden)return;const t=performance.now();
   if(pingAt){if(t-pingAt>4000&&bootN++<5)boot(builds())}else if(t-lastMsg>4000){pingAt=t;send('isready')}},1500);
+addEventListener('pagehide',()=>{if(!ready&&build)bootMark(build,0)}); // closed while loading, not crashed: a few of those must not switch the engine to one core
 let paused=null;
 document.addEventListener('visibilitychange',()=>{ // don't analyze (or drain the battery) in the background
   if(document.hidden){if(cur&&!cur.x&&(cur.k==='an'||cur.k==='po'||cur.k==='rv')){paused=cur;halt()}}
@@ -613,10 +616,10 @@ function run(j){
   send('setoption name MultiPV value '+j.n);
   send('setoption name Skill Level value 20');
   send('position '+(j.pos||'fen '+j.fen));
-  send('go '+(j.k==='an'?(st.idle?'movetime '+st.idle*1000:'infinite'):(hum?`depth ${hum.d} `:'')+'movetime '+Math.round(hum?Math.max(400,j.lim):j.k==='po'?(st.idle?Math.min(12,st.idle)*1000:12000):j.lim))+(j.sacs?' searchmoves '+j.sacs.join(' '):''));
+  send('go '+(j.k==='an'?(st.idle?(st.idle<60?'depth 30 ':'')+'movetime '+st.idle*1000:'infinite'):(hum?`depth ${hum.d} `:'')+'movetime '+Math.round(hum?Math.max(400,j.lim):j.k==='po'?5000:j.lim))+(j.sacs?' searchmoves '+j.sacs.join(' '):''));
   if(j.k==='an'||j.k==='po')for(const t of[1600,2600])setTimeout(()=>{if(cur===j)rvNext()},t);
 }
-const sched=()=>{if(!raf)raf=setTimeout(()=>{raf=0;if(drag&&drag.on){sched();return}renderEng();drawArrow();drawBar()},90)};
+const sched=()=>{if(!raf)raf=setTimeout(()=>{raf=0;if(drag&&drag.on){sched();return}renderEng();drawArrow();drawBar()},cur&&performance.now()-cur.t>1500?300:90)};
 function halt(){pend=null;if(busy&&cur){cur.x=true;send('stop')}}
 function info(l){
   const g=k=>{const r=l.match(new RegExp(' '+k+' (\\S+)'));return r?r[1]:null};
@@ -644,7 +647,7 @@ function info(l){
     // every full-strength search also teaches the move classifications, so both use the same numbers
     if(j.k!=='mv'||st.skill===20&&!j.sacs){learn(j.fen,lines,dep);if(dep>=12&&clsOn())rvDraw()}
   }
-  if((j.k==='an'||j.k==='po')&&dep>=16&&i===all-1)setTimeout(()=>{if(cur===j)rvNext()},0);
+  if((j.k==='an'||j.k==='po')&&dep>=16&&i===all-1&&j.rd!==dep){j.rd=dep;setTimeout(()=>{if(cur===j)rvNext()},0)}
   sched();
 }
 /* play the reply once your piece has landed and, with classifications on, once your move's label has been on screen for a moment */
@@ -886,7 +889,7 @@ function rvNext(resume){
 }
 /* what the engine does while it is your move: analyze, or think ahead */
 function idle(){
-  if(revOn||editing()||waiting()||over())return;
+  if(revOn||home||st.tab==='opt'||editing()||waiting()||over())return;
   if(st.mode==='an'){if(!(anDone===game.fen()&&lines.length))search({k:'an',fen:game.fen()})}
   else if(game.turn()===st.color&&st.ponder&&st.skill===20&&ready&&!(st.bkPlay&&bookMoves().length))search({k:'po',fen:game.fen()});
 }
@@ -924,7 +927,10 @@ function rvRender(){renderMoves();drawArrow()}
 
 /* ---------- game ---------- */
 function rebuild(){game=new Chess(startFen);for(let i=0;i<pos;i++)game.move(hist[i])}
-const over=()=>game.game_over()||(st.mode==='play'&&!!resigned&&pos===hist.length);
+let ovr={};
+/* whether the position on the board ends the game; checking for repetitions replays the whole game, so it is done once a move */
+const ended=()=>{if(ovr.g!==game||ovr.p!==pos)ovr={g:game,p:pos,v:game.game_over()};return ovr.v};
+const over=()=>ended()||(st.mode==='play'&&!!resigned&&pos===hist.length);
 const editing=()=>st.tab==='setup';
 const waiting=()=>st.mode==='play'&&pre;
 const myTurn=()=>!editing()&&!waiting()&&!over()&&(st.mode==='an'||game.turn()===st.color);
@@ -933,7 +939,7 @@ function think(){
   if(revOn){halt();return}
   if(home){halt();lines=[];render();return}
   if(editing()||waiting()||over()){halt();lines=[];render();return}
-  if(st.mode==='an')search({k:'an',fen:game.fen()});
+  if(st.mode==='an'){if(st.tab==='opt'){halt();lines=[]}else search({k:'an',fen:game.fen()})}
   else if(game.turn()!==st.color){
     let bm=(st.bkPlay||st.pStyle!=='balanced')&&pos<bookPly(st.skill)?bookMoves():[]; // weaker players know less theory
     if(st.pStyle==='balanced'&&bm.length&&eloOf(st.skill)>=2000){const top=bm[0].score,lim=st.skill>=20?30:60;bm=bm.filter(m=>top==null?st.skill<20:m.score!=null&&m.score>=top-lim)} // strong players skip the dubious ones
@@ -1095,9 +1101,9 @@ function drawBar(){
   bar.style.visibility=show?'visible':'hidden';bar.classList.toggle('f',st.flip);
   let w=50;
   if(game.in_checkmate())w=game.turn()==='w'?0:100;
-  else if(evalW&&!game.game_over())w=evalW.mate?(evalW.v>0?100:evalW.v<0?0:(game.turn()==='w'?0:100)):100/(1+Math.exp(-evalW.v/250));
+  else if(evalW&&!ended())w=evalW.mate?(evalW.v>0?100:evalW.v<0?0:(game.turn()==='w'?0:100)):100/(1+Math.exp(-evalW.v/250));
   bar.style.setProperty('--w',w+'%');
-  const t=evalW&&!game.game_over()?fmt(evalW):'',up=w>=50,bottom=st.flip?!up:up;
+  const t=evalW&&!ended()?fmt(evalW):'',up=w>=50,bottom=st.flip?!up:up;
   $('#barTop').textContent=bottom?'':t;$('#barBot').textContent=bottom?t:'';
   for(const el of[$('#barTop'),$('#barBot')])el.style.color=up?'var(--evwt)':'var(--evbt)'; // dark text on white's share, light on black's
 }
@@ -1550,13 +1556,15 @@ addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 board.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('.sq');if(!b)return;if(editing())edTap(b.dataset.s);else pick(b.dataset.s);const n=board.querySelector(`[data-s="${b.dataset.s}"]`);if(n)n.focus()});
 
 function goTab(t){
-  const was=home;  if(t==='opt'){if(st.tab==='opt')return;more=false;optFrom=st.tab;st.tab='opt';$('#p-opt').scrollTop=0;save();render();return}
+  const was=home;  if(t==='opt'){if(st.tab==='opt')return;more=false;optFrom=st.tab;st.tab='opt';$('#p-opt').scrollTop=0;save();rest();render();return}
   if(t===st.tab&&!was)return;home=more=false;const back=st.tab==='opt'&&t===optFrom&&t!=='play'&&t!=='an';
   xpEnd();look=null;$('#p-'+t).scrollTop=0;
   if(t==='setup'&&!back){edLoad(game.fen());say('')}
   st.tab=t;if(t==='play'||t==='an')switchMode(t);save();think();
 }
-function leaveOpt(){if(st.tab!=='opt')return;const t=optFrom;if(t==='setup')goTab(t);else{st.tab=t;save();render()}}
+/* nothing to analyze for while the settings cover the board */
+function rest(){const j=pend||cur;if(j&&(j.k==='an'||j.k==='po'))halt()}
+function leaveOpt(){if(st.tab!=='opt')return;const t=optFrom;if(t==='setup')goTab(t);else{st.tab=t;save();if(!home)idle();render()}}
 const tap=(id,f)=>$(id).addEventListener('click',f);
 $('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goTab(b.dataset.t)});
 for(const b of $$('[data-opt]'))b.addEventListener('click',()=>goTab('opt'));
@@ -1670,7 +1678,7 @@ async function openOpenings(){
 let revMade=null,games=null,gamesFor='',gamesAt=0,gamesErr='',gamesBusy=false,askName=false;
 function markNav(k){for(const b of $$('#nav button'))if(b.dataset.n===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
 function goHome(){xpEnd();look=null;st.tab=st.mode;home=true;more=false;$('#home').scrollTop=0;save();think();loadGames()}
-function openMore(at){if(st.tab!=='opt'){optFrom=st.tab;st.tab='opt'}more=true;render();$('#p-opt').scrollTop=0;if(at)$(at).scrollIntoView({block:'start'})}
+function openMore(at){if(st.tab!=='opt'){optFrom=st.tab;st.tab='opt'}more=true;rest();render();$('#p-opt').scrollTop=0;if(at)$(at).scrollIntoView({block:'start'})}
 /* the game in progress, or null when the next one hasn't started */
 function going(){const c=G.play;if(c.pre||c.res)return null;const g=new Chess(c.s);for(const m of c.h)g.move(m);return g.game_over()?null:g}
 function toPlay(now){const g=going();home=more=false;xpEnd();look=null;switchMode('play');st.tab='play';
@@ -1737,10 +1745,11 @@ $('#netGet').addEventListener('click',async()=>{
   netBusy=false;renderNet();
 });
 /* ---------- device resources ---------- */
-const RES={saver:{cores:2,hash:32,idle:10,ponder:false},auto:{cores:0,hash:0,idle:0,ponder:true},max:{cores:MAXC,hash:256,idle:0,ponder:true}};
+const RES={saver:{cores:2,hash:32,idle:10,ponder:false},auto:{cores:0,hash:0,idle:15,ponder:true},max:{cores:MAXC,hash:256,idle:60,ponder:true}};
 const RESN={saver:'Easiest on the battery. Replies and analysis are a little shallower.',auto:'Fast replies without using everything.',max:'Deepest analysis. Uses the most battery and can make the phone warm.'};
 $('#rCores').innerHTML=`<option value="0">Automatic (${Math.min(AUTO,MAXC)})</option>`+Array.from({length:MAXC},(_,k)=>`<option value="${k+1}">${k+1}</option>`).join('');
 function renderRes(){
+  if(st.cores>MAXC)st.cores=MAXC;
   const on=Object.keys(RES).find(k=>Object.keys(RES[k]).every(x=>RES[k][x]===st[x]));
   for(const b of $$('#resSet button'))b.setAttribute('aria-pressed',b.dataset.v===on);
   $('#resNote').textContent=on?RESN[on]:'Your own mix.';

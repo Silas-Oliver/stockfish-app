@@ -82,10 +82,23 @@ function clearTimers(s: SearchState) {
   s.graceTimer = null
 }
 
+// The engines hold a lot of memory, which a phone needs back once a game is analyzed. They
+// stay a few seconds in case another pass follows.
+let releaseTimer: ReturnType<typeof setTimeout> | undefined
+function release() {
+  clearTimeout(releaseTimer)
+  releaseTimer = setTimeout(() => {
+    if (activeBatch) return
+    for (const w of workers) if (w.alive) { if (w.search) clearTimers(w.search); killWorker(w) }
+    workers = []
+  }, 4000)
+}
+
 function settle(batch: Batch) {
   if (batch.settled) return
   batch.settled = true
   if (activeBatch === batch) activeBatch = null
+  release()
   batch.resolve(batch.results)
 }
 
@@ -194,6 +207,7 @@ function spawnWorker(): PoolWorker {
 // their bestmove lands. Watchdog timers stay armed so a truly dead worker still gets culled.
 export function abortBatch() {
   batchSeq++
+  release()
   const batch = activeBatch
   if (!batch) return
   batch.aborted = true
@@ -230,6 +244,7 @@ export async function analyzeBatch(
   const seq = ++batchSeq
   if (jobs.length === 0) return []
 
+  clearTimeout(releaseTimer)
   warmPool()
   await Promise.allSettled(workers.map(w => w.ready))
   workers = workers.filter(w => w.alive)

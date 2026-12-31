@@ -2,7 +2,7 @@
    Also marks every page and file as cross-origin isolated, which browsers require
    before the engine may use more than one processor core.
    Bump VERSION whenever a file changes so phones pick up the new copy. */
-const VERSION = 'sf19-v24';
+const VERSION = 'sf19-v25';
 const FULL = 'sf19-full-1'; // the optional 95 MB full network: downloaded from Options, kept across versions
 const FILES = [
   './', 'index.html', 'look.js', 'sounds.js', 'customize.js', 'vision.js', 'chess.min.js', 'book.json',
@@ -12,9 +12,6 @@ const FILES = [
   'review/review.js', 'review/openings.js', 'review/lessons.json', ...['move1', 'move2', 'move3', 'capture', 'check'].map(n => `review/sounds/${n}.wav`),
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
 ];
-// The page itself and the screenshot reader are checked online first, so changes show up at once.
-const FRESH = /(\/|index\.html|look\.js|sounds\.js|customize\.js|vision\.js)$/;
-
 function isolate(r) {
   if (!r || r.type === 'opaque' || r.type === 'error' || !r.status) return r;
   const h = new Headers(r.headers);
@@ -42,17 +39,8 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return;
   if (/\.(png|webmanifest)$/.test(url.pathname)) return; // icons and manifest: straight from the site, never through this worker
   const page = req.mode === 'navigate' && /(\/|index\.html)$/.test(url.pathname); // not the license file
-  if (page || FRESH.test(url.pathname)) { // online first, saved copy when offline
-    const key = page ? 'index.html' : req;
-    const saved = () => caches.match(key, { ignoreSearch: true });
-    const net = fetch(req, { cache: 'no-cache' }).then(r => {
-      if (r.ok) { const copy = r.clone(); e.waitUntil(caches.open(VERSION).then(c => c.put(key, copy))); }
-      return r;
-    });
-    // on a weak signal, open the saved copy after 2.5 seconds instead of waiting
-    const slow = new Promise(res => setTimeout(() => saved().then(r => r && res(r)), 2500));
-    e.respondWith(Promise.race([net.catch(saved), slow]).then(isolate));
-    return;
-  }
-  e.respondWith(caches.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req)).then(isolate));
+  // The saved copy opens at once, whatever the signal. A new VERSION is looked for on every launch and
+  // replaces all the files together, so the page and its scripts always match.
+  const key = page ? 'index.html' : req;
+  e.respondWith(caches.open(VERSION).then(c => c.match(key, { ignoreSearch: true })).then(hit => hit || caches.match(key, { ignoreSearch: true })).then(hit => hit || fetch(req)).then(isolate));
 });

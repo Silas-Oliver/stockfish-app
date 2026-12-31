@@ -596,7 +596,7 @@ function dragCoach(el: HTMLElement) {
 // ---------- open and close ----------
 export function open(o: OpenOptions = {}) {
   if (root) return; picked = !o.pgn; onClose = o.onClose; last.clear(); seen = ''; shell(); bd.dots = o.dots ?? true; bd.coords = o.coords ?? true; root!.addEventListener('change', change); addEventListener('resize', resized); addEventListener('look', relook)
-  $('.ev').style.visibility = set.bar === 'off' ? 'hidden' : ''; warmPool()
+  $('.ev').style.visibility = set.bar === 'off' ? 'hidden' : ''; if (o.pgn) warmPool()
   if (o.pgn) void begin(o.pgn, o.you ?? null); else { G = null; R = null; view = 'load'; loadErr = ''; render(); if (o.load && readStorage(USERNAME_KEY) && !recent) void findRecent() }
   root!.tabIndex = -1; root!.focus({ preventScroll: true })
 }
