@@ -7,6 +7,7 @@ A chess app for playing and analyzing with Stockfish 19, entirely in the browser
 - **Home:** continue your game or start one, and review your latest Chess.com games. Tabs along the bottom lead everywhere else.
 - **Play:** choose your color, strength, think time and a playing style before each game.
 - **Analyze:** see engine lines and move classifications, and explore every named opening line.
+- **Openings:** learn 40 openings with the coach: main lines, sidelines, ideas, tactics and traps, then practice them from memory.
 - **Setup:** set up a position by hand, paste a FEN, PGN or link, or read a screenshot of a board on the device.
 
 ## Engine
@@ -55,4 +56,5 @@ Bump `VERSION` in `sw.js` whenever a file changes, so installed copies fetch the
 - **Move rules:** chess.js by Jeff Hlywa, BSD-2-Clause.
 - **Fonts:** Inter and Figtree, OFL-1.1.
 - **Opening book:** the Lichess chess-openings list, CC0.
+- **Opening lessons:** the 40 openings in `review-src/lessons/` are written from Wikipedia's opening articles and Wikibooks' Chess Opening Theory (CC BY-SA 4.0), with every line checked by Stockfish. The lesson text is CC BY-SA 4.0. `node review-src/lessons/build.cjs` compiles it into `review/lessons.json`.
 - **Screenshot reader:** compares piece shapes against Lichess piece sets: cburnett, merida and mpchess (GPL); chessnut (Apache-2.0); fantasy, celtic and spatial by Maurizio Monge (MIT).

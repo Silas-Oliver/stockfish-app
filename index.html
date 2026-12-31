@@ -461,7 +461,7 @@ textarea::placeholder{font:13px/1.4 var(--font);color:var(--mute)}
         <button class="btn pri" id="install">Install on this device</button>
         <p class="note" id="installNote">Adds Brilliancy to your home screen. It opens full screen and works offline, engine and opening book included.</p>
       </div>
-      <p class="credits">Engine: Stockfish 19 by the Stockfish developers, compiled to WebAssembly by Stockfish.js, GPL-3.0, with a small change to how the multi-core builds reserve memory. Fonts: Inter and Figtree, OFL-1.1. Classic pieces by Colin M.L. Burnett, GPL-2.0+; the other sets, coaches and marks are Brilliancy's own. Built-in sounds by Kenney, CC0. Files you add in Customize stay on your device. The screenshot reader runs on your device and matches shapes against the cburnett, merida and mpchess (GPL), chessnut (Apache-2.0), and fantasy, celtic and spatial (MIT, Maurizio Monge) piece sets from Lichess. Move rules by chess.js (Jeff Hlywa), BSD-2-Clause. Opening book from the Lichess chess-openings list, CC0; book moves ranked by full Stockfish 19 at depth 16. Classifications come from a second Stockfish in the background. Right-click squares to mark them, right-drag to draw arrows. <a href="https://github.com/nmrugg/stockfish.js">Source</a> · <a href="Copying.txt">License</a></p>
+      <p class="credits">Engine: Stockfish 19 by the Stockfish developers, compiled to WebAssembly by Stockfish.js, GPL-3.0, with a small change to how the multi-core builds reserve memory. Fonts: Inter and Figtree, OFL-1.1. Classic pieces by Colin M.L. Burnett, GPL-2.0+; the other sets, coaches and marks are Brilliancy's own. Built-in sounds by Kenney, CC0. Files you add in Customize stay on your device. The screenshot reader runs on your device and matches shapes against the cburnett, merida and mpchess (GPL), chessnut (Apache-2.0), and fantasy, celtic and spatial (MIT, Maurizio Monge) piece sets from Lichess. Move rules by chess.js (Jeff Hlywa), BSD-2-Clause. Opening book from the Lichess chess-openings list, CC0; book moves ranked by full Stockfish 19 at depth 16. Classifications come from a second Stockfish in the background. Right-click squares to mark them, right-drag to draw arrows. <a href="https://github.com/nmrugg/stockfish.js">Source</a> · <a href="Copying.txt">License</a> Opening explanations: written from Wikipedia and Wikibooks’ Chess Opening Theory, CC BY-SA 4.0.</p>
     </div>
     <div id="strip"><button id="pBack" aria-label="Look back one move" data-ic="left"></button><div id="pmoves" aria-label="Moves"></div><button id="pFwd" aria-label="Look forward one move" data-ic="right"></button></div>
     <div id="dock">
@@ -1644,6 +1644,12 @@ async function openReview(o={}){
   catch(e){done();alert('Game Review could not load. Check your connection and try again.')}
 }
 
+async function openOpenings(){
+  if(revOn)return;revOn=true;halt();const cover=on=>{for(const e of $$('header,main,#home'))e.inert=on},done=()=>{revOn=false;cover(false);think()};
+  try{const m=await loadReview();revMade={close:m.closeTrainer};await m.openTrainer({dots:st.dots,coords:st.coords,onClose:done});cover(true)}
+  catch(e){done();alert('Openings could not load. Check your connection and try again.')}
+}
+
 /* ---------- home and the tab bar ---------- */
 let revMade=null,games=null,gamesFor='',gamesAt=0,gamesErr='',gamesBusy=false,askName=false;
 function markNav(k){for(const b of $$('#nav button'))if(b.dataset.n===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}
@@ -1688,7 +1694,7 @@ $('#home').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.g){openReview({pgn:games[+b.dataset.g].pgn});return}
   const k=b.dataset.h;if(k==='play')toPlay();else if(k==='start')toPlay(true);else if(k==='all')openReview({load:true});else if(k==='retry')loadGames('',true);else if(k==='look')Look.open();
   else if(k==='shot'){goTab('setup');$('#shot').click()}
-  else if(k==='open'){goTab('an');$('#xp').open=true;setTimeout(()=>$('#xp').scrollIntoView({block:'start',behavior:'smooth'}),80)}});
+  else if(k==='open')openOpenings()});
 $('#home').addEventListener('submit',e=>{e.preventDefault();const u=e.target.u.value.trim();if(u){document.activeElement.blur();loadGames(u,true)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&home)loadGames()});
 if('requestIdleCallback' in window)requestIdleCallback(()=>loadReview().catch(()=>{}),{timeout:6000});else setTimeout(()=>loadReview().catch(()=>{}),4000);
