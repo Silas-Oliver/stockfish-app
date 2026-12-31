@@ -46,10 +46,22 @@ export class Board {
   private view: View = { fen: '' }
   private pcs = new Map<string, string>()
   private sel: string | null = null
-  private legal: Move[] = []
+  private moves: Move[] | null = null // worked out when first needed: listing them takes longer than drawing the board
+  private early = false // the selected piece was picked up before its turn
+  private stopDrag: (() => void) | null = null
+  onEarly: () => void = () => {}
   private uArrows = new Set<string>()
   private marks = new Set<string>()
   private quiet = false
+  private soon = 0
+  private get legal(): Move[] {
+    if (this.moves) return this.moves
+    const v = this.view, turn = v.fen.split(' ')[1]
+    if (!v.movable || (v.movable !== 'both' && v.movable !== turn)) return (this.moves = [])
+    try { return (this.moves = new Chess(v.fen).moves({ verbose: true })) } catch { return (this.moves = []) }
+  }
+  // Your own piece, while the other side has yet to answer.
+  private waits(s: string) { const v = this.view; return !!v.movable && v.movable !== 'both' && v.movable !== v.fen.split(' ')[1] && this.pcs.get(s)?.[0] === v.movable }
 
   constructor(host: HTMLElement) {
     this.el = host
@@ -59,6 +71,7 @@ export class Board {
     this.ghost = document.createElement('div'); this.ghost.className = 'ghost'; this.ghost.hidden = true; host.closest('.gr')!.append(this.ghost)
     for (let i = 0; i < 64; i++) { const el = document.createElement('button'); el.type = 'button'; a.append(el); this.cells.push({ el, k: '', c: '' }) }
     a.addEventListener('pointerdown', ev => this.down(ev))
+    a.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault() }, { passive: false }) // a carried piece must never turn into a scroll
     a.addEventListener('contextmenu', e => e.preventDefault())
     a.addEventListener('click', e => { const s = (e.target as HTMLElement).closest<HTMLElement>('.sq')?.dataset.s; if (e.detail === 0 && s) this.tap(s) }) // keyboard
   }
@@ -68,15 +81,22 @@ export class Board {
     const r = this.grid.getBoundingClientRect(), x = Math.floor(((e.clientX - r.left) / r.width) * 8), y = Math.floor(((e.clientY - r.top) / r.height) * 8)
     return x < 0 || x > 7 || y < 0 || y > 7 ? null : this.name(y * 8 + x)
   }
+  // Where a carried piece lands: just past the edge still counts as the edge.
+  private over(e: PointerEvent) {
+    const r = this.grid.getBoundingClientRect(), q = r.width / 8, x = e.clientX - r.left, y = e.clientY - r.top, f = (n: number) => Math.max(0, Math.min(7, Math.floor(n / q)))
+    return x < -q / 2 || y < -q / 2 || x > r.width + q / 2 || y > r.height + q / 2 ? null : this.name(f(y) * 8 + f(x))
+  }
   private pic(s: string) { return this.cells.find(c => c.el.dataset.s === s)?.el.querySelector<HTMLElement>('.pc') ?? null }
   flip(to?: boolean) { this.flipped = to ?? !this.flipped; if (this.view.fen) this.set(this.view) }
 
   set(v: View) {
-    const old = this.pcs, moved = this.view.fen !== v.fen, had = !!this.view.fen
+    const old = this.pcs, moved = this.view.fen !== v.fen, had = !!this.view.fen, wasFor = this.view.movable
     this.view = v; this.pcs = read(v.fen)
-    if (moved) { this.sel = null; this.uArrows.clear(); this.marks.clear(); this.box.classList.remove('on') }
-    try { this.legal = v.movable ? new Chess(v.fen).moves({ verbose: true }) : [] } catch { this.legal = [] }
-    const turn = v.fen.split(' ')[1]; if (v.movable && v.movable !== 'both' && v.movable !== turn) this.legal = []
+    if (moved || !v.movable) this.moves = null
+    if (moved || !v.movable) { if (!(this.early && this.sel && v.movable && this.pcs.get(this.sel) === old.get(this.sel))) { this.sel = null; if (moved) this.stopDrag?.() } if (v.fen.split(' ')[1] === v.movable) this.early = false }
+    if (moved) { this.uArrows.clear(); this.marks.clear(); this.box.classList.remove('on') }
+    if (wasFor !== v.movable) this.moves = null
+    if (!this.moves) { clearTimeout(this.soon); this.soon = window.setTimeout(() => { if (this.el.isConnected) void this.legal }, 60) } // ready before the next touch
     this.draw()
     if (moved && had && !this.quiet && !still()) for (const [f, t] of slides(old, this.pcs)) {
       const A = this.xy(f), B = this.xy(t)
@@ -86,11 +106,11 @@ export class Board {
   }
   // Only squares that changed are touched, so a slide keeps running while arrows and marks arrive.
   private draw() {
-    const v = this.view, tint = new Map((v.tints ?? []).map(t => [t.sq, t.color])), to = this.sel ? this.legal.filter(m => m.from === this.sel) : []
+    const v = this.view, turn = v.fen.split(' ')[1], tint = new Map((v.tints ?? []).map(t => [t.sq, t.color])), to = this.sel ? this.legal.filter(m => m.from === this.sel) : []
     let chk = ''; try { const c = new Chess(v.fen); if (c.isCheck()) chk = [...this.pcs].find(([, t]) => t === c.turn() + 'k')?.[0] ?? '' } catch { /* not a legal position */ }
     this.cells.forEach((q, i) => {
       const s = this.name(i), p = this.pcs.get(s) ?? '', r = i >> 3, c = i & 7, co = this.coords
-      const cls = ['sq', (r + c) % 2 ? 'd' : '', v.last && (s === v.last.from || s === v.last.to) ? 'last' : '', s === this.sel ? 'sel' : '', s === chk ? 'chk' : '', this.marks.has(s) ? 'noted' : '', this.dots && to.some(m => m.to === s) ? (p ? 'hit' : 'dot') : '', p && this.legal.some(m => m.from === s) ? 'can' : ''].filter(Boolean).join(' ')
+      const cls = ['sq', (r + c) % 2 ? 'd' : '', v.last && (s === v.last.from || s === v.last.to) ? 'last' : '', s === this.sel ? 'sel' : '', s === chk ? 'chk' : '', this.marks.has(s) ? 'noted' : '', this.dots && to.some(m => m.to === s) ? (p ? 'hit' : 'dot') : '', p && p[0] === turn && (v.movable === 'both' || v.movable === turn) ? 'can' : ''].filter(Boolean).join(' ')
       if (q.c !== cls) { q.c = cls; q.el.className = cls }
       const k = s + p + (tint.get(s) ?? '') + co
       if (q.k === k) return
@@ -141,30 +161,32 @@ export class Board {
   private tap(s: string) {
     if (this.sel && this.sel !== s && this.play(this.sel, s)) return 'moved'
     if (this.legal.some(m => m.from === (s as Square))) { const again = this.sel === s; this.sel = s; this.draw(); return again ? 'again' : 'picked' }
+    if (this.waits(s)) { const again = this.sel === s; this.sel = s; this.early = true; this.draw(); this.onEarly(); return again ? 'again' : 'picked' }
     if (this.sel) { this.sel = null; this.draw() }
     return null
   }
   private down(e: PointerEvent) {
-    const s = this.at(e); if (!s || !e.isPrimary) return
+    const s = this.at(e); if (!s) return
     if (e.button === 2) {
       const up = (x: PointerEvent) => { const t = this.at(x), tog = (S: Set<string>, k: string) => { if (!S.delete(k)) S.add(k) }; if (!t) return; if (t === s) tog(this.marks, t); else tog(this.uArrows, s + t); this.draw() }
       addEventListener('pointerup', up, { once: true }); return
     }
     if (e.button) return
     if (this.marks.size || this.uArrows.size) { this.marks.clear(); this.uArrows.clear(); this.draw() }
+    if (this.stopDrag) { if (!this.ghost.hidden) return; this.stopDrag() } // a second finger never steals a piece being carried
     const r = this.tap(s); if (r !== 'picked' && r !== 'again') return
-    const x0 = e.clientX, y0 = e.clientY, far = e.pointerType !== 'mouse' ? 14 : 6, g = this.ghost; let on = false
+    const x0 = e.clientX, y0 = e.clientY, g = this.ghost; let on = false
     const mv = (x: PointerEvent) => {
       if (x.pointerId !== e.pointerId) return
-      if (!on && Math.hypot(x.clientX - x0, x.clientY - y0) > far) { on = true; g.innerHTML = img(this.pcs.get(s)!); g.hidden = false; g.style.width = g.style.height = `${this.grid.clientWidth / 8}px`; this.pic(s)?.classList.add('lift') }
-      if (on) { g.style.left = `${x.clientX}px`; g.style.top = `${x.clientY}px` }
+      if (!on && Math.hypot(x.clientX - x0, x.clientY - y0) > 4) { on = true; g.innerHTML = img(this.pcs.get(s)!); g.hidden = false; g.style.width = g.style.height = `${this.grid.clientWidth / 8}px`; this.pic(s)?.classList.add('lift') }
+      if (on) g.style.transform = `translate3d(${x.clientX}px,${x.clientY}px,0) translate(-50%,-50%) scale(1.12)`
     }
+    const stop = (this.stopDrag = () => { this.stopDrag = null; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); g.hidden = true; this.pic(s)?.classList.remove('lift') })
     const up = (x: PointerEvent) => {
       if (x.pointerId !== e.pointerId) return
-      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); g.hidden = true
-      this.pic(s)?.classList.remove('lift')
-      if (on) { const t = x.type === 'pointerup' ? this.at(x) : null; if (t && t !== s) this.play(s, t, true) }
-      else if (r === 'again') { this.sel = null; this.draw() }
+      stop()
+      if (on) { const t = x.type === 'pointerup' ? this.over(x) : null; if (t && t !== s) this.play(s, t, true) }
+      else if (r === 'again' && x.type === 'pointerup') { this.sel = null; this.draw() }
     }
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up)
   }

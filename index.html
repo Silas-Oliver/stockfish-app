@@ -70,7 +70,7 @@ main{flex:1;min-height:0;display:flex;gap:var(--gap);justify-content:center;alig
 .co.r{top:4%;left:5%}.co.f{bottom:4%;right:6%}
 .sq .co{color:var(--dk)}.sq.d .co{color:var(--lt)}
 .nocoords .co{display:none}
-#ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) scale(1.12);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+#ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 #arrows{position:absolute;inset:0;pointer-events:none;z-index:5}
 .badge{position:absolute;z-index:7;width:6.6%;aspect-ratio:1;pointer-events:none}
 .badge.anim{animation:pop .28s cubic-bezier(.3,1.6,.5,1)}
@@ -511,7 +511,7 @@ let startFen,hist,pos,resigned,game,pre=false,prev=null;
 const loadSlot=()=>{const c=G[st.mode];startFen=c.s;hist=c.h;pos=c.p;resigned=c.res||null;pre=!!c.pre;prev=c.prev||null};
 const saveGame=()=>{G[st.mode]={s:startFen,h:hist,p:pos,res:resigned,pre,prev};G.home=home;try{sessionStorage.setItem('sf19g',JSON.stringify(G))}catch(e){}};
 loadSlot();
-let sel=null,lines=[],evalW=null,hintMv=null,meta='',marks=new Set(),uArrows=new Set(),showBook=false;
+let drag=null,early=false,sel=null,lines=[],evalW=null,hintMv=null,meta='',marks=new Set(),uArrows=new Set(),showBook=false;
 let look=null,lookG=null; // looking back through a game without changing it
 let anim=null,animQ=false,noAnim=false,resultClosed='',styleMv=null,styC={k:'',t:0,p:null};
 
@@ -616,7 +616,7 @@ function run(j){
   send('go '+(j.k==='an'?(st.idle?'movetime '+st.idle*1000:'infinite'):(hum?`depth ${hum.d} `:'')+'movetime '+Math.round(hum?Math.max(400,j.lim):j.k==='po'?(st.idle?Math.min(12,st.idle)*1000:12000):j.lim))+(j.sacs?' searchmoves '+j.sacs.join(' '):''));
   if(j.k==='an'||j.k==='po')for(const t of[1600,2600])setTimeout(()=>{if(cur===j)rvNext()},t);
 }
-const sched=()=>{if(!raf)raf=setTimeout(()=>{raf=0;renderEng();drawArrow();drawBar()},90)};
+const sched=()=>{if(!raf)raf=setTimeout(()=>{raf=0;if(drag&&drag.on){sched();return}renderEng();drawArrow();drawBar()},90)};
 function halt(){pend=null;if(busy&&cur){cur.x=true;send('stop')}}
 function info(l){
   const g=k=>{const r=l.match(new RegExp(' '+k+' (\\S+)'));return r?r[1]:null};
@@ -821,7 +821,7 @@ function learn(fen,ls,d){
   const v2=ls[1]?{mate:ls[1].mate,v:ls[1].v}:o.best===u?o.v2:null;
   o.mate=a.mate;o.v=a.v;o.best=u;o.d=d;o.v2=v2;
 }
-function rvDraw(){if(!rvT)rvT=setTimeout(()=>{rvT=0;rvRender()},120)}
+function rvDraw(){if(!rvT)rvT=setTimeout(()=>{rvT=0;if(drag&&drag.on){rvDraw();return}rvRender()},120)}
 function rvDone(j){
   const l=j.ls[0],o=EV[j.fen],d=j.dep||0;
   if(j.t==='pos'){
@@ -929,7 +929,7 @@ const editing=()=>st.tab==='setup';
 const waiting=()=>st.mode==='play'&&pre;
 const myTurn=()=>!editing()&&!waiting()&&!over()&&(st.mode==='an'||game.turn()===st.color);
 function think(){
-  xpEnd();look=null;hintMv=null;styleMv=null;showBook=false;sel=null;marks.clear();uArrows.clear();saveGame();anDone='';owed='';posT=performance.now();setTimeout(rvNext,0);
+  xpEnd();look=null;hintMv=null;styleMv=null;showBook=false;const held=early&&sel&&st.mode==='play'&&myTurn()&&(game.get(sel)||{}).color===st.color;early=false;if(!held){sel=null;if(drag&&!drag.ed)dropDrag()}marks.clear();uArrows.clear();saveGame();anDone='';owed='';posT=performance.now();setTimeout(rvNext,0);
   if(revOn){halt();return}
   if(home){halt();lines=[];render();return}
   if(editing()||waiting()||over()){halt();lines=[];render();return}
@@ -1035,13 +1035,15 @@ function sqName(r,c){return st.flip?files[7-c]+(r+1):files[c]+(8-r)}
 function xy(s){const f=files.indexOf(s[0]),r=+s[1];return st.flip?[7-f+.5,r-1+.5]:[f+.5,8-r+.5]}
 function kingSq(g,color){const b=g.board();for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.type==='k'&&p.color===color)return files[c]+(8-r)}return null}
 const NAMES={k:'king',q:'queen',r:'rook',b:'bishop',n:'knight',p:'pawn'};
+let CE=[]; // the 64 squares and what each one shows
 function renderBoard(){
   const E=editing(),V=shown(),at=look??pos,last=xp?(xp.i?xp.mv[xp.i-1]:null):(!E&&at?hist[at-1]:null),dots=!E&&!xp&&look==null&&sel?legal(sel):[];
   const chk=!E&&V.in_check()?kingSq(V,V.turn()):null;
   const get=s=>{if(E){const p=ed.b[s];return p?{color:p[0],type:p[1]}:null}return V.get(s)};
-  let h='';
+  const bd=$('#board');if(!CE.length){bd.innerHTML='<button type="button"></button>'.repeat(64);CE=[...bd.children].map(el=>({el,k:'',c:''}))}
+  /* only squares that changed are touched: redrawing all 32 pieces on every tap is slow on a phone, and cuts slides short */
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-    const s=sqName(r,c),p=get(s),cls=['sq'];
+    const s=sqName(r,c),p=get(s),cls=['sq'],q=CE[r*8+c];
     if((r+c)%2)cls.push('d');
     if(last&&(s===last.from||s===last.to))cls.push('last');
     if(s===sel)cls.push('sel');
@@ -1049,9 +1051,12 @@ function renderBoard(){
     if(s===chk)cls.push('chk');
     if(marks.has(s))cls.push('mk');
     if(dots.some(m=>m.to===s))cls.push(p?'cap':'mv');
-    h+=`<button class="${cls.join(' ')}" data-s="${s}" aria-label="${p?`${p.color==='w'?'White':'Black'} ${NAMES[p.type]} on ${s}`:s}">${c===0?`<span class="co r">${s[1]}</span>`:''}${r===7?`<span class="co f">${s[0]}</span>`:''}${p?glyph(p.type,p.color):''}</button>`;
+    const cn=cls.join(' ');if(q.c!==cn)q.el.className=q.c=cn;
+    const k=s+(p?p.color+p.type:'');if(q.k===k)continue;q.k=k;
+    q.el.dataset.s=s;q.el.setAttribute('aria-label',p?`${p.color==='w'?'White':'Black'} ${NAMES[p.type]} on ${s}`:s);
+    q.el.innerHTML=`${c===0?`<span class="co r">${s[1]}</span>`:''}${r===7?`<span class="co f">${s[0]}</span>`:''}${p?glyph(p.type,p.color):''}`;
   }
-  const bd=$('#board');bd.innerHTML=h;bd.classList.toggle('nodots',!st.dots);bd.classList.toggle('nocoords',!st.coords);
+  bd.classList.toggle('nodots',!st.dots);bd.classList.toggle('nocoords',!st.coords);
   if(anim&&!animQ){animQ=true;requestAnimationFrame(()=>{
     animQ=false;const a=anim;anim=null;if(!a||!Look.ms()||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     for(const[f,t]of a){
@@ -1072,8 +1077,8 @@ function arrow(mv,col,w,op){
   return `<g opacity="${op}"><polyline points="${line}" fill="none" stroke="${col}" stroke-width="${w}"/><polygon points="${base[0]-uy*hw},${base[1]+ux*hw} ${tip} ${base[0]+uy*hw},${base[1]-ux*hw}" fill="${col}"/></g>`;
 }
 function drawArrow(){
-  if(xp){let h='';const m=xp.mv[xp.i];if(m)h=arrow(m.from+m.to,'#a8743c',.17,.88);for(const a of uArrows)h+=arrow(a,'#ffaa00',.17,.8);$('#arrows').innerHTML=h;return}
-  if(look!=null){$('#arrows').innerHTML='';return}
+  if(xp){let h='';const m=xp.mv[xp.i];if(m)h=arrow(m.from+m.to,'#a8743c',.17,.88);for(const a of uArrows)h+=arrow(a,'#ffaa00',.17,.8);setHTML($('#arrows'),h);return}
+  if(look!=null){setHTML($('#arrows'),'');return}
   let h='',bookOn=false;
   if(!editing()&&(st.bkArrows&&st.mode==='an'||showBook)&&myTurn()){
     const top=bookMoves().slice(0,3);bookOn=top.length>0;
@@ -1082,7 +1087,7 @@ function drawArrow(){
   if(!bookOn&&!editing()&&hintMv&&hintMv.length>=4)h+=arrow(hintMv,Look.L.arrow,.17,.85);
   if(!editing()&&st.mode==='an'&&styleMv&&(bookOn||styleMv!==hintMv))h+=arrow(styleMv,'#9a5fd0',.17,.85);
   for(const a of uArrows)h+=arrow(a,'#ffaa00',.17,.8);
-  $('#arrows').innerHTML=h;
+  setHTML($('#arrows'),h);
 }
 const fmt=e=>e.mate?(e.v>0?'M':'-M')+Math.abs(e.v):(e.v>0?'+':'')+(e.v/100).toFixed(1);
 function drawBar(){
@@ -1491,46 +1496,57 @@ async function readShot(blob){
 }
 
 /* ---------- input ---------- */
-const board=$('#board'),ghost=$('#ghost');let drag=null,rdrag=null;
-const sqAt=(x,y)=>{const el=document.elementFromPoint(x,y);const b=el&&el.closest('#board .sq');return b?b.dataset.s:null};
+const board=$('#board'),ghost=$('#ghost');let rdrag=null;
+/* the square under a point; just past the edge still counts as the edge */
+const sqAt=(x,y)=>{const r=board.getBoundingClientRect(),q=r.width/8,f=v=>Math.max(0,Math.min(7,Math.floor(v/q))),X=x-r.left,Y=y-r.top;
+  return X<-q/2||Y<-q/2||X>r.width+q/2||Y>r.height+q/2?null:sqName(f(Y),f(X))};
 function pick(s){
   if(look!=null){look=null;render();return null}
   if(sel&&sel!==s&&tryMove(sel,s))return 'moved';
-  const p=game.get(s);
-  if(p&&p.color===game.turn()&&myTurn()){const again=sel===s;sel=s;renderBoard();return again?'again':'picked'}
+  const p=game.get(s),again=sel===s;
+  if(p&&p.color===game.turn()&&myTurn()){sel=s;renderBoard();return again?'again':'picked'}
+  // your next piece can be picked up while Stockfish is still thinking
+  if(p&&st.mode==='play'&&!editing()&&!waiting()&&!over()&&p.color===st.color){sel=s;early=true;renderBoard();return again?'again':'picked'}
   if(sel){sel=null;renderBoard()}return null;
 }
+const pieceOn=s=>{if(editing()){const p=ed.b[s];return p?{color:p[0],type:p[1]}:null}return game.get(s)};
+function dropDrag(){if(!drag)return;const pc=board.querySelector('.lift');if(pc)pc.classList.remove('lift');drag=null;ghost.hidden=true}
 board.addEventListener('contextmenu',e=>e.preventDefault());
+board.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false}); // a carried piece must never turn into a scroll
 board.addEventListener('pointerdown',e=>{
   const b=e.target.closest('.sq');if(!b)return;
-  if(editing()){if(e.button===0)edTap(b.dataset.s);return}
+  if(drag){if(drag.on)return;dropDrag()} // a second finger never steals a piece being carried
+  const s=b.dataset.s,hold=again=>{drag={s,id:e.pointerId,x:e.clientX,y:e.clientY,on:false,again,ed:editing()};try{b.releasePointerCapture(e.pointerId)}catch(_){}};
+  if(editing()){if(e.button)return;
+    if(ed.tool==='move'&&ed.b[s]){if(!ed.from||ed.from===s){hold(ed.from===s);ed.from=s;renderBoard()}else hold(false)}else edTap(s);return}
   if(xp&&e.button===0)return;
   if(look!=null){look=null;render();return}
-  if(e.button===2){rdrag=b.dataset.s;try{board.setPointerCapture(e.pointerId)}catch(_){}return}
+  if(e.button===2){rdrag=s;return}
   if(e.button>0)return;
   if(marks.size||uArrows.size){marks.clear();uArrows.clear();drawArrow()}
-  const r=pick(b.dataset.s);
-  if(r==='picked'||r==='again'){drag={s:b.dataset.s,x:e.clientX,y:e.clientY,on:false,again:r==='again',touch:e.pointerType!=='mouse'};try{board.setPointerCapture(e.pointerId)}catch(_){}}
+  const r=pick(s);if(r==='picked'||r==='again')hold(r==='again');
 });
-board.addEventListener('pointermove',e=>{
-  if(!drag)return;
-  if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>(drag.touch?14:6)){
-    drag.on=true;const p=game.get(drag.s);
+/* followed on the whole window, so nothing on or around the board can swallow the end of a drag */
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>4){
+    const p=pieceOn(drag.s);if(!p){dropDrag();return}drag.on=true;
     ghost.innerHTML=glyph(p.type,p.color);ghost.hidden=false;ghost.style.width=ghost.style.height=board.clientWidth/8+'px';
     const pc=board.querySelector(`[data-s="${drag.s}"] .pc`);if(pc)pc.classList.add('lift');
   }
-  if(drag.on){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px'}
+  if(drag.on)ghost.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0) translate(-50%,-50%) scale(1.12)`;
 });
-function endDrag(e,cancel){
-  if(!drag)return;const d=drag;drag=null;ghost.hidden=true;
-  if(d.on){const t=!cancel&&sqAt(e.clientX,e.clientY);if(t===d.s){renderBoard();return}noAnim=true;const ok=t&&tryMove(d.s,t);noAnim=false;if(!ok)renderBoard()}
-  else if(d.again){sel=null;renderBoard()}
-}
-board.addEventListener('pointerup',e=>{
+function endDrag(e){
   if(e.button===2&&rdrag){const t=sqAt(e.clientX,e.clientY),f=rdrag;rdrag=null;if(!t)return;
     const tog=(S,k)=>S.has(k)?S.delete(k):S.add(k);if(t===f)tog(marks,t);else tog(uArrows,f+t);renderBoard();drawArrow();return}
-  endDrag(e,false)});
-board.addEventListener('pointercancel',e=>endDrag(e,true));
+  if(!drag||e.pointerId!==drag.id)return;const d=drag,t=e.type==='pointerup'?sqAt(e.clientX,e.clientY):null;dropDrag();
+  if(d.ed){if(!editing())return;
+    if(!d.on){if(e.type==='pointerup'&&(d.again||ed.from!==d.s))edTap(d.s);return}
+    if(t&&t!==d.s){ed.b[t]=ed.b[d.s];delete ed.b[d.s];say('')}ed.from=null;renderBoard();renderSetup();return}
+  if(d.on){if(t&&t!==d.s){noAnim=true;tryMove(d.s,t);noAnim=false}}
+  else if(d.again&&e.type==='pointerup'){sel=null;renderBoard()}
+}
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',endDrag);
 board.addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('.sq');if(!b)return;if(editing())edTap(b.dataset.s);else pick(b.dataset.s);const n=board.querySelector(`[data-s="${b.dataset.s}"]`);if(n)n.focus()});
 
 function goTab(t){

@@ -68,7 +68,7 @@ function subject(): Subject | null {
 const bestOf = (s: Subject) => moveOf(s.m.before, s.before?.bestMoveSan)
 function talkOf(s: Subject): Talk {
   const n = G!.moves.length
-  return talk({ m: s.m, prev: s.prev, cls: s.cls ?? 'Good', before: s.before, after: s.after, best: bestOf(s), ply: s.ply, seed: s.ply + (G!.id.length % 13), you: youC(), opening: s.main ? R!.names.slice(0, s.ply + 1).filter(Boolean).pop() ?? R!.opening : R!.opening, lastBook: s.main && s.ply === R!.bookPly, last: s.main && s.ply === n && G!.result !== '*' ? { result: G!.result } : null, tried: !s.main })
+  return talk({ m: s.m, prev: s.prev, cls: s.cls ?? 'Good', before: s.before, after: s.after, best: bestOf(s), ply: s.ply, seed: s.ply + (G!.id.length % 13), you: youC(), opening: s.main ? R!.names.slice(0, s.ply + 1).filter(Boolean).pop() ?? R!.opening : R!.opening, lastBook: s.main && s.ply === R!.bookPly, named: s.main && !!R!.names[s.ply] && R!.names[s.ply] !== R!.names.slice(0, s.ply).filter(Boolean).pop(), last: s.main && s.ply === n && G!.result !== '*' ? { result: G!.result, moves: Math.ceil(n / 2), turn: turning() } : null, tried: !s.main })
 }
 function talkBest(s: Subject): Talk { const b = bestOf(s)!; const t = talk({ m: b, prev: s.prev, cls: 'Best', before: s.before, after: null, best: b, ply: s.ply, seed: s.ply, you: youC() }); return t }
 const fenNow = () => { if (view === 'ana') return cur.fen; if (view === 'drill') return D!.fen; if (!G) return new Chess().fen(); const s = subject(); if (sub === 'show' && steps[si]) return steps[si].fen; if (sub === 'best' && s) return bestOf(s)!.after; if (mode === 'explore') return ni >= 0 ? nodes[ni].m.after : G.fens[base]; return G.fens[ply] }
@@ -124,7 +124,7 @@ function review() {
   const wantTime = set.time && s?.main && G.times[s.ply - 1] != null ? ` <span class="time">${formatMoveTime(G.times[s.ply - 1]!)}</span>` : ''
   let shown: EvalResult | null = s ? s.after : R.evals[0], hint: Hint = { arrows: [], squares: [] }, mk: Mark | null = null, lm: { from: string; to: string } | null = s ? s.m : null
   const over = gameOver(fenNow()) ?? (s?.main && s.ply === G.moves.length && !sub && G.result !== '*' ? G.result.replace('1/2-1/2', '½-½') : null)
-  if (!s) bubble({ body: `<div class="bt">${retry ? 'What would you have played instead?' : exp ? 'Your move! Try anything and I\'ll tell you what I think.' : 'Here we go! Use Next to visit the key moments, or move a piece to try your own ideas.'}</div>`, key: 'start' + mode })
+  if (!s) bubble({ body: `<div class="bt">${retry ? `${numbered(Math.max(0, ply))} was played here. What would you play?` : exp ? 'Play a move for either side and I\'ll tell you what it does.' : `${R!.opening ? `This becomes the ${R!.opening}. ` : ''}Next takes you to the key moments. You can also move a piece to test an idea.`}</div>`, key: 'start' + mode })
   else if (s.cls == null) bubble({ head: `${san(s.m, true)}`, body: '<div class="bt"><span class="dots"><i></i><i></i><i></i></span></div>', key: 'wait' + s.ply + s.m.san, dots: true })
   else {
     const showBest = sub === 'best' || (sub === 'show' && showFrom === 'best'), t = showBest ? talkBest(s) : talkOf(s), m = showBest ? best! : s.m, e = showBest ? s.before : s.after
@@ -223,7 +223,7 @@ function graph(sel: string) {
 const coachRow = (body: string) => `<div class="cr ${set.face ? '' : 'noface'}">${set.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${Look.coach()}</button>` : ''}<div class="bub pop">${body}</div></div>`
 function pane() {
   const f = $('.foot'); f.hidden = false
-  if (view === 'busy') { f.hidden = true; put('.pane', coachRow(`<div class="bt">${['Let me take a look at your game…', 'Checking every move with Stockfish…', 'Almost there. Looking for the key moments…'][Math.min(2, Math.floor(progress * 3))]}</div><div class="pg" role="progressbar" aria-valuenow="${Math.round(progress * 100)}"><i style="transform:scaleX(${progress})"></i></div>`)); sideBoard(); return }
+  if (view === 'busy') { f.hidden = true; put('.pane', coachRow(`<div class="bt">${[`Going through all ${G?.moves.length ?? ''} moves…`, 'Checking the critical positions more deeply…', 'Finding where the game turned…'][Math.min(2, Math.floor(progress * 3))]}</div><div class="pg" role="progressbar" aria-valuenow="${Math.round(progress * 100)}"><i style="transform:scaleX(${progress})"></i></div>`)); sideBoard(); return }
   if (view === 'load') { loader(); sideBoard(); return }
   if (view === 'take') { takeaways(); return }
   if (!G || !R) return
@@ -246,15 +246,21 @@ function pane() {
 }
 function count() { root!.querySelectorAll<HTMLElement>('.pane .pill').forEach(el => { const v = parseFloat(el.textContent!); if (!isFinite(v)) return; const dec = el.textContent!.includes('.'), t0 = performance.now(); const f = (t: number) => { if (!el.isConnected) return; const k = Math.min(1, (t - t0) / 700), e = 1 - (1 - k) ** 3; el.textContent = dec ? (v * e).toFixed(1) : String(Math.round((v * e) / 50) * 50); if (k < 1) requestAnimationFrame(f); else el.textContent = dec ? v.toFixed(1) : String(v) }; requestAnimationFrame(f) }) }
 function sideBoard() { if (!G) { bd.set({ fen: new Chess().fen() }); return } bd.set({ fen: G.fens[view === 'busy' ? 0 : ply], last: ply ? G.moves[ply - 1] : null }); evalBar(R?.evals[ply] ?? null); players() }
+const numbered = (i: number) => `${Math.floor(i / 2) + 1}${G!.moves[i].color === 'w' ? '.' : '...'}\u00a0${G!.moves[i].san}`
+// The move that changed the game most, by the side that lost it (either side in a draw).
+function turning(): string | undefined {
+  const lost = G!.result === '1-0' ? 'b' : G!.result === '0-1' ? 'w' : null; let at = -1, most = 14
+  G!.moves.forEach((m, i) => { const a = R!.evals[i], b = R!.evals[i + 1]; if (!a || !b || (lost && m.color !== lost)) return; const s = m.color === 'w' ? 1 : -1, d = winPct(s * ev100(a)) - winPct(s * ev100(b)); if (d > most) { most = d; at = i } })
+  return at < 0 ? undefined : numbered(at)
+}
 function opener(): string {
-  const y = youC(), me = y === 'b' ? R!.b : R!.w, res = G!.result === '1-0' ? 'w' : G!.result === '0-1' ? 'b' : null, c = me.classificationCounts, p = (l: string[]) => l[G!.id.length % l.length]
-  if (!y) { const top = (R!.w.accuracy ?? 0) >= (R!.b.accuracy ?? 0) ? 'White' : 'Black'; return R!.rows.some(r => r.cls === 'Brilliant') ? 'There is a brilliant move hiding in this one. Let\'s find it!' : p([`${top} played the cleaner game here. Let's see why.`, 'Plenty to look at in this game. Shall we?']) }
-  if (c.Brilliant) return 'You found a brilliant move in this game! I can\'t wait to show you.'
-  if (res === y && (me.accuracy ?? 0) >= 88) return p(['That was a really clean win. Let\'s enjoy it together!', 'Superb game! You barely gave anything away.'])
-  if (c.Great) return p(['You had a sharp find in there. Let\'s take a look!', 'One of your moves really stood out. Let\'s go through it.'])
-  if (res === y) return p(['Well played! Let\'s see what made the difference.', 'A win to be proud of. A few moments are worth a second look.'])
-  if (res) return p(['That one slipped away, but there\'s a lot to learn from it.', 'Tough game. Let\'s find the turning point.', 'Every strong player studies their losses. Ready?'])
-  return p(['Let\'s dig into this one together.', 'An interesting fight. Let\'s look closer.'])
+  const y = youC(), me = y === 'b' ? R!.b : R!.w, res = G!.result === '1-0' ? 'w' : G!.result === '0-1' ? 'b' : null, t = turning(), acc = me.accuracy == null ? null : Math.round(me.accuracy)
+  const star = (k: Cls) => { const i = R!.rows.findIndex((r, i) => r.cls === k && (!y || G!.moves[i].color === y)); return i < 0 ? null : numbered(i) }, br = star('Brilliant'), gr = star('Great'), op = R!.opening?.split(':')[0]
+  if (!y) return br ? `${br} is a brilliant move. ${t ? `The game itself turned on ${t}.` : ''}`.trim() : t ? `${op ? `The ${op}, d` : 'D'}ecided by ${t}.` : `${op ? `The ${op}. ` : ''}Neither side made one big mistake, so the small ones matter.`
+  if (br) return `${br} was brilliant. ${res && res !== y ? `It wasn't enough because of ${t ?? 'what came later'}.` : 'Watch what happens if it gets taken.'}`
+  if (res === y) return t ? `Your opponent went wrong with ${t}. ${gr ? `Your best moment was ${gr}.` : acc != null ? `You played at ${acc}% accuracy.` : ''}`.trim() : `You won${acc != null ? ` with ${acc}% accuracy` : ''} without needing one big mistake from the other side.`
+  if (res) return t ? `${t} is where this got away. ${op ? `The ${op} before it is worth a look too.` : ''}`.trim() : 'No single move lost this. It slipped a little at a time.'
+  return t ? `Drawn, but ${t} nearly decided it.` : `Drawn${acc != null ? `, and you played at ${acc}% accuracy` : ''}. Neither side got far ahead.`
 }
 
 interface Topic { id: 'opening' | 'tactics' | 'strategy' | 'endgame'; name: string; grade: Mark | null; score: string; text: string; list: number[]; practice: string | null; n: number }
@@ -282,9 +288,10 @@ function puzzles(kind: 'tactics' | 'strategy'): Puz[] {
 function endStart(): number | null { const i = R!.rows.findIndex(x => x.a?.phase === 'endgame'); let p = i < 0 ? G!.moves.length : i; while (p > 0 && gameOver(G!.fens[p])) p -= 2; return p > 0 ? p : null }
 let topicOpen: string | null = null
 function takeaways() {
-  const T = topics(), weak = T.filter(t => t.grade && ['Inaccuracy', 'Mistake', 'Blunder'].includes(t.grade)).map(t => t.name.toLowerCase()), best = [...T].filter(t => t.grade && ['Great', 'Excellent', 'Good'].includes(t.grade))[0]
+  const T = topics(), weak = T.filter(t => t.grade && ['Inaccuracy', 'Mistake', 'Blunder'].includes(t.grade)).map(t => t.name.toLowerCase())
   const who = youC() === side ? 'Your' : side === 'w' ? "White's" : "Black's"
-  const h = coachRow(`<div class="bt">${weak.length ? `${best ? `${who} ${best.name.toLowerCase()} was a strength. ` : ''}The ${weak.slice(0, 2).join(' and ')} ${weak.length > 1 ? 'are' : 'is'} worth some practice.` : 'Great job overall! Here is how each part of the game went.'}</div>`) +
+  const pc = T.filter(t => t.score.endsWith('%')).sort((a, b) => parseFloat(b.score) - parseFloat(a.score)), hi = pc[0], lo = pc[pc.length - 1]
+  const h = coachRow(`<div class="bt">${hi && lo && hi !== lo && parseFloat(hi.score) - parseFloat(lo.score) >= 3 ? `${who} best phase was the ${hi.name === 'Strategy' ? 'middlegame' : hi.name.toLowerCase()} at ${hi.score}. The ${lo.name === 'Strategy' ? 'middlegame' : lo.name.toLowerCase()} was the weakest at ${lo.score}.` : weak.length ? `The ${weak.slice(0, 2).join(' and ')} cost the most here.` : `${who} level held all game${hi ? `, around ${hi.score}` : ''}.`}</div>`) +
     (youC() ? '' : `<div class="seg"><button data-side="w" class="${side === 'w' ? 'on' : ''}">${esc(G!.white)}</button><button data-side="b" class="${side === 'b' ? 'on' : ''}">${esc(G!.black)}</button></div>`) +
     `<div class="tk">${T.map(t => `<div class="tc"><h3>${t.grade ? mark(t.grade) : ''}${t.name}<em>${t.score}</em></h3><p>${esc(t.text)}</p>${topicOpen === t.id && t.list.length ? `<div class="ml">${t.list.map(i => { const k = talkOfMain(i); return `<button data-go="${i + 1}">${mark(R!.rows[i].cls)}<b>${new Chess(G!.fens[i]).moveNumber()}${side === 'w' ? '.' : '...'} ${san(G!.moves[i])}</b><span>${tok(k.toks, false).split('. ')[0].replace(/\.$/, '')}</span>${IC.right}</button>` }).join('')}</div>` : ''}<div class="tb">${t.list.length ? `<button class="sm" data-topic="${t.id}">${topicOpen === t.id ? 'Hide moves' : `Review ${t.name.toLowerCase()}`}</button>` : ''}${t.practice ? `<button class="sm p" data-drill="${t.id}">${t.practice}</button>` : ''}</div></div>`).join('')}</div>`
   put('.pane', h); $('.foot').hidden = false; put('.foot', '<button class="go" data-a="done">Done</button><button class="sec" data-a="new">' + IC.plus + 'Review another game</button>'); sideBoard()
@@ -450,14 +457,14 @@ function startDrill(kind: Drill['kind']) {
   else { D = mk({ list: puzzles(kind) }); loadPuz(0) }
   view = 'drill'; seen = ''; render(); if (D.kind === 'opening' || D.kind === 'endgame') reply()
 }
-const goalText = (e: EvalResult | null, me: Color) => { const c = ev100(e) * (me === 'w' ? 1 : -1); return c > 150 ? 'You\'re winning here. Play it out against me and bring it home!' : c < -150 ? 'This one is hard to hold. See how long you can make me work for it.' : 'This is balanced. Try to outplay me from here!' }
-function loadPuz(i: number) { const d = D!, p = d.list[i]; Object.assign(d, { i, fen: p.fen, prev: G!.moves[p.ply - 1] ?? null, state: 'ask', head: '', mk: null, hint: 0, ev: R!.evals[p.ply], arrows: [], say: [`${d.kind === 'tactics' ? pickText(['There was something good here. Can you find it?', 'What\'s the strongest move?', 'Look for checks, captures and threats.'], i) : pickText(['What would improve the position most?', 'Find the better plan here.'], i)} ${p.played ? `In the game, ${p.played} was played.` : ''}`] }) }
-const pickText = (l: string[], i: number) => l[i % l.length]
+const goalText = (e: EvalResult | null, me: Color) => { const c = Math.round(winPct(ev100(e) * (me === 'w' ? 1 : -1))); return `${c > 60 ? `You have ${c}% winning chances here. Turn them into a win.` : c < 40 ? `You have ${c}% winning chances here, so a draw would be a good result.` : `The chances are about even here, ${c}% for you.`} I play the other side.` }
+function loadPuz(i: number) { const d = D!, p = d.list[i]; Object.assign(d, { i, fen: p.fen, prev: G!.moves[p.ply - 1] ?? null, state: 'ask', head: '', mk: null, hint: 0, ev: R!.evals[p.ply], arrows: [], say: [puzText(p, d.kind === 'tactics')] }) }
+const puzText = (p: Puz, tac: boolean) => { const s = G!.moves[p.ply].color === 'w' ? 1 : -1, w = (i: number) => Math.round(winPct(s * ev100(R!.evals[i]))), b = moveOf(p.fen, p.best); return `${numbered(p.ply)} took ${youC() === side ? 'you' : side === 'w' ? 'White' : 'Black'} from ${w(p.ply)}% to ${w(p.ply + 1)}%. ${tac ? (b?.captured ? 'Something can be taken.' : b?.san.endsWith('+') ? 'There is a check worth looking at.' : 'There is a quiet move with a threat.') : `The ${b ? NAME[b.piece] : 'position'} can do more.`}` }
 function drill() {
   const d = D!, puz = d.kind === 'tactics' || d.kind === 'strategy', over = gameOver(d.fen), n = d.list.length
   bubble({ head: d.head || undefined, mk: d.mk, body: `<div class="bt">${tok(d.say, false)}</div>`, key: `d${d.i}${d.state}${d.head}${d.line.length}` })
   const b = puz ? moveOf(d.fen, d.list[d.i].best) : null, ar: Arrow[] = d.arrows ?? [], tints: Tint[] = d.hint && b ? [toTint({ sq: b.from, tone: 'green' })] : []
-  bd.set({ fen: d.fen, last: d.prev, mark: d.state === 'right' ? 'Right' : d.state === 'wrong' ? 'Wrong' : null, arrows: d.hint > 1 && b ? [{ from: b.from, to: b.to, tone: 'green' }] : ar, tints, movable: d.state === 'ask' && !over ? d.you : null })
+  bd.set({ fen: d.fen, last: d.prev, mark: d.state === 'right' ? 'Right' : d.state === 'wrong' ? 'Wrong' : null, arrows: d.hint > 1 && b ? [{ from: b.from, to: b.to, tone: 'green' }] : ar, tints, movable: !over && (d.state === 'ask' || d.state === 'wait' && !puz) ? d.you : null })
   evalBar(d.ev, over); players();
   put('.strip', `<span></span><div style="text-align:center;color:var(--t2);font-weight:600">${puz ? `${d.i + 1} of ${n}<div style="display:flex;gap:6px;justify-content:center;margin-top:9px">${d.list.map((_, i) => `<i style="width:${i === d.i ? 20 : 8}px;height:8px;border-radius:4px;background:${i < d.i || (i === d.i && d.state === 'right') ? 'var(--g)' : i === d.i ? 'var(--ink)' : 'var(--raise)'};transition:.25s"></i>`).join('')}</div>` : `${d.you === 'w' ? 'You are White' : 'You are Black'}${d.line.length ? ` · ${Math.ceil(d.line.length / 2)} move${d.line.length > 2 ? 's' : ''}` : ''}`}</div><span></span>`)
   const lastP = d.i === n - 1
@@ -468,33 +475,33 @@ function drillMove(a: string, b: string, p?: string) {
   const d = D!; let m: Move; try { m = new Chess(d.fen).move({ from: a, to: b, promotion: p ?? 'q' }) } catch { return } tick(m); d.arrows = []
   if (d.kind === 'opening') {
     const o = O?.detectOpening([m.after])?.opening.name, had = O && new Chess(d.fen).moves({ verbose: true }).filter(x => O!.detectOpening([x.after]))
-    if (!o) { d.state = 'wrong'; const h = had?.[0]; d.prev = m; d.fen = m.after; d.head = `${san(m, true)} leaves the book`; d.mk = 'Wrong'; d.say = [h ? `Theory continues with ${had!.slice(0, 3).map(x => x.san).join(' or ')}. Try again!` : 'That\'s the end of the line here. Well done!']; render(); setTimeout(() => { if (D === d && d.state === 'wrong') { d.fen = m.before; d.prev = d.line[d.line.length - 1] ?? null; d.state = 'ask'; d.head = ''; d.mk = null; render() } }, 1900); return }
+    if (!o) { d.state = 'wrong'; const h = had?.[0]; d.prev = m; d.fen = m.after; d.head = `${san(m, true)} leaves the book`; d.mk = 'Wrong'; d.say = [h ? `Theory continues with ${had!.slice(0, 3).map(x => x.san).join(' or ')}.` : `No book move is left after ${d.line.length} half-moves.`]; render(); setTimeout(() => { if (D === d && d.state === 'wrong') { d.fen = m.before; d.prev = d.line[d.line.length - 1] ?? null; d.state = 'ask'; d.head = ''; d.mk = null; render() } }, 1900); return }
     d.fen = m.after; d.prev = m; d.line.push(m); d.head = `${san(m, true)} is a book move`; d.mk = 'Book'; d.say = [`${o}.`]; d.state = 'wait'; render(); reply(); return
   }
   if (d.kind === 'endgame') { d.fen = m.after; d.prev = m; d.line.push(m); d.state = 'wait'; d.head = ''; d.mk = null; const before = d.ev; d.say = ['Let me think…']; render(); void endReply(m, before); return }
   const z = d.list[d.i], ok = m.san === z.best || m.san.endsWith('#'); d.fen = m.after; d.prev = m
-  const right = (t: Tok[], best: boolean) => { d.state = 'right'; if (d.hint < 2) d.solved++; d.head = `${san(m, true)} is ${best ? 'correct!' : 'good too!'}`; d.mk = 'Right'; d.say = t; sound('right'); render() }
-  if (ok) { const f = facts(m, G!.moves[z.ply - 1])[0]; right(f && f.kind !== 'improve' ? f.ing[0] : ['That\'s the move Stockfish likes most. Nicely spotted!'], true); return }
+  const right = (t: Tok[], best: boolean) => { d.state = 'right'; if (d.hint < 2) d.solved++; d.head = `${san(m, true)} is ${best ? 'right' : 'good too'}`; d.mk = 'Right'; d.say = t; sound('right'); render() }
+  if (ok) { right(facts(m, G!.moves[z.ply - 1])[0].ing[0], true); return }
   d.state = 'wait'; d.head = `${san(m, true)}`; d.say = ['Let me check that…']; render()
   void look(m.after).then(e => {
     if (D !== d || d.state !== 'wait') return; d.ev = e ?? d.ev; const s = d.you === 'w' ? 1 : -1, loss = winPct(s * ev100(R!.evals[z.ply])) - winPct(s * ev100(e))
-    if (e && loss <= 2) { right([`Stockfish slightly prefers ${z.best}, but this works just as well.`], false); return }
-    d.state = 'wrong'; d.head = `${san(m, true)} isn't it`; d.mk = 'Wrong'; sound('wrong'); const r = e && moveOf(m.after, e.bestMoveSan); d.arrows = r ? [{ from: r.from, to: r.to, tone: 'red' }] : []; d.say = [m.san === z.played ? 'That\'s what happened in the game. Look for something stronger!' : r ? `The reply ${r.san} is a problem. Give it another try!` : 'Give it another try!']; render()
+    if (e && loss <= 2) { right([`${z.best} was the other way. Both leave you equally well off.`], false); return }
+    d.state = 'wrong'; d.head = `${san(m, true)} isn't it`; d.mk = 'Wrong'; sound('wrong'); const r = e && moveOf(m.after, e.bestMoveSan); d.arrows = r ? [{ from: r.from, to: r.to, tone: 'red' }] : []; d.say = [`${m.san === z.played ? 'You played this in the game. ' : ''}${r ? (f => (f.kind !== 'improve' ? `${r.san} would ${f.to}.` : `${r.san} is a good answer to it.`))(facts(r, m)[0]) : `It gives up ${Math.round(loss)}% in winning chances.`}`]; render()
   })
 }
 function reply() { const d = D!; if (new Chess(d.fen).turn() === d.you) return; if (d.kind === 'endgame') { d.state = 'wait'; render(); void endReply(null, d.ev); return }
   d.state = 'wait'; const at = d.fen; setTimeout(() => {
     if (D !== d || d.fen !== at || !O) return; const g = G!.moves[d.line.length], c = new Chess(at), l = c.moves({ verbose: true }).filter(x => O!.detectOpening([x.after]))
     const same = d.line.every((x, i) => x.san === G!.moves[i]?.san), m = same && g && l.some(x => x.san === g.san) ? l.find(x => x.san === g.san)! : l[Math.floor(Math.random() * l.length)]
-    if (!m) { d.state = 'done'; d.head = 'Well done!'; d.mk = 'Right'; d.say = [`You know ${Math.ceil(d.line.length / 2)} moves of theory here. That's where the book ends.`]; render(); return }
+    if (!m) { d.state = 'done'; d.head = 'End of the book'; d.mk = 'Right'; d.say = [`You know ${Math.ceil(d.line.length / 2)} moves of theory here. That's where the book ends.`]; render(); return }
     tick(m); d.fen = m.after; d.prev = m; d.line.push(m); const more = new Chess(d.fen).moves({ verbose: true }).some(x => O!.detectOpening([x.after]))
-    if (more) { d.state = 'ask'; d.head = `${san(m, true)} is a book move`; d.mk = 'Book'; d.say = [`${O.detectOpening([m.after])!.opening.name}. Your turn!`] } else { d.state = 'done'; d.head = 'Well done!'; d.mk = 'Right'; d.say = [`That's all of the known theory in the ${O.detectOpening([m.after])!.opening.name}.`] }
-    render() }, 650) }
+    if (more) { d.state = 'ask'; d.head = `${san(m, true)} is a book move`; d.mk = 'Book'; d.say = [`${O.detectOpening([m.after])!.opening.name}.`] } else { d.state = 'done'; d.head = 'End of the book'; d.mk = 'Right'; d.say = [`That's all of the known theory in the ${O.detectOpening([m.after])!.opening.name}.`] }
+    render() }, 450) }
 async function endReply(mine: Move | null, before: EvalResult | null) {
-  const d = D!, at = d.fen, fin = () => { const o = gameOver(d.fen); if (!o) return false; d.state = 'done'; const won = o === (d.you === 'w' ? '1-0' : '0-1'); d.head = o === '½-½' ? 'Draw' : won ? 'You won!' : 'Checkmate'; d.mk = won ? 'Right' : null; d.say = [won ? 'Excellent technique. You turned it into a full point!' : o === '½-½' ? 'A draw. Sometimes that\'s a great result!' : 'I got you this time. Press Restart to try again.']; if (won) { ; confetti() } render(); return true }
+  const d = D!, at = d.fen, fin = () => { const o = gameOver(d.fen); if (!o) return false; d.state = 'done'; const won = o === (d.you === 'w' ? '1-0' : '0-1'); d.head = o === '½-½' ? 'Draw' : won ? 'You won!' : 'Checkmate'; d.mk = won ? 'Right' : null; d.say = [won ? `Won in ${Math.ceil(d.line.length / 2)} moves from the position in your game.` : o === '½-½' ? `Drawn after ${Math.ceil(d.line.length / 2)} moves.` : `It took me ${Math.ceil(d.line.length / 2)} moves. Restart goes back to the same position.`]; if (won) { ; confetti() } render(); return true }
   if (fin()) return
   const l = await live.ask(at, { depth: 16, pv: 1, ms: 900 }); if (D !== d || d.fen !== at || !l[0]?.san[0]) return
-  const e = toEval(l); let txt: Tok[] = ['Your turn.'], cls: Cls | null = null
+  const e = toEval(l); let txt: Tok[] = [], cls: Cls | null = null
   if (mine && before && e) { cls = grade(mine, before, e, false); const t = talk({ m: mine, cls, before, after: e, best: moveOf(mine.before, before.bestMoveSan), ply: 60 + d.line.length, seed: d.line.length, you: d.you, tried: true }); txt = t.toks }
   const m = new Chess(at).move(l[0].san[0]); tick(m); d.fen = m.after; d.prev = m; d.line.push(m); d.ev = e; if (fin()) return
   d.head = mine && cls ? `${san(mine, true)} ${headline(cls, cls === 'Best')}` : ''; d.mk = cls; d.say = txt; d.state = 'ask'; render()
@@ -542,7 +549,7 @@ const ACT: Record<string, () => void> = {
   dhint: () => { D!.hint++; render() }, dsolve: () => { const d = D!, z = d.list[d.i], m = moveOf(z.fen, z.best)!; Object.assign(d, { fen: m.after, prev: m, state: 'shown', head: `${san(m, true)} is best`, mk: 'Best', say: facts(m, G!.moves[z.ply - 1])[0].ing[0], hint: 0, arrows: [] }); tick(m); render() },
   dagain: () => { loadPuz(D!.i); render() }, dnext: () => { const d = D!; if (d.i < d.list.length - 1) { loadPuz(d.i + 1); render() } else { const n = d.solved; if (n === d.list.length) { confetti() } toast(`${n} of ${d.list.length} solved`); ACT.back() } },
   dhint2: () => { const d = D!; if (d.kind === 'opening') { const l = new Chess(d.fen).moves({ verbose: true }).filter(x => O!.detectOpening([x.after])).slice(0, 3); d.arrows = l.map(m => ({ from: m.from, to: m.to, tone: 'green' })); render(); return } const at = d.fen; void look(at).then(e => { const m = e && moveOf(at, e.bestMoveSan); if (m && D === d && d.fen === at) { d.arrows = [{ from: m.from, to: m.to, tone: 'green' }]; render() } }) },
-  dundo: () => { const d = D!, k = new Chess(d.fen).turn() === d.you ? 2 : 1; d.line.splice(-k); const l = d.line[d.line.length - 1]; d.fen = l?.after ?? d.start; d.prev = l ?? null; Object.assign(d, { state: 'ask', head: '', mk: null, say: ['Take another try from here.'], arrows: [] }); live.stop(); render(); if (new Chess(d.fen).turn() !== d.you) reply() },
+  dundo: () => { const d = D!, k = new Chess(d.fen).turn() === d.you ? 2 : 1; d.line.splice(-k); const l = d.line[d.line.length - 1]; d.fen = l?.after ?? d.start; d.prev = l ?? null; Object.assign(d, { state: 'ask', head: '', mk: null, say: [l ? `Back to the position after ${l.san}.` : 'Back to the start.'], arrows: [] }); live.stop(); render(); if (new Chess(d.fen).turn() !== d.you) reply() },
   drestart: () => { live.stop(); startDrill(D!.kind) }, dend: () => ACT.back(),
 }
 function click(e: Event) {

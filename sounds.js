@@ -42,11 +42,11 @@ catch { /* not supported */ } }
 // and not give it back, sometimes while still reporting it as running. So the output is disposable:
 // it is replaced whenever it looks dead, and on the first tap after a quiet spell or an app switch.
 const IDLE = 10000;
-let used = 0, born = 0, stale = false;
+let used = 0, born = 0, stale = false, due = null, shaky = false;
 function renew() {
     const old = ac;
     ac = null;
-    stale = false;
+    stale = shaky = false;
     if (old)
         void old.close().catch(() => { });
     channel(Look.L.silent ? 'playback' : 'ambient');
@@ -79,8 +79,15 @@ function wake() {
             if (ac.state !== 'running')
                 void ac.resume().catch(() => { });
         } // one tap fires more than once
-        else if (!ac || stale || ac.state !== 'running' || performance.now() - used > IDLE)
+        else if (!ac || shaky)
             renew();
+        else if (!due && (stale || ac.state !== 'running' || performance.now() - used > IDLE))
+            // Opening the output can hold the page up for a moment, so the move is drawn first. A timer this
+            // short still counts as part of the tap. If iOS disagrees, the next tap opens it at once.
+            due = new Promise(ok => setTimeout(() => {
+                due = null; try { renew(); } catch { shaky = true; } ok();
+                setTimeout(() => { shaky = !!ac && ac.state !== 'running'; }, 400);
+            }, 40));
     }
     catch { /* no sound */ }
 }
@@ -92,6 +99,7 @@ async function play(n) {
     try {
         load();
         await ready;
+        if (due) await due;
         let b;
         { let k = n; while (k && !pack.has(k)) k = ELSE[k]; b = k && pack.get(k); }
         if (!b && n !== 'right' && n !== 'wrong' && n !== 'start') b = await clips.get(n === 'capture' ? n : n === 'check' || n === 'end' ? 'check' : `move${(turn++ % 3) + 1}`);

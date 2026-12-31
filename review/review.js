@@ -124,61 +124,61 @@ a.prototype.format = function(e) {
 };
 function s(i, o) {
 	o = o === void 0 ? {} : o;
-	var s = {}, c = o.grammarSource, l = { pgn: bt }, u = bt, d = "[", f = "\"", p = "]", m = ".", h = "O-O-O", g = "O-O", _ = "0-0-0", v = "0-0", y = "$", b = "{", x = "}", ee = ";", te = "(", ne = ")", S = "1-0", re = "0-1", ie = "1/2-1/2", ae = "*", oe = /^[a-zA-Z]/, se = /^[^"]/, ce = /^[0-9]/, le = /^[.]/, ue = /^[a-zA-Z1-8\-=]/, de = /^[+#]/, fe = /^[!?]/, pe = /^[^}]/, me = /^[^\r\n]/, he = /^[ \t\r\n]/, ge = gt("tag pair"), _e = pt("[", !1), ve = pt("\"", !1), ye = pt("]", !1), be = gt("tag name"), C = mt([["a", "z"], ["A", "Z"]], !1, !1), xe = gt("tag value"), Se = mt(["\""], !0, !1), Ce = gt("move number"), we = mt([["0", "9"]], !1, !1), Te = pt(".", !1), Ee = mt(["."], !1, !1), w = gt("standard algebraic notation"), De = pt("O-O-O", !1), T = pt("O-O", !1), Oe = pt("0-0-0", !1), ke = pt("0-0", !1), E = mt([
+	var s = {}, c = o.grammarSource, l = { pgn: xt }, u = xt, d = "[", f = "\"", p = "]", m = ".", h = "O-O-O", g = "O-O", _ = "0-0-0", v = "0-0", y = "$", b = "{", x = "}", S = ";", ee = "(", te = ")", C = "1-0", ne = "0-1", re = "1/2-1/2", ie = "*", ae = /^[a-zA-Z]/, oe = /^[^"]/, se = /^[0-9]/, ce = /^[.]/, le = /^[a-zA-Z1-8\-=]/, ue = /^[+#]/, de = /^[!?]/, fe = /^[^}]/, pe = /^[^\r\n]/, me = /^[ \t\r\n]/, he = _t("tag pair"), ge = mt("[", !1), _e = mt("\"", !1), ve = mt("]", !1), ye = _t("tag name"), be = ht([["a", "z"], ["A", "Z"]], !1, !1), xe = _t("tag value"), Se = ht(["\""], !0, !1), Ce = _t("move number"), we = ht([["0", "9"]], !1, !1), Te = mt(".", !1), Ee = ht(["."], !1, !1), w = _t("standard algebraic notation"), De = mt("O-O-O", !1), Oe = mt("O-O", !1), ke = mt("0-0-0", !1), Ae = mt("0-0", !1), T = ht([
 		["a", "z"],
 		["A", "Z"],
 		["1", "8"],
 		"-",
 		"="
-	], !1, !1), Ae = mt(["+", "#"], !1, !1), je = gt("suffix annotation"), Me = mt(["!", "?"], !1, !1), Ne = gt("NAG"), Pe = pt("$", !1), Fe = gt("brace comment"), Ie = pt("{", !1), Le = mt(["}"], !0, !1), Re = pt("}", !1), ze = gt("rest of line comment"), Be = pt(";", !1), Ve = mt(["\r", "\n"], !0, !1), He = gt("variation"), Ue = pt("(", !1), We = pt(")", !1), Ge = gt("game termination marker"), Ke = pt("1-0", !1), qe = pt("0-1", !1), Je = pt("1/2-1/2", !1), Ye = pt("*", !1), Xe = gt("whitespace"), Ze = mt([
+	], !1, !1), je = ht(["+", "#"], !1, !1), Me = _t("suffix annotation"), Ne = ht(["!", "?"], !1, !1), Pe = _t("NAG"), Fe = mt("$", !1), Ie = _t("brace comment"), Le = mt("{", !1), Re = ht(["}"], !0, !1), ze = mt("}", !1), Be = _t("rest of line comment"), Ve = mt(";", !1), He = ht(["\r", "\n"], !0, !1), Ue = _t("variation"), We = mt("(", !1), Ge = mt(")", !1), Ke = _t("game termination marker"), qe = mt("1-0", !1), Je = mt("0-1", !1), Ye = mt("1/2-1/2", !1), Xe = mt("*", !1), Ze = _t("whitespace"), Qe = ht([
 		" ",
 		"	",
 		"\r",
 		"\n"
-	], !1, !1), Qe = function(e, t) {
+	], !1, !1), $e = function(e, t) {
 		return r(e, t);
-	}, $e = function(e) {
+	}, et = function(e) {
 		return Object.fromEntries(e);
-	}, et = function(e, t) {
-		return [e, t];
 	}, tt = function(e, t) {
+		return [e, t];
+	}, nt = function(e, t) {
 		return {
 			root: e,
 			marker: t
 		};
-	}, nt = function(t, r) {
+	}, rt = function(t, r) {
 		return n(e(t), ...r.flat());
-	}, rt = function(e, n, r, i, a) {
+	}, it = function(e, n, r, i, a) {
 		return t(e, n, r, i, a);
-	}, it = function(e) {
-		return e;
 	}, at = function(e) {
-		return e.replace(/[\r\n]+/g, " ");
-	}, ot = function(e) {
-		return e.trim();
-	}, st = function(e) {
 		return e;
-	}, ct = function(e, t) {
+	}, ot = function(e) {
+		return e.replace(/[\r\n]+/g, " ");
+	}, st = function(e) {
+		return e.trim();
+	}, ct = function(e) {
+		return e;
+	}, lt = function(e, t) {
 		return {
 			result: e,
 			comment: t
 		};
-	}, D = o.peg$currPos | 0, lt = [{
+	}, E = o.peg$currPos | 0, ut = [{
 		line: 1,
 		column: 1
-	}], ut = D, dt = o.peg$maxFailExpected || [], O = o.peg$silentFails | 0, ft;
+	}], dt = E, ft = o.peg$maxFailExpected || [], D = o.peg$silentFails | 0, pt;
 	if (o.startRule) {
 		if (!(o.startRule in l)) throw Error("Can't start parsing from rule \"" + o.startRule + "\".");
 		u = l[o.startRule];
 	}
-	function pt(e, t) {
+	function mt(e, t) {
 		return {
 			type: "literal",
 			text: e,
 			ignoreCase: t
 		};
 	}
-	function mt(e, t, n) {
+	function ht(e, t, n) {
 		return {
 			type: "class",
 			parts: e,
@@ -186,28 +186,28 @@ function s(i, o) {
 			ignoreCase: n
 		};
 	}
-	function ht() {
+	function gt() {
 		return { type: "end" };
 	}
-	function gt(e) {
+	function _t(e) {
 		return {
 			type: "other",
 			description: e
 		};
 	}
-	function _t(e) {
-		var t = lt[e], n;
+	function vt(e) {
+		var t = ut[e], n;
 		if (t) return t;
-		if (e >= lt.length) n = lt.length - 1;
-		else for (n = e; !lt[--n];);
-		for (t = lt[n], t = {
+		if (e >= ut.length) n = ut.length - 1;
+		else for (n = e; !ut[--n];);
+		for (t = ut[n], t = {
 			line: t.line,
 			column: t.column
 		}; n < e;) i.charCodeAt(n) === 10 ? (t.line++, t.column = 1) : t.column++, n++;
-		return lt[e] = t, t;
+		return ut[e] = t, t;
 	}
-	function vt(e, t, n) {
-		var r = _t(e), i = _t(t);
+	function yt(e, t, n) {
+		var r = vt(e), i = vt(t);
 		return {
 			source: c,
 			start: {
@@ -222,132 +222,132 @@ function s(i, o) {
 			}
 		};
 	}
-	function k(e) {
-		D < ut || (D > ut && (ut = D, dt = []), dt.push(e));
+	function O(e) {
+		E < dt || (E > dt && (dt = E, ft = []), ft.push(e));
 	}
-	function yt(e, t, n) {
+	function bt(e, t, n) {
 		return new a(a.buildMessage(e, t), e, t, n);
 	}
-	function bt() {
-		var e = D;
-		return e = Qe(xt(), Tt()), e;
-	}
 	function xt() {
-		for (var e = D, t = [], n = St(); n !== s;) t.push(n), n = St();
-		return n = It(), e = $e(t), e;
+		var e = E;
+		return e = $e(St(), Et()), e;
 	}
 	function St() {
-		var e, t, n, r, a, o, c;
-		return O++, e = D, It(), i.charCodeAt(D) === 91 ? (t = d, D++) : (t = s, O === 0 && k(_e)), t === s ? (D = e, e = s) : (It(), n = Ct(), n === s ? (D = e, e = s) : (It(), i.charCodeAt(D) === 34 ? (r = f, D++) : (r = s, O === 0 && k(ve)), r === s ? (D = e, e = s) : (a = wt(), i.charCodeAt(D) === 34 ? (o = f, D++) : (o = s, O === 0 && k(ve)), o === s ? (D = e, e = s) : (It(), i.charCodeAt(D) === 93 ? (c = p, D++) : (c = s, O === 0 && k(ye)), c === s ? (D = e, e = s) : e = et(n, a))))), O--, e === s && O === 0 && k(ge), e;
+		for (var e = E, t = [], n = Ct(); n !== s;) t.push(n), n = Ct();
+		return n = Pt(), e = et(t), e;
 	}
 	function Ct() {
-		var e, t, n;
-		if (O++, e = D, t = [], n = i.charAt(D), oe.test(n) ? D++ : (n = s, O === 0 && k(C)), n !== s) for (; n !== s;) t.push(n), n = i.charAt(D), oe.test(n) ? D++ : (n = s, O === 0 && k(C));
-		else t = s;
-		return e = t === s ? t : i.substring(e, D), O--, e === s && (t = s, O === 0 && k(be)), e;
+		var e, t, n, r, a, o, c;
+		return D++, e = E, Pt(), i.charCodeAt(E) === 91 ? (t = d, E++) : (t = s, D === 0 && O(ge)), t === s ? (E = e, e = s) : (Pt(), n = wt(), n === s ? (E = e, e = s) : (Pt(), i.charCodeAt(E) === 34 ? (r = f, E++) : (r = s, D === 0 && O(_e)), r === s ? (E = e, e = s) : (a = Tt(), i.charCodeAt(E) === 34 ? (o = f, E++) : (o = s, D === 0 && O(_e)), o === s ? (E = e, e = s) : (Pt(), i.charCodeAt(E) === 93 ? (c = p, E++) : (c = s, D === 0 && O(ve)), c === s ? (E = e, e = s) : e = tt(n, a))))), D--, e === s && D === 0 && O(he), e;
 	}
 	function wt() {
 		var e, t, n;
-		for (O++, e = D, t = [], n = i.charAt(D), se.test(n) ? D++ : (n = s, O === 0 && k(Se)); n !== s;) t.push(n), n = i.charAt(D), se.test(n) ? D++ : (n = s, O === 0 && k(Se));
-		return e = i.substring(e, D), O--, t = s, O === 0 && k(xe), e;
+		if (D++, e = E, t = [], n = i.charAt(E), ae.test(n) ? E++ : (n = s, D === 0 && O(be)), n !== s) for (; n !== s;) t.push(n), n = i.charAt(E), ae.test(n) ? E++ : (n = s, D === 0 && O(be));
+		else t = s;
+		return e = t === s ? t : i.substring(e, E), D--, e === s && (t = s, D === 0 && O(ye)), e;
 	}
 	function Tt() {
-		var e = D, t = Et(), n;
-		return It(), n = Ft(), n === s && (n = null), It(), e = tt(t, n), e;
+		var e, t, n;
+		for (D++, e = E, t = [], n = i.charAt(E), oe.test(n) ? E++ : (n = s, D === 0 && O(Se)); n !== s;) t.push(n), n = i.charAt(E), oe.test(n) ? E++ : (n = s, D === 0 && O(Se));
+		return e = i.substring(e, E), D--, t = s, D === 0 && O(xe), e;
 	}
 	function Et() {
-		var e = D, t = jt(), n, r;
-		for (t === s && (t = null), n = [], r = Dt(); r !== s;) n.push(r), r = Dt();
-		return e = nt(t, n), e;
+		var e = E, t = Dt(), n;
+		return Pt(), n = Nt(), n === s && (n = null), Pt(), e = nt(t, n), e;
 	}
 	function Dt() {
-		var e = D, t, n, r, i, a, o, c;
-		if (It(), A(), It(), t = Ot(), t !== s) {
-			for (n = kt(), n === s && (n = null), r = [], i = At(); i !== s;) r.push(i), i = At();
-			for (i = It(), a = jt(), a === s && (a = null), o = [], c = Pt(); c !== s;) o.push(c), c = Pt();
-			e = rt(t, n, r, a, o);
-		} else D = e, e = s;
+		var e = E, t = At(), n, r;
+		for (t === s && (t = null), n = [], r = Ot(); r !== s;) n.push(r), r = Ot();
+		return e = rt(t, n), e;
+	}
+	function Ot() {
+		var e = E, t, n, r, i, a, o, c;
+		if (Pt(), k(), Pt(), t = A(), t !== s) {
+			for (n = kt(), n === s && (n = null), r = [], i = j(); i !== s;) r.push(i), i = j();
+			for (i = Pt(), a = At(), a === s && (a = null), o = [], c = Mt(); c !== s;) o.push(c), c = Mt();
+			e = it(t, n, r, a, o);
+		} else E = e, e = s;
 		return e;
 	}
-	function A() {
+	function k() {
 		var e, t, n, r, a, o;
-		for (O++, e = D, t = [], n = i.charAt(D), ce.test(n) ? D++ : (n = s, O === 0 && k(we)); n !== s;) t.push(n), n = i.charAt(D), ce.test(n) ? D++ : (n = s, O === 0 && k(we));
-		if (i.charCodeAt(D) === 46 ? (n = m, D++) : (n = s, O === 0 && k(Te)), n !== s) {
-			for (r = It(), a = [], o = i.charAt(D), le.test(o) ? D++ : (o = s, O === 0 && k(Ee)); o !== s;) a.push(o), o = i.charAt(D), le.test(o) ? D++ : (o = s, O === 0 && k(Ee));
+		for (D++, e = E, t = [], n = i.charAt(E), se.test(n) ? E++ : (n = s, D === 0 && O(we)); n !== s;) t.push(n), n = i.charAt(E), se.test(n) ? E++ : (n = s, D === 0 && O(we));
+		if (i.charCodeAt(E) === 46 ? (n = m, E++) : (n = s, D === 0 && O(Te)), n !== s) {
+			for (r = Pt(), a = [], o = i.charAt(E), ce.test(o) ? E++ : (o = s, D === 0 && O(Ee)); o !== s;) a.push(o), o = i.charAt(E), ce.test(o) ? E++ : (o = s, D === 0 && O(Ee));
 			t = [
 				t,
 				n,
 				r,
 				a
 			], e = t;
-		} else D = e, e = s;
-		return O--, e === s && (t = s, O === 0 && k(Ce)), e;
+		} else E = e, e = s;
+		return D--, e === s && (t = s, D === 0 && O(Ce)), e;
 	}
-	function Ot() {
+	function A() {
 		var e, t, n, r, a, o;
-		if (O++, e = D, t = D, i.substr(D, 5) === h ? (n = h, D += 5) : (n = s, O === 0 && k(De)), n === s && (i.substr(D, 3) === g ? (n = g, D += 3) : (n = s, O === 0 && k(T)), n === s && (i.substr(D, 5) === _ ? (n = _, D += 5) : (n = s, O === 0 && k(Oe)), n === s && (i.substr(D, 3) === v ? (n = v, D += 3) : (n = s, O === 0 && k(ke)), n === s)))) if (n = D, r = i.charAt(D), oe.test(r) ? D++ : (r = s, O === 0 && k(C)), r !== s) {
-			if (a = [], o = i.charAt(D), ue.test(o) ? D++ : (o = s, O === 0 && k(E)), o !== s) for (; o !== s;) a.push(o), o = i.charAt(D), ue.test(o) ? D++ : (o = s, O === 0 && k(E));
+		if (D++, e = E, t = E, i.substr(E, 5) === h ? (n = h, E += 5) : (n = s, D === 0 && O(De)), n === s && (i.substr(E, 3) === g ? (n = g, E += 3) : (n = s, D === 0 && O(Oe)), n === s && (i.substr(E, 5) === _ ? (n = _, E += 5) : (n = s, D === 0 && O(ke)), n === s && (i.substr(E, 3) === v ? (n = v, E += 3) : (n = s, D === 0 && O(Ae)), n === s)))) if (n = E, r = i.charAt(E), ae.test(r) ? E++ : (r = s, D === 0 && O(be)), r !== s) {
+			if (a = [], o = i.charAt(E), le.test(o) ? E++ : (o = s, D === 0 && O(T)), o !== s) for (; o !== s;) a.push(o), o = i.charAt(E), le.test(o) ? E++ : (o = s, D === 0 && O(T));
 			else a = s;
-			a === s ? (D = n, n = s) : (r = [r, a], n = r);
-		} else D = n, n = s;
-		return n === s ? (D = t, t = s) : (r = i.charAt(D), de.test(r) ? D++ : (r = s, O === 0 && k(Ae)), r === s && (r = null), n = [n, r], t = n), e = t === s ? t : i.substring(e, D), O--, e === s && (t = s, O === 0 && k(w)), e;
+			a === s ? (E = n, n = s) : (r = [r, a], n = r);
+		} else E = n, n = s;
+		return n === s ? (E = t, t = s) : (r = i.charAt(E), ue.test(r) ? E++ : (r = s, D === 0 && O(je)), r === s && (r = null), n = [n, r], t = n), e = t === s ? t : i.substring(e, E), D--, e === s && (t = s, D === 0 && O(w)), e;
 	}
 	function kt() {
 		var e, t, n;
-		for (O++, e = D, t = [], n = i.charAt(D), fe.test(n) ? D++ : (n = s, O === 0 && k(Me)); n !== s;) t.push(n), t.length >= 2 ? n = s : (n = i.charAt(D), fe.test(n) ? D++ : (n = s, O === 0 && k(Me)));
-		return t.length < 1 ? (D = e, e = s) : e = t, O--, e === s && (t = s, O === 0 && k(je)), e;
+		for (D++, e = E, t = [], n = i.charAt(E), de.test(n) ? E++ : (n = s, D === 0 && O(Ne)); n !== s;) t.push(n), t.length >= 2 ? n = s : (n = i.charAt(E), de.test(n) ? E++ : (n = s, D === 0 && O(Ne)));
+		return t.length < 1 ? (E = e, e = s) : e = t, D--, e === s && (t = s, D === 0 && O(Me)), e;
+	}
+	function j() {
+		var e, t, n, r, a;
+		if (D++, e = E, Pt(), i.charCodeAt(E) === 36 ? (t = y, E++) : (t = s, D === 0 && O(Fe)), t !== s) {
+			if (n = E, r = [], a = i.charAt(E), se.test(a) ? E++ : (a = s, D === 0 && O(we)), a !== s) for (; a !== s;) r.push(a), a = i.charAt(E), se.test(a) ? E++ : (a = s, D === 0 && O(we));
+			else r = s;
+			n = r === s ? r : i.substring(n, E), n === s ? (E = e, e = s) : e = at(n);
+		} else E = e, e = s;
+		return D--, e === s && D === 0 && O(Pe), e;
 	}
 	function At() {
+		var e = M();
+		return e === s && (e = jt()), e;
+	}
+	function M() {
 		var e, t, n, r, a;
-		if (O++, e = D, It(), i.charCodeAt(D) === 36 ? (t = y, D++) : (t = s, O === 0 && k(Pe)), t !== s) {
-			if (n = D, r = [], a = i.charAt(D), ce.test(a) ? D++ : (a = s, O === 0 && k(we)), a !== s) for (; a !== s;) r.push(a), a = i.charAt(D), ce.test(a) ? D++ : (a = s, O === 0 && k(we));
-			else r = s;
-			n = r === s ? r : i.substring(n, D), n === s ? (D = e, e = s) : e = it(n);
-		} else D = e, e = s;
-		return O--, e === s && O === 0 && k(Ne), e;
+		if (D++, e = E, i.charCodeAt(E) === 123 ? (t = b, E++) : (t = s, D === 0 && O(Le)), t !== s) {
+			for (n = E, r = [], a = i.charAt(E), fe.test(a) ? E++ : (a = s, D === 0 && O(Re)); a !== s;) r.push(a), a = i.charAt(E), fe.test(a) ? E++ : (a = s, D === 0 && O(Re));
+			n = i.substring(n, E), i.charCodeAt(E) === 125 ? (r = x, E++) : (r = s, D === 0 && O(ze)), r === s ? (E = e, e = s) : e = ot(n);
+		} else E = e, e = s;
+		return D--, e === s && (t = s, D === 0 && O(Ie)), e;
 	}
 	function jt() {
-		var e = Mt();
-		return e === s && (e = Nt()), e;
+		var e, t, n, r, a;
+		if (D++, e = E, i.charCodeAt(E) === 59 ? (t = S, E++) : (t = s, D === 0 && O(Ve)), t !== s) {
+			for (n = E, r = [], a = i.charAt(E), pe.test(a) ? E++ : (a = s, D === 0 && O(He)); a !== s;) r.push(a), a = i.charAt(E), pe.test(a) ? E++ : (a = s, D === 0 && O(He));
+			n = i.substring(n, E), e = st(n);
+		} else E = e, e = s;
+		return D--, e === s && (t = s, D === 0 && O(Be)), e;
 	}
 	function Mt() {
-		var e, t, n, r, a;
-		if (O++, e = D, i.charCodeAt(D) === 123 ? (t = b, D++) : (t = s, O === 0 && k(Ie)), t !== s) {
-			for (n = D, r = [], a = i.charAt(D), pe.test(a) ? D++ : (a = s, O === 0 && k(Le)); a !== s;) r.push(a), a = i.charAt(D), pe.test(a) ? D++ : (a = s, O === 0 && k(Le));
-			n = i.substring(n, D), i.charCodeAt(D) === 125 ? (r = x, D++) : (r = s, O === 0 && k(Re)), r === s ? (D = e, e = s) : e = at(n);
-		} else D = e, e = s;
-		return O--, e === s && (t = s, O === 0 && k(Fe)), e;
+		var e, t, n, r;
+		return D++, e = E, Pt(), i.charCodeAt(E) === 40 ? (t = ee, E++) : (t = s, D === 0 && O(We)), t === s ? (E = e, e = s) : (n = Dt(), n === s ? (E = e, e = s) : (Pt(), i.charCodeAt(E) === 41 ? (r = te, E++) : (r = s, D === 0 && O(Ge)), r === s ? (E = e, e = s) : e = ct(n))), D--, e === s && D === 0 && O(Ue), e;
 	}
 	function Nt() {
-		var e, t, n, r, a;
-		if (O++, e = D, i.charCodeAt(D) === 59 ? (t = ee, D++) : (t = s, O === 0 && k(Be)), t !== s) {
-			for (n = D, r = [], a = i.charAt(D), me.test(a) ? D++ : (a = s, O === 0 && k(Ve)); a !== s;) r.push(a), a = i.charAt(D), me.test(a) ? D++ : (a = s, O === 0 && k(Ve));
-			n = i.substring(n, D), e = ot(n);
-		} else D = e, e = s;
-		return O--, e === s && (t = s, O === 0 && k(ze)), e;
+		var e, t, n;
+		return D++, e = E, i.substr(E, 3) === C ? (t = C, E += 3) : (t = s, D === 0 && O(qe)), t === s && (i.substr(E, 3) === ne ? (t = ne, E += 3) : (t = s, D === 0 && O(Je)), t === s && (i.substr(E, 7) === re ? (t = re, E += 7) : (t = s, D === 0 && O(Ye)), t === s && (i.charCodeAt(E) === 42 ? (t = ie, E++) : (t = s, D === 0 && O(Xe))))), t === s ? (E = e, e = s) : (Pt(), n = At(), n === s && (n = null), e = lt(t, n)), D--, e === s && (t = s, D === 0 && O(Ke)), e;
 	}
 	function Pt() {
-		var e, t, n, r;
-		return O++, e = D, It(), i.charCodeAt(D) === 40 ? (t = te, D++) : (t = s, O === 0 && k(Ue)), t === s ? (D = e, e = s) : (n = Et(), n === s ? (D = e, e = s) : (It(), i.charCodeAt(D) === 41 ? (r = ne, D++) : (r = s, O === 0 && k(We)), r === s ? (D = e, e = s) : e = st(n))), O--, e === s && O === 0 && k(He), e;
-	}
-	function Ft() {
-		var e, t, n;
-		return O++, e = D, i.substr(D, 3) === S ? (t = S, D += 3) : (t = s, O === 0 && k(Ke)), t === s && (i.substr(D, 3) === re ? (t = re, D += 3) : (t = s, O === 0 && k(qe)), t === s && (i.substr(D, 7) === ie ? (t = ie, D += 7) : (t = s, O === 0 && k(Je)), t === s && (i.charCodeAt(D) === 42 ? (t = ae, D++) : (t = s, O === 0 && k(Ye))))), t === s ? (D = e, e = s) : (It(), n = jt(), n === s && (n = null), e = ct(t, n)), O--, e === s && (t = s, O === 0 && k(Ge)), e;
-	}
-	function It() {
 		var e, t;
-		for (O++, e = [], t = i.charAt(D), he.test(t) ? D++ : (t = s, O === 0 && k(Ze)); t !== s;) e.push(t), t = i.charAt(D), he.test(t) ? D++ : (t = s, O === 0 && k(Ze));
-		return O--, t = s, O === 0 && k(Xe), e;
+		for (D++, e = [], t = i.charAt(E), me.test(t) ? E++ : (t = s, D === 0 && O(Qe)); t !== s;) e.push(t), t = i.charAt(E), me.test(t) ? E++ : (t = s, D === 0 && O(Qe));
+		return D--, t = s, D === 0 && O(Ze), e;
 	}
-	if (ft = u(), o.peg$library) return {
-		peg$result: ft,
-		peg$currPos: D,
+	if (pt = u(), o.peg$library) return {
+		peg$result: pt,
+		peg$currPos: E,
 		peg$FAILED: s,
-		peg$maxFailExpected: dt,
-		peg$maxFailPos: ut
+		peg$maxFailExpected: ft,
+		peg$maxFailPos: dt
 	};
-	if (ft !== s && D === i.length) return ft;
-	throw ft !== s && D < i.length && k(ht()), yt(dt, ut < i.length ? i.charAt(ut) : null, ut < i.length ? vt(ut, ut + 1) : vt(ut, ut));
+	if (pt !== s && E === i.length) return pt;
+	throw pt !== s && E < i.length && O(gt()), bt(ft, dt < i.length ? i.charAt(dt) : null, dt < i.length ? yt(dt, dt + 1) : yt(dt, dt));
 }
 var c = 18446744073709551615n;
 function l(e, t) {
@@ -375,7 +375,7 @@ var f = d(214711438343225530594246349426526445598n), p = Array.from({ length: 2 
 	before;
 	after;
 	constructor(e, t) {
-		let { color: n, piece: r, from: i, to: a, flags: o, captured: s, promotion: c } = t, l = C(i), u = C(a);
+		let { color: n, piece: r, from: i, to: a, flags: o, captured: s, promotion: c } = t, l = be(i), u = be(a);
 		this.color = n, this.piece = r, this.from = l, this.to = u, this.san = e._moveToSan(t, e._moves({ legal: !0 })), this.lan = l + u, this.before = e.fen(), e._makeMove(t), this.after = e.fen(), e._undoMove(), this.flags = "";
 		for (let e in x) x[e] & o && (this.flags += b[e]);
 		s && (this.captured = s), c && (this.promotion = c, this.lan += c);
@@ -416,7 +416,7 @@ var f = d(214711438343225530594246349426526445598n), p = Array.from({ length: 2 
 	KSIDE_CASTLE: 32,
 	QSIDE_CASTLE: 64,
 	NULL_MOVE: 128
-}, ee = {
+}, S = {
 	Event: "?",
 	Site: "?",
 	Date: "????.??.??",
@@ -424,7 +424,7 @@ var f = d(214711438343225530594246349426526445598n), p = Array.from({ length: 2 
 	White: "?",
 	Black: "?",
 	Result: "*"
-}, te = {
+}, ee = {
 	WhiteTitle: null,
 	BlackTitle: null,
 	WhiteElo: null,
@@ -455,10 +455,10 @@ var f = d(214711438343225530594246349426526445598n), p = Array.from({ length: 2 
 	Annotator: null,
 	Mode: null,
 	PlyCount: null
-}, ne = {
-	...ee,
-	...te
-}, S = {
+}, te = {
+	...S,
+	...ee
+}, C = {
 	a8: 0,
 	b8: 1,
 	c8: 2,
@@ -523,7 +523,7 @@ var f = d(214711438343225530594246349426526445598n), p = Array.from({ length: 2 
 	f1: 117,
 	g1: 118,
 	h1: 119
-}, re = {
+}, ne = {
 	b: [
 		16,
 		32,
@@ -536,7 +536,7 @@ var f = d(214711438343225530594246349426526445598n), p = Array.from({ length: 2 
 		-17,
 		-15
 	]
-}, ie = {
+}, re = {
 	n: [
 		-18,
 		-33,
@@ -579,7 +579,7 @@ var f = d(214711438343225530594246349426526445598n), p = Array.from({ length: 2 
 		15,
 		-1
 	]
-}, ae = [
+}, ie = [
 	20,
 	0,
 	0,
@@ -819,7 +819,7 @@ var f = d(214711438343225530594246349426526445598n), p = Array.from({ length: 2 
 	0,
 	0,
 	20
-], oe = [
+], ae = [
 	17,
 	0,
 	0,
@@ -1059,51 +1059,51 @@ var f = d(214711438343225530594246349426526445598n), p = Array.from({ length: 2 
 	0,
 	0,
 	-17
-], se = {
+], oe = {
 	p: 1,
 	n: 2,
 	b: 4,
 	r: 8,
 	q: 16,
 	k: 32
-}, ce = "pnbrqkPNBRQK", le = [
+}, se = "pnbrqkPNBRQK", ce = [
 	"n",
 	"b",
 	"r",
 	"q"
-], ue = 7, de = 6, fe = 1, pe = 0, me = {
+], le = 7, ue = 6, de = 1, fe = 0, pe = {
 	k: x.KSIDE_CASTLE,
 	q: x.QSIDE_CASTLE
-}, he = {
+}, me = {
 	w: [{
-		square: S.a1,
+		square: C.a1,
 		flag: x.QSIDE_CASTLE
 	}, {
-		square: S.h1,
+		square: C.h1,
 		flag: x.KSIDE_CASTLE
 	}],
 	b: [{
-		square: S.a8,
+		square: C.a8,
 		flag: x.QSIDE_CASTLE
 	}, {
-		square: S.h8,
+		square: C.h8,
 		flag: x.KSIDE_CASTLE
 	}]
-}, ge = {
-	b: fe,
-	w: de
-}, _e = "--";
-function ve(e) {
+}, he = {
+	b: de,
+	w: ue
+}, ge = "--";
+function _e(e) {
 	return e >> 4;
 }
-function ye(e) {
+function ve(e) {
 	return e & 15;
 }
-function be(e) {
+function ye(e) {
 	return "0123456789".indexOf(e) !== -1;
 }
-function C(e) {
-	let t = ye(e), n = ve(e);
+function be(e) {
+	let t = ve(e), n = _e(e);
 	return "abcdefgh".substring(t, t + 1) + "87654321".substring(n, n + 1);
 }
 function xe(e) {
@@ -1144,7 +1144,7 @@ function Se(e) {
 	};
 	for (let e = 0; e < i.length; e++) {
 		let t = 0, n = !1;
-		for (let r = 0; r < i[e].length; r++) if (be(i[e][r])) {
+		for (let r = 0; r < i[e].length; r++) if (ye(i[e][r])) {
 			if (n) return {
 				ok: !1,
 				error: "Invalid FEN: piece data is invalid (consecutive number)"
@@ -1191,14 +1191,14 @@ function Ce(e, t) {
 	let n = e.from, r = e.to, i = e.piece, a = 0, o = 0, s = 0;
 	for (let e = 0, c = t.length; e < c; e++) {
 		let c = t[e].from, l = t[e].to;
-		i === t[e].piece && n !== c && r === l && (a++, ve(n) === ve(c) && o++, ye(n) === ye(c) && s++);
+		i === t[e].piece && n !== c && r === l && (a++, _e(n) === _e(c) && o++, ve(n) === ve(c) && s++);
 	}
-	return a > 0 ? o > 0 && s > 0 ? C(n) : s > 0 ? C(n).charAt(1) : C(n).charAt(0) : "";
+	return a > 0 ? o > 0 && s > 0 ? be(n) : s > 0 ? be(n).charAt(1) : be(n).charAt(0) : "";
 }
 function we(e, t, n, r, i, a = void 0, o = x.NORMAL) {
-	let s = ve(r);
-	if (i === "p" && (s === ue || s === pe)) for (let s = 0; s < le.length; s++) {
-		let c = le[s];
+	let s = _e(r);
+	if (i === "p" && (s === le || s === fe)) for (let s = 0; s < ce.length; s++) {
+		let c = ce[s];
 		e.push({
 			color: t,
 			from: n,
@@ -1254,7 +1254,7 @@ var w = class {
 		}, this._turn = "w", this._castling = {
 			w: 0,
 			b: 0
-		}, this._epSquare = y, this._halfMoves = 0, this._moveNumber = 1, this._history = [], this._comments = {}, this._header = e ? this._header : { ...ne }, this._hash = this._computeHash(), this._positionCount = /* @__PURE__ */ new Map(), this._header.SetUp = null, this._header.FEN = null;
+		}, this._epSquare = y, this._halfMoves = 0, this._moveNumber = 1, this._history = [], this._comments = {}, this._header = e ? this._header : { ...te }, this._hash = this._computeHash(), this._positionCount = /* @__PURE__ */ new Map(), this._header.SetUp = null, this._header.FEN = null;
 	}
 	load(e, { skipValidation: t = !1, preserveHeaders: n = !1 } = {}) {
 		let r = e.split(/\s+/);
@@ -1272,31 +1272,31 @@ var w = class {
 		for (let e = 0; e < i.length; e++) {
 			let t = i.charAt(e);
 			if (t === "/") a += 8;
-			else if (be(t)) a += parseInt(t, 10);
+			else if (ye(t)) a += parseInt(t, 10);
 			else {
 				let e = t < "a" ? "w" : "b";
 				this._put({
 					type: t.toLowerCase(),
 					color: e
-				}, C(a)), a++;
+				}, be(a)), a++;
 			}
 		}
-		this._turn = r[1], r[2].indexOf("K") > -1 && (this._castling.w |= x.KSIDE_CASTLE), r[2].indexOf("Q") > -1 && (this._castling.w |= x.QSIDE_CASTLE), r[2].indexOf("k") > -1 && (this._castling.b |= x.KSIDE_CASTLE), r[2].indexOf("q") > -1 && (this._castling.b |= x.QSIDE_CASTLE), this._epSquare = r[3] === "-" ? y : S[r[3]], this._halfMoves = parseInt(r[4], 10), this._moveNumber = parseInt(r[5], 10), this._hash = this._computeHash(), this._updateSetup(e), this._incPositionCount();
+		this._turn = r[1], r[2].indexOf("K") > -1 && (this._castling.w |= x.KSIDE_CASTLE), r[2].indexOf("Q") > -1 && (this._castling.w |= x.QSIDE_CASTLE), r[2].indexOf("k") > -1 && (this._castling.b |= x.KSIDE_CASTLE), r[2].indexOf("q") > -1 && (this._castling.b |= x.QSIDE_CASTLE), this._epSquare = r[3] === "-" ? y : C[r[3]], this._halfMoves = parseInt(r[4], 10), this._moveNumber = parseInt(r[5], 10), this._hash = this._computeHash(), this._updateSetup(e), this._incPositionCount();
 	}
 	fen({ forceEnpassantSquare: e = !1 } = {}) {
 		let t = 0, n = "";
-		for (let e = S.a8; e <= S.h1; e++) {
+		for (let e = C.a8; e <= C.h1; e++) {
 			if (this._board[e]) {
 				t > 0 && (n += t, t = 0);
 				let { color: r, type: i } = this._board[e];
 				n += r === "w" ? i.toUpperCase() : i.toLowerCase();
 			} else t++;
-			e + 1 & 136 && (t > 0 && (n += t), e !== S.h1 && (n += "/"), t = 0, e += 8);
+			e + 1 & 136 && (t > 0 && (n += t), e !== C.h1 && (n += "/"), t = 0, e += 8);
 		}
 		let r = "";
 		this._castling.w & x.KSIDE_CASTLE && (r += "K"), this._castling.w & x.QSIDE_CASTLE && (r += "Q"), this._castling.b & x.KSIDE_CASTLE && (r += "k"), this._castling.b & x.QSIDE_CASTLE && (r += "q"), r ||= "-";
 		let i = "-";
-		if (this._epSquare !== y) if (e) i = C(this._epSquare);
+		if (this._epSquare !== y) if (e) i = be(this._epSquare);
 		else {
 			let e = this._epSquare + (this._turn === "w" ? 16 : -16), t = [e + 1, e - 1];
 			for (let e of t) {
@@ -1313,7 +1313,7 @@ var w = class {
 					});
 					let n = !this._isKingAttacked(t);
 					if (this._undoMove(), n) {
-						i = C(this._epSquare);
+						i = be(this._epSquare);
 						break;
 					}
 				}
@@ -1351,7 +1351,7 @@ var w = class {
 	}
 	_computeHash() {
 		let e = 0n;
-		for (let t = S.a8; t <= S.h1; t++) {
+		for (let t = C.a8; t <= C.h1; t++) {
 			if (t & 136) {
 				t += 7;
 				continue;
@@ -1367,16 +1367,16 @@ var w = class {
 		this.load(_);
 	}
 	get(e) {
-		return this._board[S[e]];
+		return this._board[C[e]];
 	}
 	findPiece(e) {
 		let t = [];
-		for (let n = S.a8; n <= S.h1; n++) {
+		for (let n = C.a8; n <= C.h1; n++) {
 			if (n & 136) {
 				n += 7;
 				continue;
 			}
-			!this._board[n] || this._board[n]?.color !== e.color || this._board[n].color === e.color && this._board[n].type === e.type && t.push(C(n));
+			!this._board[n] || this._board[n]?.color !== e.color || this._board[n].color === e.color && this._board[n].type === e.type && t.push(be(n));
 		}
 		return t;
 	}
@@ -1390,8 +1390,8 @@ var w = class {
 		this._hash ^= this._pieceKey(e), this._board[e] = t, this._hash ^= this._pieceKey(e);
 	}
 	_put({ type: e, color: t }, n) {
-		if (ce.indexOf(e.toLowerCase()) === -1 || !(n in S)) return !1;
-		let r = S[n];
+		if (se.indexOf(e.toLowerCase()) === -1 || !(n in C)) return !1;
+		let r = C[n];
 		if (e == "k" && !(this._kings[t] == y || this._kings[t] == r)) return !1;
 		let i = this._board[r];
 		return i && i.type === "k" && (this._kings[i.color] = y), this._set(r, {
@@ -1404,12 +1404,12 @@ var w = class {
 	}
 	remove(e) {
 		let t = this.get(e);
-		return this._clear(S[e]), t && t.type === "k" && (this._kings[t.color] = y), this._updateCastlingRights(), this._updateEnPassantSquare(), this._updateSetup(this.fen()), t;
+		return this._clear(C[e]), t && t.type === "k" && (this._kings[t.color] = y), this._updateCastlingRights(), this._updateEnPassantSquare(), this._updateSetup(this.fen()), t;
 	}
 	_updateCastlingRights() {
 		this._hash ^= this._castlingKey();
-		let e = this._board[S.e1]?.type === "k" && this._board[S.e1]?.color === "w", t = this._board[S.e8]?.type === "k" && this._board[S.e8]?.color === "b";
-		(!e || this._board[S.a1]?.type !== "r" || this._board[S.a1]?.color !== "w") && (this._castling.w &= -65), (!e || this._board[S.h1]?.type !== "r" || this._board[S.h1]?.color !== "w") && (this._castling.w &= -33), (!t || this._board[S.a8]?.type !== "r" || this._board[S.a8]?.color !== "b") && (this._castling.b &= -65), (!t || this._board[S.h8]?.type !== "r" || this._board[S.h8]?.color !== "b") && (this._castling.b &= -33), this._hash ^= this._castlingKey();
+		let e = this._board[C.e1]?.type === "k" && this._board[C.e1]?.color === "w", t = this._board[C.e8]?.type === "k" && this._board[C.e8]?.color === "b";
+		(!e || this._board[C.a1]?.type !== "r" || this._board[C.a1]?.color !== "w") && (this._castling.w &= -65), (!e || this._board[C.h1]?.type !== "r" || this._board[C.h1]?.color !== "w") && (this._castling.w &= -33), (!t || this._board[C.a8]?.type !== "r" || this._board[C.a8]?.color !== "b") && (this._castling.b &= -65), (!t || this._board[C.h8]?.type !== "r" || this._board[C.h8]?.color !== "b") && (this._castling.b &= -33), this._hash ^= this._castlingKey();
 	}
 	_updateEnPassantSquare() {
 		if (this._epSquare === y) return;
@@ -1422,7 +1422,7 @@ var w = class {
 	}
 	_attacked(e, t, n) {
 		let r = [];
-		for (let i = S.a8; i <= S.h1; i++) {
+		for (let i = C.a8; i <= C.h1; i++) {
 			if (i & 136) {
 				i += 7;
 				continue;
@@ -1431,17 +1431,17 @@ var w = class {
 			let a = this._board[i], o = i - t;
 			if (o === 0) continue;
 			let s = o + 119;
-			if (ae[s] & se[a.type]) {
+			if (ie[s] & oe[a.type]) {
 				if (a.type === "p") {
-					if (o > 0 && a.color === "w" || o <= 0 && a.color === "b") if (n) r.push(C(i));
+					if (o > 0 && a.color === "w" || o <= 0 && a.color === "b") if (n) r.push(be(i));
 					else return !0;
 					continue;
 				}
 				if (a.type === "n" || a.type === "k") if (n) {
-					r.push(C(i));
+					r.push(be(i));
 					continue;
 				} else return !0;
-				let e = oe[s], c = i + e, l = !1;
+				let e = ae[s], c = i + e, l = !1;
 				for (; c !== t;) {
 					if (this._board[c] != null) {
 						l = !0;
@@ -1450,7 +1450,7 @@ var w = class {
 					c += e;
 				}
 				if (!l) if (n) {
-					r.push(C(i));
+					r.push(be(i));
 					continue;
 				} else return !0;
 			}
@@ -1458,7 +1458,7 @@ var w = class {
 		return n ? r : !1;
 	}
 	attackers(e, t) {
-		return t ? this._attacked(t, S[e], !0) : this._attacked(this._turn, S[e], !0);
+		return t ? this._attacked(t, C[e], !0) : this._attacked(this._turn, C[e], !0);
 	}
 	_isKingAttacked(e) {
 		let t = this._kings[e];
@@ -1468,7 +1468,7 @@ var w = class {
 		return this._hash.toString(16);
 	}
 	isAttacked(e, t) {
-		return this._attacked(t, S[e]);
+		return this._attacked(t, C[e]);
 	}
 	isCheck() {
 		return this._isKingAttacked(this._turn);
@@ -1491,7 +1491,7 @@ var w = class {
 			k: 0,
 			p: 0
 		}, t = [], n = 0, r = 0;
-		for (let i = S.a8; i <= S.h1; i++) {
+		for (let i = C.a8; i <= C.h1; i++) {
 			if (r = (r + 1) % 2, i & 136) {
 				i += 7;
 				continue;
@@ -1527,8 +1527,8 @@ var w = class {
 		return e ? r.map((e) => new v(this, e)) : r.map((e) => this._moveToSan(e, r));
 	}
 	_moves({ legal: e = !0, piece: t = void 0, square: n = void 0 } = {}) {
-		let r = n ? n.toLowerCase() : void 0, i = t?.toLowerCase(), a = [], o = this._turn, s = xe(o), c = S.a8, l = S.h1, u = !1;
-		if (r) if (r in S) c = l = S[r], u = !0;
+		let r = n ? n.toLowerCase() : void 0, i = t?.toLowerCase(), a = [], o = this._turn, s = xe(o), c = C.a8, l = C.h1, u = !1;
+		if (r) if (r in C) c = l = C[r], u = !0;
 		else return [];
 		for (let e = c; e <= l; e++) {
 			if (e & 136) {
@@ -1539,12 +1539,12 @@ var w = class {
 			let { type: t } = this._board[e], n;
 			if (t === "p") {
 				if (i && i !== t) continue;
-				n = e + re[o][0], this._board[n] || (we(a, o, e, n, "p"), n = e + re[o][1], ge[o] === ve(e) && !this._board[n] && we(a, o, e, n, "p", void 0, x.BIG_PAWN));
-				for (let t = 2; t < 4; t++) n = e + re[o][t], !(n & 136) && (this._board[n]?.color === s ? we(a, o, e, n, "p", this._board[n].type, x.CAPTURE) : n === this._epSquare && we(a, o, e, n, "p", "p", x.EP_CAPTURE));
+				n = e + ne[o][0], this._board[n] || (we(a, o, e, n, "p"), n = e + ne[o][1], he[o] === _e(e) && !this._board[n] && we(a, o, e, n, "p", void 0, x.BIG_PAWN));
+				for (let t = 2; t < 4; t++) n = e + ne[o][t], !(n & 136) && (this._board[n]?.color === s ? we(a, o, e, n, "p", this._board[n].type, x.CAPTURE) : n === this._epSquare && we(a, o, e, n, "p", "p", x.EP_CAPTURE));
 			} else {
 				if (i && i !== t) continue;
-				for (let r = 0, i = ie[t].length; r < i; r++) {
-					let i = ie[t][r];
+				for (let r = 0, i = re[t].length; r < i; r++) {
+					let i = re[t][r];
 					for (n = e; n += i, !(n & 136);) {
 						if (!this._board[n]) we(a, o, e, n, t);
 						else {
@@ -1575,10 +1575,10 @@ var w = class {
 	move(e, { strict: t = !1 } = {}) {
 		let n = null;
 		if (typeof e == "string") n = this._moveFromSan(e, t);
-		else if (e === null) n = this._moveFromSan(_e, t);
+		else if (e === null) n = this._moveFromSan(ge, t);
 		else if (typeof e == "object") {
 			let t = this._moves();
-			for (let r = 0, i = t.length; r < i; r++) if (e.from === C(t[r].from) && e.to === C(t[r].to) && (!("promotion" in t[r]) || e.promotion === t[r].promotion)) {
+			for (let r = 0, i = t.length; r < i; r++) if (e.from === be(t[r].from) && e.to === be(t[r].to) && (!("promotion" in t[r]) || e.promotion === t[r].promotion)) {
 				n = t[r];
 				break;
 			}
@@ -1628,14 +1628,14 @@ var w = class {
 			this._castling[t] = 0;
 		}
 		if (this._castling[t]) {
-			for (let n = 0, r = he[t].length; n < r; n++) if (e.from === he[t][n].square && this._castling[t] & he[t][n].flag) {
-				this._castling[t] ^= he[t][n].flag;
+			for (let n = 0, r = me[t].length; n < r; n++) if (e.from === me[t][n].square && this._castling[t] & me[t][n].flag) {
+				this._castling[t] ^= me[t][n].flag;
 				break;
 			}
 		}
 		if (this._castling[n]) {
-			for (let t = 0, r = he[n].length; t < r; t++) if (e.to === he[n][t].square && this._castling[n] & he[n][t].flag) {
-				this._castling[n] ^= he[n][t].flag;
+			for (let t = 0, r = me[n].length; t < r; t++) if (e.to === me[n][t].square && this._castling[n] & me[n][t].flag) {
+				this._castling[n] ^= me[n][t].flag;
 				break;
 			}
 		}
@@ -1731,10 +1731,10 @@ var w = class {
 		return this._header;
 	}
 	setHeader(e, t) {
-		return this._header[e] = t ?? ee[e] ?? null, this.getHeaders();
+		return this._header[e] = t ?? S[e] ?? null, this.getHeaders();
 	}
 	removeHeader(e) {
-		return e in this._header ? (this._header[e] = ee[e] || null, !0) : !1;
+		return e in this._header ? (this._header[e] = S[e] || null, !0) : !1;
 	}
 	getHeaders() {
 		let e = {};
@@ -1768,19 +1768,19 @@ var w = class {
 		let n = "";
 		if (e.flags & x.KSIDE_CASTLE) n = "O-O";
 		else if (e.flags & x.QSIDE_CASTLE) n = "O-O-O";
-		else if (e.flags & x.NULL_MOVE) return _e;
+		else if (e.flags & x.NULL_MOVE) return ge;
 		else {
 			if (e.piece !== "p") {
 				let r = Ce(e, t);
 				n += e.piece.toUpperCase() + r;
 			}
-			e.flags & (x.CAPTURE | x.EP_CAPTURE) && (e.piece === "p" && (n += C(e.from)[0]), n += "x"), n += C(e.to), e.promotion && (n += "=" + e.promotion.toUpperCase());
+			e.flags & (x.CAPTURE | x.EP_CAPTURE) && (e.piece === "p" && (n += be(e.from)[0]), n += "x"), n += be(e.to), e.promotion && (n += "=" + e.promotion.toUpperCase());
 		}
 		return this._makeMove(e), this.isCheck() && (this.isCheckmate() ? n += "#" : n += "+"), this._undoMove(), n;
 	}
 	_moveFromSan(e, t = !1) {
 		let n = Ee(e);
-		if (t || (n === "0-0" ? n = "O-O" : n === "0-0-0" && (n = "O-O-O")), n == _e) return {
+		if (t || (n === "0-0" ? n = "O-O" : n === "0-0-0" && (n = "O-O-O")), n == ge) return {
 			color: this._turn,
 			from: 0,
 			to: 0,
@@ -1800,17 +1800,17 @@ var w = class {
 		}), !c) return null;
 		for (let e = 0, t = i.length; e < t; e++) if (!s) {
 			if (n === Ee(this._moveToSan(i[e], i)).replace("x", "")) return i[e];
-		} else if ((!a || a.toLowerCase() == i[e].piece) && S[s] == i[e].from && S[c] == i[e].to && (!l || l.toLowerCase() == i[e].promotion)) return i[e];
+		} else if ((!a || a.toLowerCase() == i[e].piece) && C[s] == i[e].from && C[c] == i[e].to && (!l || l.toLowerCase() == i[e].promotion)) return i[e];
 		else if (u) {
-			let t = C(i[e].from);
-			if ((!a || a.toLowerCase() == i[e].piece) && S[c] == i[e].to && (s == t[0] || s == t[1]) && (!l || l.toLowerCase() == i[e].promotion)) return i[e];
+			let t = be(i[e].from);
+			if ((!a || a.toLowerCase() == i[e].piece) && C[c] == i[e].to && (s == t[0] || s == t[1]) && (!l || l.toLowerCase() == i[e].promotion)) return i[e];
 		}
 		return null;
 	}
 	ascii() {
 		let e = "   +------------------------+\n";
-		for (let t = S.a8; t <= S.h1; t++) {
-			if (ye(t) === 0 && (e += " " + "87654321"[ve(t)] + " |"), this._board[t]) {
+		for (let t = C.a8; t <= C.h1; t++) {
+			if (ve(t) === 0 && (e += " " + "87654321"[_e(t)] + " |"), this._board[t]) {
 				let n = this._board[t].type, r = this._board[t].color === "w" ? n.toUpperCase() : n.toLowerCase();
 				e += " " + r + " ";
 			} else e += " . ";
@@ -1831,17 +1831,17 @@ var w = class {
 	}
 	board() {
 		let e = [], t = [];
-		for (let n = S.a8; n <= S.h1; n++) this._board[n] == null ? t.push(null) : t.push({
-			square: C(n),
+		for (let n = C.a8; n <= C.h1; n++) this._board[n] == null ? t.push(null) : t.push({
+			square: be(n),
 			type: this._board[n].type,
 			color: this._board[n].color
 		}), n + 1 & 136 && (e.push(t), t = [], n += 8);
 		return e;
 	}
 	squareColor(e) {
-		if (e in S) {
-			let t = S[e];
-			return (ve(t) + ye(t)) % 2 == 0 ? "light" : "dark";
+		if (e in C) {
+			let t = C[e];
+			return (_e(t) + ve(t)) % 2 == 0 ? "light" : "dark";
 		}
 		return null;
 	}
@@ -1909,43 +1909,43 @@ var w = class {
 		});
 	}
 	setCastlingRights(e, t) {
-		for (let n of ["k", "q"]) t[n] !== void 0 && (t[n] ? this._castling[e] |= me[n] : this._castling[e] &= ~me[n]);
+		for (let n of ["k", "q"]) t[n] !== void 0 && (t[n] ? this._castling[e] |= pe[n] : this._castling[e] &= ~pe[n]);
 		this._updateCastlingRights();
 		let n = this.getCastlingRights(e);
 		return (t.k === void 0 || t.k === n.k) && (t.q === void 0 || t.q === n.q);
 	}
 	getCastlingRights(e) {
 		return {
-			k: (this._castling[e] & me.k) !== 0,
-			q: (this._castling[e] & me.q) !== 0
+			k: (this._castling[e] & pe.k) !== 0,
+			q: (this._castling[e] & pe.q) !== 0
 		};
 	}
 	moveNumber() {
 		return this._moveNumber;
 	}
-}, De = ".gr{z-index:200;color:var(--ink);background:var(--bgimg),var(--bg);font:400 15px/1.2 var(--font);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);flex-direction:column;animation:.34s cubic-bezier(.2,.8,.2,1) grin;display:flex;position:fixed;inset:0;overflow:hidden}.gr.bye{animation:.24s ease-in forwards grout}@keyframes grin{0%{transform:translateY(100%)}}@keyframes grout{to{transform:translateY(100%)}}.gr *{box-sizing:border-box;letter-spacing:normal;margin:0}.gr button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;min-height:0;box-shadow:none;background:0 0;border:0;border-radius:0;padding:0}.gr button:disabled{cursor:default}.gr button:focus-visible{outline:2px solid var(--g);outline-offset:2px}.gr svg{display:block}.gr [hidden]{display:none!important}.gr .bub{--fb:var(--bub)}.gr .fig{vertical-align:-.13em;width:1.02em;height:1.02em;margin-right:.02em;display:inline-block}.gr .mk{flex:none;width:24px;height:24px}.gr .hd{flex:none;grid-template-columns:104px 1fr 104px;align-items:center;height:44px;padding-top:0;display:grid;position:relative}.gr .hd h1{font:800 23.3px/1 var(--font);letter-spacing:.012em;text-align:center;white-space:nowrap;justify-content:center;align-items:center;gap:8px;display:flex}.gr .hd h1 svg{width:24px;height:24px;color:var(--mute)}.gr .hd button{width:48px;height:44px;color:var(--mute);place-items:center;display:grid}.gr .hd button svg{width:22px;height:22px}.gr .hd>button{margin-left:4px}.gr .hd h1{padding-top:3px}.gr .hd div{color:var(--t2);justify-content:flex-end;padding-right:15px;display:flex}.gr .hd div button{color:var(--t2);width:44px}.gr .hd div button svg{width:24px;height:24px}.gr .hd [data-a=lens] svg{width:27px;height:27px}.gr .chip32{font:700 11px/20px var(--font);background:var(--raise);color:var(--ink);border-radius:4px;align-self:center;padding:0 6px}.gr .ev{background:var(--evb);border-radius:2.5px;flex:none;height:20px;margin:8px 16px 0;position:relative;overflow:hidden}.gr .ev i{background:var(--evw);transform-origin:0;transition:transform .5s cubic-bezier(.3,.7,.3,1);position:absolute;inset:0}.gr .ev b{font:700 12.5px/20px var(--font);color:var(--evwt);letter-spacing:.02em;position:absolute;top:0;left:4.5px}.gr .ev.blk b{color:var(--evbt);left:auto;right:5px}.gr.flip .ev,.gr.flip .ev b{transform:scaleX(-1)}.gr .coach{z-index:3;pointer-events:none;flex:1 1 0;min-height:112px;transition:transform .25s;position:relative}.gr .face{width:var(--cw);pointer-events:auto;position:absolute;bottom:16px;left:16px}.gr .face svg{width:var(--cw);height:calc(var(--cw)*.968);display:block;overflow:visible}.gr .bub{left:calc(var(--cw) + 30px);background:var(--bub);min-height:64px;color:var(--bubt);font-family:var(--cfont);border-radius:max(var(--rad),6px);pointer-events:auto;touch-action:none;flex-direction:column;justify-content:safe center;padding:14px 16px;display:flex;position:absolute;bottom:16px;right:16px;overflow:visible;box-shadow:0 2px 6px #0005}.gr .bub>.bt{scrollbar-width:none;flex:0 auto;min-height:36px;overflow-y:auto}.gr .bub>.bh,.gr .bub>.bl,.gr .bub>.bopen{flex:none}.gr .noface .bub{left:16px}.gr .noface .face,.gr .noface .bub:before{display:none}.gr .bub:before{content:\"\";background:var(--bub);width:15px;height:26px;clip-path:path(\"M15 0C14 11 8 16 0 18c4 6 9 7.500 15 7.500z\");position:absolute;bottom:22px;left:-14px}.gr .bub.pop{animation:.22s cubic-bezier(.2,.9,.3,1.15) pop}@keyframes pop{0%{opacity:.3;transform-origin:0 100%;transform:scale(.94)}}.gr .bh{font-weight:700;font-size:calc(15.5px*var(--cs));align-items:center;gap:8px;margin:-4px 0 9px;line-height:20px;display:flex}.gr .bh span{flex:1;min-width:0}.gr .bh .fig{width:1.1em;height:1.1em}.gr .bh em{font:700 14px/25px var(--cfont);letter-spacing:.02em;background:var(--bub1);color:var(--bubt);border-radius:3px;flex:none;padding:0 8px}.gr .bh em.blk{color:#fff;background:#312e2b}.gr .bt{font-size:calc(15.5px*var(--cs));font-weight:500;line-height:1.27}.gr .bt.ch{line-height:1.45}.gr .bt .hi{cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:var(--bub1);box-shadow:0 1.5px 0 var(--bub2);font-weight:inherit;border-radius:3px;margin:0 1px;padding:2px 4px;line-height:1.2;display:inline}.gr .bt .hi.on{background:#ffe3a8;box-shadow:0 1.5px #d39b1d}.gr .bl{touch-action:pan-y;flex-wrap:wrap;align-items:baseline;gap:0 4px;max-height:92px;margin-top:12px;font-size:16.5px;line-height:28px;display:flex;overflow:auto}.gr .bl span{font-size:14.5px;font-weight:600}.gr .bl button{border-radius:3px;padding:0 1px;line-height:23px}.gr .bl button.on{background:var(--bub1);box-shadow:0 1.5px 0 var(--bub2)}.gr .bub.t1{padding:11px 14px}.gr .t1 .bh{margin:-1px 0 6px}.gr .t1 .bt.ch{line-height:1.32}.gr .t1 .bt .hi{padding:1px 4px}.gr .t1 .bl{margin-top:7px;font-size:15.5px;line-height:24px}.gr .t1 .bopen{display:none}.gr .t2 .bt,.gr .t2 .bt.ch{font-size:14px;line-height:1.24}.gr .t2 .bt .hi{padding:0 3px;line-height:16px}.gr .t3 .bl~*{display:none}.gr .bub.t3:has(.bl) .bt{display:none}.gr .t4 .bt,.gr .t4 .bt.ch{font-size:13px;line-height:15.5px}.gr .bub.t4{padding:8px 12px}.gr .t4 .bh{margin:0 0 4px;font-size:14px}.gr .t4 .bh .mk{width:20px;height:20px}.gr .t4 .bh em{font-size:13px;line-height:21px}.gr .bopen{background:var(--bub1);color:var(--bub3);text-align:left;border-radius:5px;margin-top:10px;padding:8px 10px;font-size:13px;line-height:17px}.gr .bopen u{color:var(--bubt);text-underline-offset:2px;font-weight:700;display:block}.gr .dots{gap:4px;padding:6px 0;display:inline-flex}.gr .dots i{background:var(--bub3);border-radius:50%;width:7px;height:7px;animation:1s infinite dot}.gr .dots i:nth-child(2){animation-delay:.15s}.gr .dots i:nth-child(3){animation-delay:.3s}@keyframes dot{30%{transform:translateY(-4px)}60%{transform:none}}.gr .time{color:var(--bub3);font-size:12.5px;font-weight:500}.gr .bdw{flex:none;justify-items:center;width:100%;display:grid}.gr .bd{width:min(100%,var(--bs,100vw));aspect-ratio:1;-webkit-user-select:none;user-select:none;position:relative;container-type:inline-size}.gr .grid{aspect-ratio:1;touch-action:none;background:var(--bdimg);grid-template-columns:repeat(8,minmax(0,1fr));display:grid;overflow:hidden}.gr .sq{background:var(--sqlt);cursor:default;aspect-ratio:1;-webkit-tap-highlight-color:transparent;border:0;border-radius:0;place-items:center;margin:0;padding:0;display:grid;position:relative}.gr .sq.d{background:var(--sqdk)}.gr .sq.can,.gr .sq.dot,.gr .sq.hit{cursor:pointer}.gr .sq:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;z-index:4}.gr .sq.last:after,.gr .sq.sel:after,.gr .sq.noted:after{content:\"\";background:var(--hl);z-index:1;position:absolute;inset:0}.gr .sq.sel:after{background:var(--hl2)}.gr .sq.noted:after{background:#eb6150cc}.gr .sq.chk{background:radial-gradient(circle,#ff6a48 0,#d4442c 38%,transparent 72%),var(--sqlt)}.gr .sq.d.chk{background:radial-gradient(circle,#ff6a48 0,#d4442c 38%,transparent 72%),var(--sqdk)}.gr .sq.dot:before{content:\"\";z-index:3;background:#00000024;border-radius:50%;width:32%;height:32%;animation:.14s ease-out bpop;position:absolute}.gr .sq.hit:before{content:\"\";z-index:3;border:1.1cqi solid #00000024;border-radius:50%;animation:.14s ease-out bpop;position:absolute;inset:4%}.gr .sq>b{opacity:.6;z-index:1;position:absolute;inset:0}.gr .pc{z-index:2;pointer-events:none;background:50%/contain no-repeat;width:100%;height:100%;transition:transform .12s ease-out,filter .12s;display:block;position:relative}.gr .sq.sel .pc{filter:drop-shadow(0 .6cqi .5cqi #00000059);transform:translateY(-4%)scale(1.08)}.gr .pc.lift{opacity:.25}.gr .co{font:700 2.2cqi/1 var(--font);z-index:2;pointer-events:none;color:var(--dk);position:absolute}.gr .sq.d .co{color:var(--lt)}.gr .co.r{top:4%;left:5%}.gr .co.f{bottom:4%;right:6%}.gr .ghost{z-index:50;pointer-events:none;filter:drop-shadow(0 6px 8px #00000059);position:fixed;transform:translate(-50%,-50%)scale(1.12)}.gr .ghost[hidden],.gr .badge[hidden]{display:none}.gr .arrows{pointer-events:none;z-index:5;width:100%;height:100%;position:absolute;inset:0}.gr .badge{z-index:7;aspect-ratio:1;pointer-events:none;width:6.6%;position:absolute}.gr .badge svg{filter:drop-shadow(0 2px 3px #00000059);width:100%;height:100%;display:block}.gr .badge.anim{animation:.28s cubic-bezier(.3,1.6,.5,1) bpop}.gr .promo{z-index:8;background:#140c0680;place-items:center;display:none;position:absolute;inset:0}.gr .promo.on{animation:.15s ease-out fin;display:grid}.gr .promo div{background:var(--panel);border-radius:12px;gap:8px;padding:10px;animation:.18s ease-out bzoom;display:flex;box-shadow:0 10px 30px #00000059}.gr .promo button{background:var(--lt);border-radius:8px;place-items:center;width:16cqi;height:16cqi;display:grid}.gr .promo button .pc{width:13cqi;height:13cqi}@keyframes bpop{0%{opacity:0;transform:scale(.5)}}@keyframes bzoom{0%{opacity:0;transform:scale(.85)}}@keyframes fin{0%{opacity:0}}.gr .strip{flex:none;grid-template-columns:48px 1fr 48px;align-items:center;height:92px;display:grid}.gr .strip>button{height:56px;color:var(--t2);place-items:center;display:grid}.gr .strip>button svg{width:22px;height:22px}.gr .strip>button:disabled{opacity:.35}.gr .st{white-space:nowrap;touch-action:pan-y;height:40px;position:relative;overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000);mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000)}.gr .st>div{will-change:transform;align-items:center;height:40px;transition:transform .25s ease-out;display:inline-flex}.gr .st span{color:var(--mute);margin:0 4px 0 18px;font-size:16px}.gr .st span:first-child{margin-left:0}.gr .mv{color:var(--ink);align-items:center;height:26px;font-size:16px;font-weight:600;display:inline-flex}.gr .mv .mk{width:16px;height:16px;margin:0 4px 0 9px}.gr .mv b{border-radius:3px;padding:2px 4px 3px;font-weight:600;line-height:20px}.gr .mv.on b{background:var(--hover);box-shadow:0 2px 0 var(--mute)}.gr .st .mv.var b{font-style:italic}.gr .acts{padding:0 16px max(22px,calc(env(safe-area-inset-bottom) + 4px)) 16px;flex:none;grid-template-columns:repeat(3,1fr) 118px;align-items:center;min-height:80px;display:grid}.gr .ab{height:56px;color:var(--t2);flex-direction:column;justify-content:center;align-items:center;gap:7px;font-size:13px;font-weight:600;display:flex}.gr .ab svg{width:22px;height:22px;color:var(--mute)}.gr .ab:disabled,.gr .ab:disabled svg{color:var(--dim)}.gr .go{border-radius:var(--rad);height:56px;font:800 21.5px/54px var(--font);color:var(--on);background:var(--go);box-shadow:var(--goS);width:100%}.gr button.go{border-radius:var(--rad);color:var(--on);background:var(--go);box-shadow:var(--goS);font:800 21.5px/54px var(--font)}.gr .go:active{filter:brightness(.92);transform:translateY(1px)}@media (hover:hover){.gr .go:hover{filter:brightness(1.07)}}.gr button.sec{border-radius:var(--rad);height:48px;font:700 16px/48px var(--font);background:var(--raise);box-shadow:var(--secS);justify-content:center;align-items:center;gap:9px;width:100%;display:flex}.gr button.sec svg{width:18px;height:18px;color:var(--t2)}.gr .pane{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;flex:1;min-height:0;padding:0 16px 18px;overflow-y:auto}.gr .pane::-webkit-scrollbar{display:none}.gr .pane .cr{min-height:max(78px,calc(var(--cw)*.968 + 8px));flex-direction:column;justify-content:flex-end;margin:4px -16px 16px;padding-top:21px;display:flex;position:relative}.gr .pane .cr .face{bottom:0}.gr .pane .cr .bub{margin:0 16px 0 calc(var(--cw) + 30px);touch-action:auto;position:relative;bottom:auto;left:auto;right:auto}.gr .pane .noface .bub{margin-left:16px}.gr .graph{background:var(--evb);touch-action:none;cursor:pointer;border-radius:4px;height:70px;position:relative;overflow:hidden}.gr .graph svg{width:100%;height:100%;overflow:visible}.gr .graph .gd{pointer-events:none;border-radius:50%;width:8px;height:8px;position:absolute;transform:translate(-50%,-50%)}.gr .graph .gl{pointer-events:none;background:#fff;width:2px;position:absolute;top:0;bottom:0;transform:translate(-50%)}.gr .graph.wipe{animation:.7s ease-out wipe}@keyframes wipe{0%{clip-path:inset(0 100% 0 0 round 4px)}to{clip-path:inset(0 round 4px)}}.gr .row{grid-template-columns:1fr 88px 31.5px 88px 15.5px;align-items:center;min-height:43px;font-size:14px;font-weight:600;display:grid}.gr .row>*{justify-self:center}.gr .row>:first-child{justify-self:start}.gr .row .n{font:800 21px/1 var(--font)}.gr .row.cl{grid-template-columns:1fr 88px 31.5px 88px 15.5px}.gr .row.cl .mk{width:24px;height:24px}.gr .who{align-items:end;min-height:92px;padding-top:0}.gr .who>:first-child{padding-bottom:28px}.gr .who div{justify-items:center;gap:7px;max-width:112px;font-size:14px;display:grid}.gr .who div span{text-overflow:ellipsis;white-space:nowrap;max-width:112px;overflow:hidden}.gr .av{background:var(--lt);border-radius:7px;place-items:center;width:75px;height:75px;display:grid;overflow:hidden}.gr .av.me{border:3px solid var(--g)}.gr .av i{background-repeat:no-repeat;background-size:contain;width:58px;height:58px}.gr .pill{font:800 21px/48px var(--font);text-align:center;color:#000;background:#fff;border-radius:5px;width:88px;height:48px}.gr .pill.b{color:#fff;background:#34312f;box-shadow:inset 0 0 0 1px #ffffff08}.gr .hr{background:var(--line);height:1px;margin:16px 0 8px}.gr .chev{width:100%;height:36px;color:var(--mute);place-items:center;display:grid}.gr .chev svg{width:20px;height:20px;transition:transform .25s}.gr .chev.up svg{transform:rotate(180deg)}.gr .fold{grid-template-rows:0fr;transition:grid-template-rows .28s;display:grid}.gr .fold>div{min-height:0;overflow:hidden}.gr .fold.op{grid-template-rows:1fr}.gr .foot{padding:16px 16px max(32px,calc(env(safe-area-inset-bottom) + 14px));background:var(--bg0);flex:none;gap:10px;display:grid}.gr .pg{background:var(--raise);border-radius:4px;height:8px;margin-top:14px;overflow:hidden}.gr .pg i{background:var(--g);transform-origin:0;border-radius:4px;width:100%;height:100%;transition:transform .3s;display:block}.gr .tk{gap:10px;margin-top:4px;display:grid}.gr .tc{background:var(--hover);border-radius:var(--rad);text-align:left;width:100%;padding:14px}.gr .tc h3{font:800 17px/1.2 var(--font);align-items:center;gap:10px;display:flex}.gr .tc h3 em{font:800 15px/1 var(--font);color:var(--t2);margin-left:auto}.gr .tc p{color:var(--t2);margin:8px 0 0;font-size:14px;line-height:19px}.gr .tb{grid-auto-columns:1fr;grid-auto-flow:column;gap:8px;margin-top:12px;display:grid}.gr button.sm{border-radius:var(--rs);height:38px;font:700 14px/38px var(--font);background:var(--raise);box-shadow:var(--secS);padding:0 10px}.gr button.sm.p{background:var(--go);color:var(--on);box-shadow:var(--goS)}.gr .ml{border-radius:7px;gap:1px;margin-top:10px;display:grid;overflow:hidden}.gr .ml button{background:var(--card);text-align:left;align-items:center;gap:10px;width:100%;padding:11px 12px;font-size:14.5px;font-weight:600;display:flex}.gr .ml button span{color:var(--t2);flex:1;font-size:13.5px;font-weight:400;line-height:17px}.gr .ml .mk{width:20px;height:20px}.gr .ml svg:last-child:not(.mk){width:13px;height:13px;color:var(--dim)}.gr .seg{background:var(--bg0);border-radius:7px;margin:0 0 12px;padding:3px;display:flex}.gr .seg button{height:34px;font:700 14px/1 var(--font);color:var(--mute);border-radius:5px;flex:1}.gr .seg button.on{background:var(--raise);color:var(--ink)}.gr .lines{flex:none;align-content:start;gap:6px;min-height:70px;padding:8px 16px 6px;display:grid}.gr .ln{white-space:nowrap;align-items:center;gap:8px;height:26px;font-size:15px;font-weight:500;display:flex;overflow:hidden}.gr .ln em{font:700 13px/25px var(--font);color:#312e2b;text-align:center;background:#fff;border-radius:3px;flex:none;min-width:56px;padding:0 6px}.gr .ln em.blk{color:#fff;background:#403d39}.gr .ln div{scrollbar-width:none;color:var(--t2);align-items:center;gap:5px;display:flex;overflow-x:auto}.gr .ln div::-webkit-scrollbar{display:none}.gr .ln span{color:var(--mute);margin-left:4px}.gr .oname{text-align:center;color:var(--t2);text-overflow:ellipsis;white-space:nowrap;flex:none;height:24px;padding:0 16px;font-size:13.5px;font-weight:600;line-height:22px;overflow:hidden}.gr .list{flex:1;min-height:70px;padding:0 16px;font-size:15px;font-weight:600;overflow-y:auto}.gr .lr{border-radius:4px;grid-template-columns:42px 1fr 1fr;align-items:center;min-height:35px;display:grid}.gr .lr.alt{background:var(--faint)}.gr .lr>span{color:var(--mute);padding-left:10px;font-weight:500}.gr .list .mv{font-size:15px}.gr .list .mv .mk{margin:0 5px 0 0}.gr .vr{border-left:1px solid var(--dim);color:var(--t2);flex-wrap:wrap;align-items:center;gap:3px 4px;margin-left:12px;padding:5px 8px 7px 14px;font-weight:500;display:flex}.gr .vr span{color:var(--mute);margin-left:4px;font-size:13px}.gr .vr .mv{color:var(--t2);font-size:14px;font-weight:500}.gr .tabs5{padding:8px 16px max(16px,calc(env(safe-area-inset-bottom) + 2px));background:var(--panel);flex:none;grid-template-columns:1fr 1fr 78px 1fr 1fr;align-items:center;gap:2px;display:grid}.gr .tabs5 .go{place-items:center;height:48px;display:grid}.gr .tabs5 .go svg{width:24px;height:24px;color:var(--ink)}.gr .tabs5 .ab{font-size:12px}.gr .ex{text-align:left;border-radius:4px;grid-template-columns:64px 1fr 48px;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 10px;font-size:14.5px;font-weight:600;display:grid}.gr .ex:nth-child(odd){background:var(--faint)}.gr .ex span{color:var(--t2);font-size:13px;font-weight:400}.gr .ex em{color:var(--mute);text-align:right;font-size:13px;font-style:normal}.gr .shade{z-index:20;background:#000a;justify-content:center;align-items:flex-end;animation:.2s fin;display:flex;position:absolute;inset:0}.gr .sheet{background:var(--panel);width:100%;max-height:92%;padding:0 16px max(28px,env(safe-area-inset-bottom));overscroll-behavior:contain;border-radius:12px 12px 0 0;animation:.28s cubic-bezier(.2,.8,.2,1) shup;position:relative;overflow:auto}.gr .sheet,.gr .list,.gr .bl{scrollbar-width:none}.gr .sheet:focus,.gr:focus{outline:none}.gr .sheet.full{height:calc(100% - 24px);max-height:none}@keyframes shup{0%{transform:translateY(100%)}}.gr .sheet>h2{height:64px;color:var(--ink);background:inherit;z-index:2;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;display:flex;position:sticky;top:0}.gr .sheet>h2.big{font:800 21px/1 var(--font);color:var(--ink)}.gr .sheet>h2 button{width:44px;height:44px;color:var(--t2);place-items:center;margin-right:-12px;display:grid}.gr .sheet>h2 svg{width:18px;height:18px}.gr .set{min-height:56px;color:var(--t2);text-align:left;justify-content:space-between;align-items:center;gap:12px;width:100%;font-size:16px;font-weight:600;display:flex;position:relative}.gr .set select{opacity:0;cursor:pointer;width:100%;height:100%;font-size:16px;position:absolute;inset:0}.gr .set em{color:var(--g);text-align:right;align-items:center;gap:6px;font-style:normal;display:flex}.gr .set em svg{flex:none;width:16px;height:16px}.gr .set:focus-within em{text-decoration:underline}.gr .tg{background:var(--raise);border-radius:16px;flex:none;width:51px;height:31px;transition:background .2s;position:relative}.gr .tg:after{content:\"\";background:#fff;border-radius:50%;width:27px;height:27px;transition:transform .2s;position:absolute;top:2px;left:2px;box-shadow:0 2px 4px #0005}.gr [aria-checked=true] .tg{background:var(--g)}.gr [aria-checked=true] .tg:after{transform:translate(20px)}.gr .opt{width:100%;min-height:54px;color:var(--ink);text-align:left;align-items:center;gap:14px;font-size:16px;font-weight:600;display:flex}.gr .opt svg{width:22px;height:22px;color:var(--mute);flex:none}.gr .coaches{grid-template-columns:1fr 1fr;gap:12px;display:grid}.gr .cc{background:var(--card);font:700 16px/1 var(--font);border:3px solid #0000;border-radius:10px;justify-items:center;gap:6px;padding:14px 10px;display:grid}.gr .cc.on{border-color:var(--g)}.gr .cc svg{width:84px;height:82px}.gr .cc span{font:400 12.5px/1.2 var(--font);color:var(--mute)}.gr .fld{background:var(--bg0);border:1px solid var(--raise);width:100%;color:var(--ink);font:400 16px/1.35 var(--font);-webkit-user-select:text;user-select:text;border-radius:7px;padding:12px}.gr .fld::placeholder{color:var(--mute)}.gr textarea.fld{resize:none;height:112px}.gr label.lb{color:var(--t2);margin:18px 0 8px;font-size:14px;font-weight:600;display:block}.gr .err{color:var(--err);margin-top:10px;font-size:14px;line-height:19px}.gr .gm{border-bottom:1px solid var(--line);text-align:left;align-items:center;gap:10px;width:100%;padding:11px 0;font-size:15px;font-weight:600;display:flex}.gr .gm span{flex:1;min-width:0;line-height:19px}.gr .gm small{color:var(--mute);font-size:13px;font-weight:400;display:block}.gr .gm i{width:22px;height:22px;font:800 14px/1 var(--font);background:var(--raise);border-radius:4px;place-items:center;display:grid}.gr .gm i.w{background:var(--g)}.gr .gm i.l{background:#fa412d}.gr .conf{z-index:40;pointer-events:none;width:9px;height:14px;position:absolute}.gr .toast{z-index:40;color:#312e2b;white-space:nowrap;background:#fff;border-radius:7px;padding:10px 16px;font-size:14px;font-weight:600;animation:.2s fin;position:absolute;bottom:150px;left:50%;transform:translate(-50%);box-shadow:0 4px 16px #0008}.gr .pb,.gr .nav,.gr .evv,.gr .deskg,.gr[data-v=sum] :is(.ev,.coach,.lines,.bdw,.strip,.oname,.list,.acts,.tabs5),.gr[data-v=rev] :is(.pane,.foot,.lines,.oname,.list,.tabs5),.gr[data-v=ana] :is(.pane,.foot,.coach,.strip,.acts),.gr[data-v=drill] :is(.pane,.foot,.lines,.oname,.list,.tabs5){display:none}.gr[data-v=ana] .ev{margin-top:0}@media (height<=700px) and (width<=899px){.gr{--bs:min(100vw,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 268px))}.gr .hd,.gr .hd button{height:40px}.gr .ev{margin-top:2px}.gr .strip,.gr .strip>button{height:42px}.gr .acts{min-height:54px;padding-bottom:max(6px,env(safe-area-inset-bottom))}.gr .go,.gr button.go{height:44px;line-height:42px}.gr .coach{min-height:106px}.gr .bub,.gr .face{bottom:8px}}@media (width>=900px),(orientation:landscape) and (height<=560px){.gr{background:var(--bg);--bs:min(calc(100dvh - 120px),calc(100vw - min(400px,42vw) - 90px));grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto auto;grid-template-columns:minmax(0,1fr) min(400px,42vw);animation:.25s fin;display:grid}.gr>*{background:var(--panel);grid-column:2}.gr .hd{background:var(--bg0);grid-row:1;height:52px;padding:0}.gr .hd h1{font-size:18px}.gr .hd button svg,.gr .hd div button svg{width:19px;height:19px}.gr .bdw{grid-area:1/1/-1;grid-template-columns:28px var(--bs);background:0 0;place-content:center;align-self:center;column-gap:8px;padding:0 18px;display:grid!important}.gr .bd{width:var(--bs);border-radius:4px;grid-column:2}.gr .ev{display:none!important}.gr .evv{background:var(--evb);border-radius:3px;grid-column:1;width:28px;display:block;position:relative;overflow:hidden}.gr .evv i{background:var(--evw);transform-origin:bottom;transition:transform .5s cubic-bezier(.3,.7,.3,1);position:absolute;inset:0}.gr .evv b{text-align:center;font:700 10px/1 var(--font);color:var(--evwt);position:absolute;bottom:5px;left:0;right:0}.gr .evv.blk b{color:var(--evbt);top:5px;bottom:auto}.gr.flip .evv,.gr.flip .evv b{transform:scaleY(-1)}.gr .pb{grid-column:2;align-items:center;gap:10px;height:46px;font-size:14px;font-weight:600;display:flex}.gr .pb .av{border-radius:4px;width:34px;height:34px}.gr .pb .av i{width:27px;height:27px}.gr .pb small{color:var(--mute);font-weight:400}.gr .pb .cap{color:var(--mute);align-items:center;height:16px;margin-top:2px;font-size:14px;display:flex}.gr .cap span{margin-right:3px;display:flex}.gr .cap i{background:50%/contain no-repeat;width:17px;height:17px}.gr .cap i+i{margin-left:-9px}.gr .pb .cap small{margin-left:8px;font-size:12px}.gr .pb .ck{font:700 20px/34px var(--font);background:var(--panel);color:var(--t2);border-radius:4px;margin-left:auto;padding:0 12px}.gr .pb .ck.on{color:#312e2b;background:#fff}.gr .coach{flex:none;grid-row:2;align-items:flex-end;min-height:140px;padding:22px 16px 6px;display:flex}.gr .coach .face,.gr .coach .bub{position:relative;bottom:auto;left:auto;right:auto}.gr .coach .bub{touch-action:auto;flex:1;justify-content:flex-start;min-height:78px}.gr .acts{grid-row:3;grid-template-columns:repeat(4,1fr);gap:6px;min-height:0;padding:8px 16px}.gr .ab{background:var(--hover);height:40px;box-shadow:var(--secS);border-radius:6px;flex-direction:row}.gr .ab svg{width:17px;height:17px}.gr .acts .go{height:40px;font-size:16px;line-height:38px}.gr .strip{display:none!important}.gr[data-v=rev] .list{grid-row:5;padding:4px 16px;display:block}.gr[data-v=ana] .list{grid-row:5}.gr .lines{grid-row:2;padding:12px 16px}.gr .oname{grid-row:3}.gr .lr{min-height:29px}.gr .list,.gr .list .mv{font-size:14px}.gr[data-v=rev] .deskg{grid-row:6;padding:8px 16px;display:block}.gr[data-v=rev] .nav{background:var(--bg0);grid-row:7;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px 16px 16px;display:grid}.gr .nav button{background:var(--hover);height:42px;box-shadow:var(--secS);color:var(--t2);border-radius:6px;place-items:center;display:grid}.gr .nav button svg{width:18px;height:18px}.gr .nav button:disabled{color:var(--dim)}.gr .pane{grid-row:2/-2;padding-top:4px}.gr .foot{grid-row:-2;padding:12px 16px 16px}.gr .tabs5{grid-row:7;padding:10px 12px}.gr .shade{background:#0009;grid-column:1/-1;align-items:center}.gr .sheet,.gr .sheet,.gr .list,.gr .bl{scrollbar-width:none}.gr .sheet:focus,.gr:focus{outline:none}.gr .sheet.full{border-radius:8px;width:460px;height:auto;max-height:82%;animation:.2s pop}.gr .toast,.gr .fly,.gr .conf{background:0 0}.gr .toast{background:#fff}}@media (orientation:landscape) and (height<=560px){.gr{--bs:min(calc(100dvh - 20px),50vw)}.gr .pb,.gr .deskg{display:none!important}.gr .coach{min-height:96px;padding:8px 10px 4px}.gr .hd,.gr .hd button{height:42px}.gr[data-v=rev] .nav{padding:4px 10px}.gr .nav button{height:34px}.gr .face,.gr .bub:before{display:none}}@media (prefers-reduced-motion:reduce){.gr,.gr *{transition-duration:10ms!important;animation-duration:10ms!important}}.gr .bt.more{padding-bottom:12px;-webkit-mask:linear-gradient(#000 calc(100% - 18px),#0000);mask:linear-gradient(#000 calc(100% - 18px),#0000)}@media (height<=700px) and (width<=899px){.gr[data-v=ana]{--bs:min(100vw,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 306px))}.gr .bub .bl{flex:0 auto;overflow-y:auto}}.gr .bub.t5:before{display:none}.gr .coach:has(.t5) .face{display:none}.gr .bub.t5{left:16px}.gr .av{color:#5c5955}.gr .av img{object-fit:cover;width:100%;height:100%}.gr .av svg{width:70%;height:70%}@media (width<=860px){.gr[data-l] .foot{padding:10px 16px calc(var(--navt) + 14px);background:0 0}.gr[data-l] .pane{-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),#0000);mask-image:linear-gradient(#000 calc(100% - 18px),#0000)}}", T = window.Look, Oe = window.Sounds, { COLOR: ke, IC: E, mark: Ae, fig: je } = T, Me = (e) => `background-image:var(--${e})`, Ne = {
+}, De = ".gr{z-index:200;color:var(--ink);background:var(--bgimg),var(--bg);font:400 15px/1.2 var(--font);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);flex-direction:column;animation:.34s cubic-bezier(.2,.8,.2,1) grin;display:flex;position:fixed;inset:0;overflow:hidden}.gr.bye{animation:.24s ease-in forwards grout}@keyframes grin{0%{transform:translateY(100%)}}@keyframes grout{to{transform:translateY(100%)}}.gr *{box-sizing:border-box;letter-spacing:normal;margin:0}.gr button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;min-height:0;box-shadow:none;background:0 0;border:0;border-radius:0;padding:0}.gr button:disabled{cursor:default}.gr button:focus-visible{outline:2px solid var(--g);outline-offset:2px}.gr svg{display:block}.gr [hidden]{display:none!important}.gr .bub{--fb:var(--bub)}.gr .fig{vertical-align:-.13em;width:1.02em;height:1.02em;margin-right:.02em;display:inline-block}.gr .mk{flex:none;width:24px;height:24px}.gr .hd{flex:none;grid-template-columns:104px 1fr 104px;align-items:center;height:44px;padding-top:0;display:grid;position:relative}.gr .hd h1{font:800 23.3px/1 var(--font);letter-spacing:.012em;text-align:center;white-space:nowrap;justify-content:center;align-items:center;gap:8px;display:flex}.gr .hd h1 svg{width:24px;height:24px;color:var(--mute)}.gr .hd button{width:48px;height:44px;color:var(--mute);place-items:center;display:grid}.gr .hd button svg{width:22px;height:22px}.gr .hd>button{margin-left:4px}.gr .hd h1{padding-top:3px}.gr .hd div{color:var(--t2);justify-content:flex-end;padding-right:15px;display:flex}.gr .hd div button{color:var(--t2);width:44px}.gr .hd div button svg{width:24px;height:24px}.gr .hd [data-a=lens] svg{width:27px;height:27px}.gr .chip32{font:700 11px/20px var(--font);background:var(--raise);color:var(--ink);border-radius:4px;align-self:center;padding:0 6px}.gr .ev{background:var(--evb);border-radius:2.5px;flex:none;height:20px;margin:8px 16px 0;position:relative;overflow:hidden}.gr .ev i{background:var(--evw);transform-origin:0;transition:transform .5s cubic-bezier(.3,.7,.3,1);position:absolute;inset:0}.gr .ev b{font:700 12.5px/20px var(--font);color:var(--evwt);letter-spacing:.02em;position:absolute;top:0;left:4.5px}.gr .ev.blk b{color:var(--evbt);left:auto;right:5px}.gr.flip .ev,.gr.flip .ev b{transform:scaleX(-1)}.gr .coach{z-index:3;pointer-events:none;flex:1 1 0;min-height:112px;transition:transform .25s;position:relative}.gr .face{width:var(--cw);pointer-events:auto;position:absolute;bottom:16px;left:16px}.gr .face svg{width:var(--cw);height:calc(var(--cw)*.968);display:block;overflow:visible}.gr .bub{left:calc(var(--cw) + 30px);background:var(--bub);min-height:64px;color:var(--bubt);font-family:var(--cfont);border-radius:max(var(--rad),6px);pointer-events:auto;touch-action:none;flex-direction:column;justify-content:safe center;padding:14px 16px;display:flex;position:absolute;bottom:16px;right:16px;overflow:visible;box-shadow:0 2px 6px #0005}.gr .bub>.bt{scrollbar-width:none;flex:0 auto;min-height:36px;overflow-y:auto}.gr .bub>.bh,.gr .bub>.bl,.gr .bub>.bopen{flex:none}.gr .noface .bub{left:16px}.gr .noface .face,.gr .noface .bub:before{display:none}.gr .bub:before{content:\"\";background:var(--bub);width:15px;height:26px;clip-path:path(\"M15 0C14 11 8 16 0 18c4 6 9 7.500 15 7.500z\");position:absolute;bottom:22px;left:-14px}.gr .bub.pop{animation:.22s cubic-bezier(.2,.9,.3,1.15) pop}@keyframes pop{0%{opacity:.3;transform-origin:0 100%;transform:scale(.94)}}.gr .bh{font-weight:700;font-size:calc(15.5px*var(--cs));align-items:center;gap:8px;margin:-4px 0 9px;line-height:20px;display:flex}.gr .bh span{flex:1;min-width:0}.gr .bh .fig{width:1.1em;height:1.1em}.gr .bh em{font:700 14px/25px var(--cfont);letter-spacing:.02em;background:var(--bub1);color:var(--bubt);border-radius:3px;flex:none;padding:0 8px}.gr .bh em.blk{color:#fff;background:#312e2b}.gr .bt{font-size:calc(15.5px*var(--cs));font-weight:500;line-height:1.27}.gr .bt.ch{line-height:1.45}.gr .bt .hi{cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:var(--bub1);box-shadow:0 1.5px 0 var(--bub2);font-weight:inherit;border-radius:3px;margin:0 1px;padding:2px 4px;line-height:1.2;display:inline}.gr .bt .hi.on{background:#ffe3a8;box-shadow:0 1.5px #d39b1d}.gr .bl{touch-action:pan-y;flex-wrap:wrap;align-items:baseline;gap:0 4px;max-height:92px;margin-top:12px;font-size:16.5px;line-height:28px;display:flex;overflow:auto}.gr .bl span{font-size:14.5px;font-weight:600}.gr .bl button{border-radius:3px;padding:0 1px;line-height:23px}.gr .bl button.on{background:var(--bub1);box-shadow:0 1.5px 0 var(--bub2)}.gr .bub.t1{padding:11px 14px}.gr .t1 .bh{margin:-1px 0 6px}.gr .t1 .bt.ch{line-height:1.32}.gr .t1 .bt .hi{padding:1px 4px}.gr .t1 .bl{margin-top:7px;font-size:15.5px;line-height:24px}.gr .t1 .bopen{display:none}.gr .t2 .bt,.gr .t2 .bt.ch{font-size:14px;line-height:1.24}.gr .t2 .bt .hi{padding:0 3px;line-height:16px}.gr .t3 .bl~*{display:none}.gr .bub.t3:has(.bl) .bt{display:none}.gr .t4 .bt,.gr .t4 .bt.ch{font-size:13px;line-height:15.5px}.gr .bub.t4{padding:8px 12px}.gr .t4 .bh{margin:0 0 4px;font-size:14px}.gr .t4 .bh .mk{width:20px;height:20px}.gr .t4 .bh em{font-size:13px;line-height:21px}.gr .bopen{background:var(--bub1);color:var(--bub3);text-align:left;border-radius:5px;margin-top:10px;padding:8px 10px;font-size:13px;line-height:17px}.gr .bopen u{color:var(--bubt);text-underline-offset:2px;font-weight:700;display:block}.gr .dots{gap:4px;padding:6px 0;display:inline-flex}.gr .dots i{background:var(--bub3);border-radius:50%;width:7px;height:7px;animation:1s infinite dot}.gr .dots i:nth-child(2){animation-delay:.15s}.gr .dots i:nth-child(3){animation-delay:.3s}@keyframes dot{30%{transform:translateY(-4px)}60%{transform:none}}.gr .time{color:var(--bub3);font-size:12.5px;font-weight:500}.gr .bdw{flex:none;justify-items:center;width:100%;display:grid}.gr .bd{width:min(100%,var(--bs,100vw));aspect-ratio:1;-webkit-user-select:none;user-select:none;position:relative;container-type:inline-size}.gr .grid{aspect-ratio:1;touch-action:none;background:var(--bdimg);grid-template-columns:repeat(8,minmax(0,1fr));display:grid;overflow:hidden}.gr .sq{background:var(--sqlt);cursor:default;aspect-ratio:1;-webkit-tap-highlight-color:transparent;border:0;border-radius:0;place-items:center;margin:0;padding:0;display:grid;position:relative}.gr .sq.d{background:var(--sqdk)}.gr .sq.can,.gr .sq.dot,.gr .sq.hit{cursor:pointer}.gr .sq:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;z-index:4}.gr .sq.last:after,.gr .sq.sel:after,.gr .sq.noted:after{content:\"\";background:var(--hl);z-index:1;position:absolute;inset:0}.gr .sq.sel:after{background:var(--hl2)}.gr .sq.noted:after{background:#eb6150cc}.gr .sq.chk{background:radial-gradient(circle,#ff6a48 0,#d4442c 38%,transparent 72%),var(--sqlt)}.gr .sq.d.chk{background:radial-gradient(circle,#ff6a48 0,#d4442c 38%,transparent 72%),var(--sqdk)}.gr .sq.dot:before{content:\"\";z-index:3;background:#00000024;border-radius:50%;width:32%;height:32%;animation:.14s ease-out bpop;position:absolute}.gr .sq.hit:before{content:\"\";z-index:3;border:1.1cqi solid #00000024;border-radius:50%;animation:.14s ease-out bpop;position:absolute;inset:4%}.gr .sq>b{opacity:.6;z-index:1;position:absolute;inset:0}.gr .pc{z-index:2;pointer-events:none;background:50%/contain no-repeat;width:100%;height:100%;transition:transform .12s ease-out,filter .12s;display:block;position:relative}.gr .sq.sel .pc{filter:drop-shadow(0 .6cqi .5cqi #00000059);transform:translateY(-4%)scale(1.08)}.gr .pc.lift{opacity:.25}.gr .co{font:700 2.2cqi/1 var(--font);z-index:2;pointer-events:none;color:var(--dk);position:absolute}.gr .sq.d .co{color:var(--lt)}.gr .co.r{top:4%;left:5%}.gr .co.f{bottom:4%;right:6%}.gr .ghost{z-index:50;pointer-events:none;will-change:transform;filter:drop-shadow(0 6px 8px #00000059);position:fixed;top:0;left:0}.gr .ghost[hidden],.gr .badge[hidden]{display:none}.gr .arrows{pointer-events:none;z-index:5;width:100%;height:100%;position:absolute;inset:0}.gr .badge{z-index:7;aspect-ratio:1;pointer-events:none;width:6.6%;position:absolute}.gr .badge svg{filter:drop-shadow(0 2px 3px #00000059);width:100%;height:100%;display:block}.gr .badge.anim{animation:.28s cubic-bezier(.3,1.6,.5,1) bpop}.gr .promo{z-index:8;background:#140c0680;place-items:center;display:none;position:absolute;inset:0}.gr .promo.on{animation:.15s ease-out fin;display:grid}.gr .promo div{background:var(--panel);border-radius:12px;gap:8px;padding:10px;animation:.18s ease-out bzoom;display:flex;box-shadow:0 10px 30px #00000059}.gr .promo button{background:var(--lt);border-radius:8px;place-items:center;width:16cqi;height:16cqi;display:grid}.gr .promo button .pc{width:13cqi;height:13cqi}@keyframes bpop{0%{opacity:0;transform:scale(.5)}}@keyframes bzoom{0%{opacity:0;transform:scale(.85)}}@keyframes fin{0%{opacity:0}}.gr .strip{flex:none;grid-template-columns:48px 1fr 48px;align-items:center;height:92px;display:grid}.gr .strip>button{height:56px;color:var(--t2);place-items:center;display:grid}.gr .strip>button svg{width:22px;height:22px}.gr .strip>button:disabled{opacity:.35}.gr .st{white-space:nowrap;touch-action:pan-y;height:40px;position:relative;overflow:hidden;-webkit-mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000);mask:linear-gradient(90deg,#0000,#000 14% 86%,#0000)}.gr .st>div{will-change:transform;align-items:center;height:40px;transition:transform .25s ease-out;display:inline-flex}.gr .st span{color:var(--mute);margin:0 4px 0 18px;font-size:16px}.gr .st span:first-child{margin-left:0}.gr .mv{color:var(--ink);align-items:center;height:26px;font-size:16px;font-weight:600;display:inline-flex}.gr .mv .mk{width:16px;height:16px;margin:0 4px 0 9px}.gr .mv b{border-radius:3px;padding:2px 4px 3px;font-weight:600;line-height:20px}.gr .mv.on b{background:var(--hover);box-shadow:0 2px 0 var(--mute)}.gr .st .mv.var b{font-style:italic}.gr .acts{padding:0 16px max(22px,calc(env(safe-area-inset-bottom) + 4px)) 16px;flex:none;grid-template-columns:repeat(3,1fr) 118px;align-items:center;min-height:80px;display:grid}.gr .ab{height:56px;color:var(--t2);flex-direction:column;justify-content:center;align-items:center;gap:7px;font-size:13px;font-weight:600;display:flex}.gr .ab svg{width:22px;height:22px;color:var(--mute)}.gr .ab:disabled,.gr .ab:disabled svg{color:var(--dim)}.gr .go{border-radius:var(--rad);height:56px;font:800 21.5px/54px var(--font);color:var(--on);background:var(--go);box-shadow:var(--goS);width:100%}.gr button.go{border-radius:var(--rad);color:var(--on);background:var(--go);box-shadow:var(--goS);font:800 21.5px/54px var(--font)}.gr .go:active{filter:brightness(.92);transform:translateY(1px)}@media (hover:hover){.gr .go:hover{filter:brightness(1.07)}}.gr button.sec{border-radius:var(--rad);height:48px;font:700 16px/48px var(--font);background:var(--raise);box-shadow:var(--secS);justify-content:center;align-items:center;gap:9px;width:100%;display:flex}.gr button.sec svg{width:18px;height:18px;color:var(--t2)}.gr .pane{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;flex:1;min-height:0;padding:0 16px 18px;overflow-y:auto}.gr .pane::-webkit-scrollbar{display:none}.gr .pane .cr{min-height:max(78px,calc(var(--cw)*.968 + 8px));flex-direction:column;justify-content:flex-end;margin:4px -16px 16px;padding-top:21px;display:flex;position:relative}.gr .pane .cr .face{bottom:0}.gr .pane .cr .bub{margin:0 16px 0 calc(var(--cw) + 30px);touch-action:auto;position:relative;bottom:auto;left:auto;right:auto}.gr .pane .noface .bub{margin-left:16px}.gr .graph{background:var(--evb);touch-action:none;cursor:pointer;border-radius:4px;height:70px;position:relative;overflow:hidden}.gr .graph svg{width:100%;height:100%;overflow:visible}.gr .graph .gd{pointer-events:none;border-radius:50%;width:8px;height:8px;position:absolute;transform:translate(-50%,-50%)}.gr .graph .gl{pointer-events:none;background:#fff;width:2px;position:absolute;top:0;bottom:0;transform:translate(-50%)}.gr .graph.wipe{animation:.7s ease-out wipe}@keyframes wipe{0%{clip-path:inset(0 100% 0 0 round 4px)}to{clip-path:inset(0 round 4px)}}.gr .row{grid-template-columns:1fr 88px 31.5px 88px 15.5px;align-items:center;min-height:43px;font-size:14px;font-weight:600;display:grid}.gr .row>*{justify-self:center}.gr .row>:first-child{justify-self:start}.gr .row .n{font:800 21px/1 var(--font)}.gr .row.cl{grid-template-columns:1fr 88px 31.5px 88px 15.5px}.gr .row.cl .mk{width:24px;height:24px}.gr .who{align-items:end;min-height:92px;padding-top:0}.gr .who>:first-child{padding-bottom:28px}.gr .who div{justify-items:center;gap:7px;max-width:112px;font-size:14px;display:grid}.gr .who div span{text-overflow:ellipsis;white-space:nowrap;max-width:112px;overflow:hidden}.gr .av{background:var(--lt);border-radius:7px;place-items:center;width:75px;height:75px;display:grid;overflow:hidden}.gr .av.me{border:3px solid var(--g)}.gr .av i{background-repeat:no-repeat;background-size:contain;width:58px;height:58px}.gr .pill{font:800 21px/48px var(--font);text-align:center;color:#000;background:#fff;border-radius:5px;width:88px;height:48px}.gr .pill.b{color:#fff;background:#34312f;box-shadow:inset 0 0 0 1px #ffffff08}.gr .hr{background:var(--line);height:1px;margin:16px 0 8px}.gr .chev{width:100%;height:36px;color:var(--mute);place-items:center;display:grid}.gr .chev svg{width:20px;height:20px;transition:transform .25s}.gr .chev.up svg{transform:rotate(180deg)}.gr .fold{grid-template-rows:0fr;transition:grid-template-rows .28s;display:grid}.gr .fold>div{min-height:0;overflow:hidden}.gr .fold.op{grid-template-rows:1fr}.gr .foot{padding:16px 16px max(32px,calc(env(safe-area-inset-bottom) + 14px));background:var(--bg0);flex:none;gap:10px;display:grid}.gr .pg{background:var(--raise);border-radius:4px;height:8px;margin-top:14px;overflow:hidden}.gr .pg i{background:var(--g);transform-origin:0;border-radius:4px;width:100%;height:100%;transition:transform .3s;display:block}.gr .tk{gap:10px;margin-top:4px;display:grid}.gr .tc{background:var(--hover);border-radius:var(--rad);text-align:left;width:100%;padding:14px}.gr .tc h3{font:800 17px/1.2 var(--font);align-items:center;gap:10px;display:flex}.gr .tc h3 em{font:800 15px/1 var(--font);color:var(--t2);margin-left:auto}.gr .tc p{color:var(--t2);margin:8px 0 0;font-size:14px;line-height:19px}.gr .tb{grid-auto-columns:1fr;grid-auto-flow:column;gap:8px;margin-top:12px;display:grid}.gr button.sm{border-radius:var(--rs);height:38px;font:700 14px/38px var(--font);background:var(--raise);box-shadow:var(--secS);padding:0 10px}.gr button.sm.p{background:var(--go);color:var(--on);box-shadow:var(--goS)}.gr .ml{border-radius:7px;gap:1px;margin-top:10px;display:grid;overflow:hidden}.gr .ml button{background:var(--card);text-align:left;align-items:center;gap:10px;width:100%;padding:11px 12px;font-size:14.5px;font-weight:600;display:flex}.gr .ml button span{color:var(--t2);flex:1;font-size:13.5px;font-weight:400;line-height:17px}.gr .ml .mk{width:20px;height:20px}.gr .ml svg:last-child:not(.mk){width:13px;height:13px;color:var(--dim)}.gr .seg{background:var(--bg0);border-radius:7px;margin:0 0 12px;padding:3px;display:flex}.gr .seg button{height:34px;font:700 14px/1 var(--font);color:var(--mute);border-radius:5px;flex:1}.gr .seg button.on{background:var(--raise);color:var(--ink)}.gr .lines{flex:none;align-content:start;gap:6px;min-height:70px;padding:8px 16px 6px;display:grid}.gr .ln{white-space:nowrap;align-items:center;gap:8px;height:26px;font-size:15px;font-weight:500;display:flex;overflow:hidden}.gr .ln em{font:700 13px/25px var(--font);color:#312e2b;text-align:center;background:#fff;border-radius:3px;flex:none;min-width:56px;padding:0 6px}.gr .ln em.blk{color:#fff;background:#403d39}.gr .ln div{scrollbar-width:none;color:var(--t2);align-items:center;gap:5px;display:flex;overflow-x:auto}.gr .ln div::-webkit-scrollbar{display:none}.gr .ln span{color:var(--mute);margin-left:4px}.gr .oname{text-align:center;color:var(--t2);text-overflow:ellipsis;white-space:nowrap;flex:none;height:24px;padding:0 16px;font-size:13.5px;font-weight:600;line-height:22px;overflow:hidden}.gr .list{flex:1;min-height:70px;padding:0 16px;font-size:15px;font-weight:600;overflow-y:auto}.gr .lr{border-radius:4px;grid-template-columns:42px 1fr 1fr;align-items:center;min-height:35px;display:grid}.gr .lr.alt{background:var(--faint)}.gr .lr>span{color:var(--mute);padding-left:10px;font-weight:500}.gr .list .mv{font-size:15px}.gr .list .mv .mk{margin:0 5px 0 0}.gr .vr{border-left:1px solid var(--dim);color:var(--t2);flex-wrap:wrap;align-items:center;gap:3px 4px;margin-left:12px;padding:5px 8px 7px 14px;font-weight:500;display:flex}.gr .vr span{color:var(--mute);margin-left:4px;font-size:13px}.gr .vr .mv{color:var(--t2);font-size:14px;font-weight:500}.gr .tabs5{padding:8px 16px max(16px,calc(env(safe-area-inset-bottom) + 2px));background:var(--panel);flex:none;grid-template-columns:1fr 1fr 78px 1fr 1fr;align-items:center;gap:2px;display:grid}.gr .tabs5 .go{place-items:center;height:48px;display:grid}.gr .tabs5 .go svg{width:24px;height:24px;color:var(--ink)}.gr .tabs5 .ab{font-size:12px}.gr .ex{text-align:left;border-radius:4px;grid-template-columns:64px 1fr 48px;align-items:center;gap:8px;width:100%;min-height:40px;padding:4px 10px;font-size:14.5px;font-weight:600;display:grid}.gr .ex:nth-child(odd){background:var(--faint)}.gr .ex span{color:var(--t2);font-size:13px;font-weight:400}.gr .ex em{color:var(--mute);text-align:right;font-size:13px;font-style:normal}.gr .shade{z-index:20;background:#000a;justify-content:center;align-items:flex-end;animation:.2s fin;display:flex;position:absolute;inset:0}.gr .sheet{background:var(--panel);width:100%;max-height:92%;padding:0 16px max(28px,env(safe-area-inset-bottom));overscroll-behavior:contain;border-radius:12px 12px 0 0;animation:.28s cubic-bezier(.2,.8,.2,1) shup;position:relative;overflow:auto}.gr .sheet,.gr .list,.gr .bl{scrollbar-width:none}.gr .sheet:focus,.gr:focus{outline:none}.gr .sheet.full{height:calc(100% - 24px);max-height:none}@keyframes shup{0%{transform:translateY(100%)}}.gr .sheet>h2{height:64px;color:var(--ink);background:inherit;z-index:2;justify-content:space-between;align-items:center;font-size:16px;font-weight:600;display:flex;position:sticky;top:0}.gr .sheet>h2.big{font:800 21px/1 var(--font);color:var(--ink)}.gr .sheet>h2 button{width:44px;height:44px;color:var(--t2);place-items:center;margin-right:-12px;display:grid}.gr .sheet>h2 svg{width:18px;height:18px}.gr .set{min-height:56px;color:var(--t2);text-align:left;justify-content:space-between;align-items:center;gap:12px;width:100%;font-size:16px;font-weight:600;display:flex;position:relative}.gr .set select{opacity:0;cursor:pointer;width:100%;height:100%;font-size:16px;position:absolute;inset:0}.gr .set em{color:var(--g);text-align:right;align-items:center;gap:6px;font-style:normal;display:flex}.gr .set em svg{flex:none;width:16px;height:16px}.gr .set:focus-within em{text-decoration:underline}.gr .tg{background:var(--raise);border-radius:16px;flex:none;width:51px;height:31px;transition:background .2s;position:relative}.gr .tg:after{content:\"\";background:#fff;border-radius:50%;width:27px;height:27px;transition:transform .2s;position:absolute;top:2px;left:2px;box-shadow:0 2px 4px #0005}.gr [aria-checked=true] .tg{background:var(--g)}.gr [aria-checked=true] .tg:after{transform:translate(20px)}.gr .opt{width:100%;min-height:54px;color:var(--ink);text-align:left;align-items:center;gap:14px;font-size:16px;font-weight:600;display:flex}.gr .opt svg{width:22px;height:22px;color:var(--mute);flex:none}.gr .coaches{grid-template-columns:1fr 1fr;gap:12px;display:grid}.gr .cc{background:var(--card);font:700 16px/1 var(--font);border:3px solid #0000;border-radius:10px;justify-items:center;gap:6px;padding:14px 10px;display:grid}.gr .cc.on{border-color:var(--g)}.gr .cc svg{width:84px;height:82px}.gr .cc span{font:400 12.5px/1.2 var(--font);color:var(--mute)}.gr .fld{background:var(--bg0);border:1px solid var(--raise);width:100%;color:var(--ink);font:400 16px/1.35 var(--font);-webkit-user-select:text;user-select:text;border-radius:7px;padding:12px}.gr .fld::placeholder{color:var(--mute)}.gr textarea.fld{resize:none;height:112px}.gr label.lb{color:var(--t2);margin:18px 0 8px;font-size:14px;font-weight:600;display:block}.gr .err{color:var(--err);margin-top:10px;font-size:14px;line-height:19px}.gr .gm{border-bottom:1px solid var(--line);text-align:left;align-items:center;gap:10px;width:100%;padding:11px 0;font-size:15px;font-weight:600;display:flex}.gr .gm span{flex:1;min-width:0;line-height:19px}.gr .gm small{color:var(--mute);font-size:13px;font-weight:400;display:block}.gr .gm i{width:22px;height:22px;font:800 14px/1 var(--font);background:var(--raise);border-radius:4px;place-items:center;display:grid}.gr .gm i.w{background:var(--g)}.gr .gm i.l{background:#fa412d}.gr .conf{z-index:40;pointer-events:none;width:9px;height:14px;position:absolute}.gr .toast{z-index:40;color:#312e2b;white-space:nowrap;background:#fff;border-radius:7px;padding:10px 16px;font-size:14px;font-weight:600;animation:.2s fin;position:absolute;bottom:150px;left:50%;transform:translate(-50%);box-shadow:0 4px 16px #0008}.gr .pb,.gr .nav,.gr .evv,.gr .deskg,.gr[data-v=sum] :is(.ev,.coach,.lines,.bdw,.strip,.oname,.list,.acts,.tabs5),.gr[data-v=rev] :is(.pane,.foot,.lines,.oname,.list,.tabs5),.gr[data-v=ana] :is(.pane,.foot,.coach,.strip,.acts),.gr[data-v=drill] :is(.pane,.foot,.lines,.oname,.list,.tabs5){display:none}.gr[data-v=ana] .ev{margin-top:0}@media (height<=700px) and (width<=899px){.gr{--bs:min(100vw,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 268px))}.gr .hd,.gr .hd button{height:40px}.gr .ev{margin-top:2px}.gr .strip,.gr .strip>button{height:42px}.gr .acts{min-height:54px;padding-bottom:max(6px,env(safe-area-inset-bottom))}.gr .go,.gr button.go{height:44px;line-height:42px}.gr .coach{min-height:106px}.gr .bub,.gr .face{bottom:8px}}@media (width>=900px),(orientation:landscape) and (height<=560px){.gr{background:var(--bg);--bs:min(calc(100dvh - 120px),calc(100vw - min(400px,42vw) - 90px));grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto auto;grid-template-columns:minmax(0,1fr) min(400px,42vw);animation:.25s fin;display:grid}.gr>*{background:var(--panel);grid-column:2}.gr .hd{background:var(--bg0);grid-row:1;height:52px;padding:0}.gr .hd h1{font-size:18px}.gr .hd button svg,.gr .hd div button svg{width:19px;height:19px}.gr .bdw{grid-area:1/1/-1;grid-template-columns:28px var(--bs);background:0 0;place-content:center;align-self:center;column-gap:8px;padding:0 18px;display:grid!important}.gr .bd{width:var(--bs);border-radius:4px;grid-column:2}.gr .ev{display:none!important}.gr .evv{background:var(--evb);border-radius:3px;grid-column:1;width:28px;display:block;position:relative;overflow:hidden}.gr .evv i{background:var(--evw);transform-origin:bottom;transition:transform .5s cubic-bezier(.3,.7,.3,1);position:absolute;inset:0}.gr .evv b{text-align:center;font:700 10px/1 var(--font);color:var(--evwt);position:absolute;bottom:5px;left:0;right:0}.gr .evv.blk b{color:var(--evbt);top:5px;bottom:auto}.gr.flip .evv,.gr.flip .evv b{transform:scaleY(-1)}.gr .pb{grid-column:2;align-items:center;gap:10px;height:46px;font-size:14px;font-weight:600;display:flex}.gr .pb .av{border-radius:4px;width:34px;height:34px}.gr .pb .av i{width:27px;height:27px}.gr .pb small{color:var(--mute);font-weight:400}.gr .pb .cap{color:var(--mute);align-items:center;height:16px;margin-top:2px;font-size:14px;display:flex}.gr .cap span{margin-right:3px;display:flex}.gr .cap i{background:50%/contain no-repeat;width:17px;height:17px}.gr .cap i+i{margin-left:-9px}.gr .pb .cap small{margin-left:8px;font-size:12px}.gr .pb .ck{font:700 20px/34px var(--font);background:var(--panel);color:var(--t2);border-radius:4px;margin-left:auto;padding:0 12px}.gr .pb .ck.on{color:#312e2b;background:#fff}.gr .coach{flex:none;grid-row:2;align-items:flex-end;min-height:140px;padding:22px 16px 6px;display:flex}.gr .coach .face,.gr .coach .bub{position:relative;bottom:auto;left:auto;right:auto}.gr .coach .bub{touch-action:auto;flex:1;justify-content:flex-start;min-height:78px}.gr .acts{grid-row:3;grid-template-columns:repeat(4,1fr);gap:6px;min-height:0;padding:8px 16px}.gr .ab{background:var(--hover);height:40px;box-shadow:var(--secS);border-radius:6px;flex-direction:row}.gr .ab svg{width:17px;height:17px}.gr .acts .go{height:40px;font-size:16px;line-height:38px}.gr .strip{display:none!important}.gr[data-v=rev] .list{grid-row:5;padding:4px 16px;display:block}.gr[data-v=ana] .list{grid-row:5}.gr .lines{grid-row:2;padding:12px 16px}.gr .oname{grid-row:3}.gr .lr{min-height:29px}.gr .list,.gr .list .mv{font-size:14px}.gr[data-v=rev] .deskg{grid-row:6;padding:8px 16px;display:block}.gr[data-v=rev] .nav{background:var(--bg0);grid-row:7;grid-template-columns:repeat(5,1fr);gap:8px;padding:8px 16px 16px;display:grid}.gr .nav button{background:var(--hover);height:42px;box-shadow:var(--secS);color:var(--t2);border-radius:6px;place-items:center;display:grid}.gr .nav button svg{width:18px;height:18px}.gr .nav button:disabled{color:var(--dim)}.gr .pane{grid-row:2/-2;padding-top:4px}.gr .foot{grid-row:-2;padding:12px 16px 16px}.gr .tabs5{grid-row:7;padding:10px 12px}.gr .shade{background:#0009;grid-column:1/-1;align-items:center}.gr .sheet,.gr .sheet,.gr .list,.gr .bl{scrollbar-width:none}.gr .sheet:focus,.gr:focus{outline:none}.gr .sheet.full{border-radius:8px;width:460px;height:auto;max-height:82%;animation:.2s pop}.gr .toast,.gr .fly,.gr .conf{background:0 0}.gr .toast{background:#fff}}@media (orientation:landscape) and (height<=560px){.gr{--bs:min(calc(100dvh - 20px),50vw)}.gr .pb,.gr .deskg{display:none!important}.gr .coach{min-height:96px;padding:8px 10px 4px}.gr .hd,.gr .hd button{height:42px}.gr[data-v=rev] .nav{padding:4px 10px}.gr .nav button{height:34px}.gr .face,.gr .bub:before{display:none}}@media (prefers-reduced-motion:reduce){.gr,.gr *{transition-duration:10ms!important;animation-duration:10ms!important}}.gr .bt.more{padding-bottom:12px;-webkit-mask:linear-gradient(#000 calc(100% - 18px),#0000);mask:linear-gradient(#000 calc(100% - 18px),#0000)}@media (height<=700px) and (width<=899px){.gr[data-v=ana]{--bs:min(100vw,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 306px))}.gr .bub .bl{flex:0 auto;overflow-y:auto}}.gr .bub.t5:before{display:none}.gr .coach:has(.t5) .face{display:none}.gr .bub.t5{left:16px}.gr .av{color:#5c5955}.gr .av img{object-fit:cover;width:100%;height:100%}.gr .av svg{width:70%;height:70%}@media (width<=860px){.gr[data-l] .foot{padding:10px 16px calc(var(--navt) + 14px);background:0 0}.gr[data-l] .pane{-webkit-mask-image:linear-gradient(#000 calc(100% - 18px),#0000);mask-image:linear-gradient(#000 calc(100% - 18px),#0000)}}", Oe = window.Look, ke = window.Sounds, { COLOR: Ae, IC: T, mark: je, fig: Me } = Oe, Ne = (e) => `background-image:var(--${e})`, Pe = {
 	get green() {
-		return T.L.arrow;
+		return Oe.L.arrow;
 	},
 	red: "#eb6150",
 	orange: "#ffaa00",
 	blue: "#4d8fd6"
-}, Pe = "abcdefgh", Fe = {
+}, Fe = "abcdefgh", Ie = {
 	p: "pawn",
 	n: "knight",
 	b: "bishop",
 	r: "rook",
 	q: "queen",
 	k: "king"
-}, Ie = (e) => `<i class="pc" style="${Me(e)}"></i>`, Le = () => !T.ms() || matchMedia("(prefers-reduced-motion: reduce)").matches;
-function Re(e) {
+}, Le = (e) => `<i class="pc" style="${Ne(e)}"></i>`, Re = () => !Oe.ms() || matchMedia("(prefers-reduced-motion: reduce)").matches;
+function ze(e) {
 	let t = /* @__PURE__ */ new Map();
 	return e.split(" ")[0].split("/").forEach((e, n) => {
 		let r = 0;
-		for (let i of e) /\d/.test(i) ? r += +i : (t.set(Pe[r] + (8 - n), (i === i.toUpperCase() ? "w" : "b") + i.toLowerCase()), r++);
+		for (let i of e) /\d/.test(i) ? r += +i : (t.set(Fe[r] + (8 - n), (i === i.toUpperCase() ? "w" : "b") + i.toLowerCase()), r++);
 	}), t;
 }
-function ze(e, t) {
+function Be(e, t) {
 	let n = [...e].filter(([e, n]) => t.get(e) !== n), r = [...t].filter(([t, n]) => e.get(t) !== n), i = [];
 	for (let [e, t] of r) {
 		let r = n.findIndex((e) => e[1] === t);
@@ -1953,7 +1953,7 @@ function ze(e, t) {
 	}
 	return i.length <= 2 && n.length <= 1 ? i : [];
 }
-var Be = class {
+var Ve = class {
 	el;
 	flipped = !1;
 	dots = !0;
@@ -1968,10 +1968,28 @@ var Be = class {
 	view = { fen: "" };
 	pcs = /* @__PURE__ */ new Map();
 	sel = null;
-	legal = [];
+	moves = null;
+	early = !1;
+	stopDrag = null;
+	onEarly = () => {};
 	uArrows = /* @__PURE__ */ new Set();
 	marks = /* @__PURE__ */ new Set();
 	quiet = !1;
+	soon = 0;
+	get legal() {
+		if (this.moves) return this.moves;
+		let e = this.view, t = e.fen.split(" ")[1];
+		if (!e.movable || e.movable !== "both" && e.movable !== t) return this.moves = [];
+		try {
+			return this.moves = new w(e.fen).moves({ verbose: !0 });
+		} catch {
+			return this.moves = [];
+		}
+	}
+	waits(e) {
+		let t = this.view;
+		return !!t.movable && t.movable !== "both" && t.movable !== t.fen.split(" ")[1] && this.pcs.get(e)?.[0] === t.movable;
+	}
 	constructor(e) {
 		this.el = e, e.innerHTML = "<div class=\"grid\"></div><svg class=\"arrows\" viewBox=\"0 0 8 8\" aria-hidden=\"true\"></svg><div class=\"badge\" hidden></div><div class=\"promo\"><div></div></div>";
 		let [t, n, r, i] = Array.from(e.children);
@@ -1984,22 +2002,28 @@ var Be = class {
 				c: ""
 			});
 		}
-		t.addEventListener("pointerdown", (e) => this.down(e)), t.addEventListener("contextmenu", (e) => e.preventDefault()), t.addEventListener("click", (e) => {
+		t.addEventListener("pointerdown", (e) => this.down(e)), t.addEventListener("touchmove", (e) => {
+			e.cancelable && e.preventDefault();
+		}, { passive: !1 }), t.addEventListener("contextmenu", (e) => e.preventDefault()), t.addEventListener("click", (e) => {
 			let t = e.target.closest(".sq")?.dataset.s;
 			e.detail === 0 && t && this.tap(t);
 		});
 	}
 	name(e) {
 		let t = e >> 3, n = e & 7;
-		return this.flipped ? Pe[7 - n] + (t + 1) : Pe[n] + (8 - t);
+		return this.flipped ? Fe[7 - n] + (t + 1) : Fe[n] + (8 - t);
 	}
 	xy(e) {
-		let t = Pe.indexOf(e[0]), n = +e[1];
+		let t = Fe.indexOf(e[0]), n = +e[1];
 		return this.flipped ? [7 - t + .5, n - .5] : [t + .5, 8 - n + .5];
 	}
 	at(e) {
 		let t = this.grid.getBoundingClientRect(), n = Math.floor((e.clientX - t.left) / t.width * 8), r = Math.floor((e.clientY - t.top) / t.height * 8);
 		return n < 0 || n > 7 || r < 0 || r > 7 ? null : this.name(r * 8 + n);
+	}
+	over(e) {
+		let t = this.grid.getBoundingClientRect(), n = t.width / 8, r = e.clientX - t.left, i = e.clientY - t.top, a = (e) => Math.max(0, Math.min(7, Math.floor(e / n)));
+		return r < -n / 2 || i < -n / 2 || r > t.width + n / 2 || i > t.height + n / 2 ? null : this.name(a(i) * 8 + a(r));
 	}
 	pic(e) {
 		return this.cells.find((t) => t.el.dataset.s === e)?.el.querySelector(".pc") ?? null;
@@ -2008,15 +2032,10 @@ var Be = class {
 		this.flipped = e ?? !this.flipped, this.view.fen && this.set(this.view);
 	}
 	set(e) {
-		let t = this.pcs, n = this.view.fen !== e.fen, r = !!this.view.fen;
-		this.view = e, this.pcs = Re(e.fen), n && (this.sel = null, this.uArrows.clear(), this.marks.clear(), this.box.classList.remove("on"));
-		try {
-			this.legal = e.movable ? new w(e.fen).moves({ verbose: !0 }) : [];
-		} catch {
-			this.legal = [];
-		}
-		let i = e.fen.split(" ")[1];
-		if (e.movable && e.movable !== "both" && e.movable !== i && (this.legal = []), this.draw(), n && r && !this.quiet && !Le()) for (let [e, n] of ze(t, this.pcs)) {
+		let t = this.pcs, n = this.view.fen !== e.fen, r = !!this.view.fen, i = this.view.movable;
+		if (this.view = e, this.pcs = ze(e.fen), (n || !e.movable) && (this.moves = null), (n || !e.movable) && (this.early && this.sel && e.movable && this.pcs.get(this.sel) === t.get(this.sel) || (this.sel = null, n && this.stopDrag?.()), e.fen.split(" ")[1] === e.movable && (this.early = !1)), n && (this.uArrows.clear(), this.marks.clear(), this.box.classList.remove("on")), i !== e.movable && (this.moves = null), this.moves || (clearTimeout(this.soon), this.soon = window.setTimeout(() => {
+			this.el.isConnected && this.legal;
+		}, 60)), this.draw(), n && r && !this.quiet && !Re()) for (let [e, n] of Be(t, this.pcs)) {
 			let t = this.xy(e), r = this.xy(n);
 			this.pic(n)?.animate([{
 				transform: `translate(${(t[0] - r[0]) * 100}%,${(t[1] - r[1]) * 100}%) scale(1.06)`,
@@ -2025,45 +2044,45 @@ var Be = class {
 				transform: "none",
 				zIndex: 6
 			}], {
-				duration: T.ms(),
+				duration: Oe.ms(),
 				easing: "cubic-bezier(.3,.7,.4,1)"
 			});
 		}
 		this.badge();
 	}
 	draw() {
-		let e = this.view, t = new Map((e.tints ?? []).map((e) => [e.sq, e.color])), n = this.sel ? this.legal.filter((e) => e.from === this.sel) : [], r = "";
+		let e = this.view, t = e.fen.split(" ")[1], n = new Map((e.tints ?? []).map((e) => [e.sq, e.color])), r = this.sel ? this.legal.filter((e) => e.from === this.sel) : [], i = "";
 		try {
 			let t = new w(e.fen);
-			t.isCheck() && (r = [...this.pcs].find(([, e]) => e === t.turn() + "k")?.[0] ?? "");
+			t.isCheck() && (i = [...this.pcs].find(([, e]) => e === t.turn() + "k")?.[0] ?? "");
 		} catch {}
-		this.cells.forEach((i, a) => {
-			let o = this.name(a), s = this.pcs.get(o) ?? "", c = a >> 3, l = a & 7, u = this.coords, d = [
+		this.cells.forEach((a, o) => {
+			let s = this.name(o), c = this.pcs.get(s) ?? "", l = o >> 3, u = o & 7, d = this.coords, f = [
 				"sq",
-				(c + l) % 2 ? "d" : "",
-				e.last && (o === e.last.from || o === e.last.to) ? "last" : "",
-				o === this.sel ? "sel" : "",
-				o === r ? "chk" : "",
-				this.marks.has(o) ? "noted" : "",
-				this.dots && n.some((e) => e.to === o) ? s ? "hit" : "dot" : "",
-				s && this.legal.some((e) => e.from === o) ? "can" : ""
+				(l + u) % 2 ? "d" : "",
+				e.last && (s === e.last.from || s === e.last.to) ? "last" : "",
+				s === this.sel ? "sel" : "",
+				s === i ? "chk" : "",
+				this.marks.has(s) ? "noted" : "",
+				this.dots && r.some((e) => e.to === s) ? c ? "hit" : "dot" : "",
+				c && c[0] === t && (e.movable === "both" || e.movable === t) ? "can" : ""
 			].filter(Boolean).join(" ");
-			i.c !== d && (i.c = d, i.el.className = d);
-			let f = o + s + (t.get(o) ?? "") + u;
-			if (i.k === f) return;
-			i.k = f, i.el.dataset.s = o, i.el.setAttribute("aria-label", s ? `${s[0] === "w" ? "White" : "Black"} ${Fe[s[1]]} on ${o}` : o);
-			let p = i.el.querySelector(".pc"), m = p && p.dataset.t === s;
-			i.el.innerHTML = (u && l === 0 ? `<span class="co r">${o[1]}</span>` : "") + (u && c === 7 ? `<span class="co f">${o[0]}</span>` : "") + (t.has(o) ? `<b style="background:${t.get(o)}"></b>` : "") + (s && !m ? Ie(s) : ""), s && (m ? i.el.append(p) : i.el.querySelector(".pc").dataset.t = s);
+			a.c !== f && (a.c = f, a.el.className = f);
+			let p = s + c + (n.get(s) ?? "") + d;
+			if (a.k === p) return;
+			a.k = p, a.el.dataset.s = s, a.el.setAttribute("aria-label", c ? `${c[0] === "w" ? "White" : "Black"} ${Ie[c[1]]} on ${s}` : s);
+			let m = a.el.querySelector(".pc"), h = m && m.dataset.t === c;
+			a.el.innerHTML = (d && u === 0 ? `<span class="co r">${s[1]}</span>` : "") + (d && l === 7 ? `<span class="co f">${s[0]}</span>` : "") + (n.has(s) ? `<b style="background:${n.get(s)}"></b>` : "") + (c && !h ? Le(c) : ""), c && (h ? a.el.append(m) : a.el.querySelector(".pc").dataset.t = c);
 		}), this.arrows(e.arrows ?? []);
 	}
 	redraw() {
 		this.bdg.dataset.k = "-", this.ar.dataset.h = "-", this.view.fen && (this.draw(), this.badge());
 	}
 	badge() {
-		let e = this.view, t = this.bdg, n = e.mark && T.shows(e.mark) && e.last ? e.mark + e.last.to + e.fen + this.flipped : "";
+		let e = this.view, t = this.bdg, n = e.mark && Oe.shows(e.mark) && e.last ? e.mark + e.last.to + e.fen + this.flipped : "";
 		if (t.dataset.k === n || (t.dataset.k = n, t.hidden = !n, !n)) return;
 		let [r, i] = this.xy(e.last.to);
-		t.style.left = `${Math.min((r + .5) * 12.5 - 3.2, 93.4)}%`, t.style.top = `${Math.max((i - .5) * 12.5 - 3.4, 0)}%`, t.innerHTML = Ae(e.mark), t.classList.remove("anim"), t.offsetWidth, t.classList.add("anim");
+		t.style.left = `${Math.min((r + .5) * 12.5 - 3.2, 93.4)}%`, t.style.top = `${Math.max((i - .5) * 12.5 - 3.4, 0)}%`, t.innerHTML = je(e.mark), t.classList.remove("anim"), t.offsetWidth, t.classList.add("anim");
 	}
 	arrow(e, t, n, r = .17, i = .85) {
 		let a = this.xy(e), o = this.xy(t), s = o[0] - a[0], c = o[1] - a[1], l = [a];
@@ -2077,7 +2096,7 @@ var Be = class {
 		let t = /* @__PURE__ */ new Set(), n = "";
 		for (let r of e) {
 			let e = r.from + r.to;
-			r.from === r.to || t.has(e) || (t.add(e), n += this.arrow(r.from, r.to, Ne[r.tone]));
+			r.from === r.to || t.has(e) || (t.add(e), n += this.arrow(r.from, r.to, Pe[r.tone]));
 		}
 		for (let e of this.uArrows) n += this.arrow(e.slice(0, 2), e.slice(2), "#ffaa00", .17, .8);
 		this.ar.dataset.h !== n && (this.ar.dataset.h = n, this.ar.innerHTML = n);
@@ -2093,7 +2112,7 @@ var Be = class {
 			"r",
 			"b",
 			"n"
-		].map((e) => `<button type="button" data-p="${e}" aria-label="Promote to ${Fe[e]}">${Ie(n + e)}</button>`).join(""), this.box.classList.add("on"), this.box.onclick = (n) => {
+		].map((e) => `<button type="button" data-p="${e}" aria-label="Promote to ${Ie[e]}">${Le(n + e)}</button>`).join(""), this.box.classList.add("on"), this.box.onclick = (n) => {
 			n.stopPropagation();
 			let r = n.target.closest("button")?.dataset.p;
 			this.box.classList.remove("on"), r ? this.onMove(e, t, r) : this.draw();
@@ -2105,11 +2124,15 @@ var Be = class {
 			let t = this.sel === e;
 			return this.sel = e, this.draw(), t ? "again" : "picked";
 		}
+		if (this.waits(e)) {
+			let t = this.sel === e;
+			return this.sel = e, this.early = !0, this.draw(), this.onEarly(), t ? "again" : "picked";
+		}
 		return this.sel && (this.sel = null, this.draw()), null;
 	}
 	down(e) {
 		let t = this.at(e);
-		if (!t || !e.isPrimary) return;
+		if (!t) return;
 		if (e.button === 2) {
 			addEventListener("pointerup", (e) => {
 				let n = this.at(e), r = (e, t) => {
@@ -2120,20 +2143,25 @@ var Be = class {
 			return;
 		}
 		if (e.button) return;
-		(this.marks.size || this.uArrows.size) && (this.marks.clear(), this.uArrows.clear(), this.draw());
+		if ((this.marks.size || this.uArrows.size) && (this.marks.clear(), this.uArrows.clear(), this.draw()), this.stopDrag) {
+			if (!this.ghost.hidden) return;
+			this.stopDrag();
+		}
 		let n = this.tap(t);
 		if (n !== "picked" && n !== "again") return;
-		let r = e.clientX, i = e.clientY, a = e.pointerType === "mouse" ? 6 : 14, o = this.ghost, s = !1, c = (n) => {
-			n.pointerId === e.pointerId && (!s && Math.hypot(n.clientX - r, n.clientY - i) > a && (s = !0, o.innerHTML = Ie(this.pcs.get(t)), o.hidden = !1, o.style.width = o.style.height = `${this.grid.clientWidth / 8}px`, this.pic(t)?.classList.add("lift")), s && (o.style.left = `${n.clientX}px`, o.style.top = `${n.clientY}px`));
+		let r = e.clientX, i = e.clientY, a = this.ghost, o = !1, s = (n) => {
+			n.pointerId === e.pointerId && (!o && Math.hypot(n.clientX - r, n.clientY - i) > 4 && (o = !0, a.innerHTML = Le(this.pcs.get(t)), a.hidden = !1, a.style.width = a.style.height = `${this.grid.clientWidth / 8}px`, this.pic(t)?.classList.add("lift")), o && (a.style.transform = `translate3d(${n.clientX}px,${n.clientY}px,0) translate(-50%,-50%) scale(1.12)`));
+		}, c = this.stopDrag = () => {
+			this.stopDrag = null, removeEventListener("pointermove", s), removeEventListener("pointerup", l), removeEventListener("pointercancel", l), a.hidden = !0, this.pic(t)?.classList.remove("lift");
 		}, l = (r) => {
-			if (r.pointerId === e.pointerId) if (removeEventListener("pointermove", c), removeEventListener("pointerup", l), removeEventListener("pointercancel", l), o.hidden = !0, this.pic(t)?.classList.remove("lift"), s) {
-				let e = r.type === "pointerup" ? this.at(r) : null;
+			if (r.pointerId === e.pointerId) if (c(), o) {
+				let e = r.type === "pointerup" ? this.over(r) : null;
 				e && e !== t && this.play(t, e, !0);
-			} else n === "again" && (this.sel = null, this.draw());
+			} else n === "again" && r.type === "pointerup" && (this.sel = null, this.draw());
 		};
-		addEventListener("pointermove", c), addEventListener("pointerup", l), addEventListener("pointercancel", l);
+		addEventListener("pointermove", s), addEventListener("pointerup", l), addEventListener("pointercancel", l);
 	}
-}, Ve = {
+}, He = {
 	p: 1,
 	n: 3,
 	b: 3,
@@ -2141,21 +2169,21 @@ var Be = class {
 	q: 9,
 	k: 0
 };
-function He(e, t) {
+function Ue(e, t) {
 	let n;
 	try {
 		n = new w(e);
 	} catch {
 		return 0;
 	}
-	return Ue(n, t);
+	return We(n, t);
 }
-function Ue(e, t) {
+function We(e, t) {
 	let n = e.get(t);
 	if (!n || n.color === e.turn()) return 0;
 	let r = e.attackers(t, e.turn()).map((t) => ({
 		from: t,
-		value: We(e.get(t)?.type ?? "k")
+		value: Ge(e.get(t)?.type ?? "k")
 	})).sort((e, t) => e.value - t.value), i = t[1] === "8" || t[1] === "1";
 	for (let { from: a } of r) {
 		let r = e.get(a)?.type === "p";
@@ -2168,66 +2196,66 @@ function Ue(e, t) {
 		} catch {
 			continue;
 		}
-		let o = (Ve[n.type] ?? 0) - Ue(e, t);
+		let o = (He[n.type] ?? 0) - We(e, t);
 		return e.undo(), Math.max(0, o);
 	}
 	return 0;
 }
-function We(e) {
-	return e === "k" ? 100 : Ve[e] ?? 0;
+function Ge(e) {
+	return e === "k" ? 100 : He[e] ?? 0;
 }
 //#endregion
 //#region src/lib/analysis/side.ts
-function Ge(e, t) {
+function Ke(e, t) {
 	return t ? t === "w" : e % 2 == 0;
 }
 //#endregion
 //#region src/lib/analysis/classify.ts
-function Ke(e) {
+function qe(e) {
 	let t = 103.1668 * Math.exp(-.09 * e) - 3.1669;
 	return Math.min(100, Math.max(0, t));
 }
-var qe = .37, Je = 1;
-function Ye(e) {
+var Je = .37, Ye = 1;
+function Xe(e) {
 	if (e.length === 0) return null;
-	let t = e.reduce((e, t) => e + Math.max(t.accuracy, Je) ** qe, 0);
-	return Math.min(100, Math.max(0, (t / e.length) ** (1 / qe)));
-}
-function Xe(e, t) {
-	return Ye(e.filter((e) => Ge(e.moveIndex, e.color) === (t === "white") && e.classification !== "Book" && e.classification !== "Forced"));
+	let t = e.reduce((e, t) => e + Math.max(t.accuracy, Ye) ** Je, 0);
+	return Math.min(100, Math.max(0, (t / e.length) ** (1 / Je)));
 }
 function Ze(e, t) {
-	let n = (e) => Ge(e.moveIndex, e.color) === (t === "white") && e.classification !== "Book" && e.classification !== "Forced", r = (t) => Ye(e.filter((e) => n(e) && e.phase === t));
+	return Xe(e.filter((e) => Ke(e.moveIndex, e.color) === (t === "white") && e.classification !== "Book" && e.classification !== "Forced"));
+}
+function Qe(e, t) {
+	let n = (e) => Ke(e.moveIndex, e.color) === (t === "white") && e.classification !== "Book" && e.classification !== "Forced", r = (t) => Xe(e.filter((e) => n(e) && e.phase === t));
 	return {
 		opening: r("opening"),
 		middlegame: r("middlegame"),
 		endgame: r("endgame")
 	};
 }
-function Qe(e) {
+function $e(e) {
 	return 50 + 50 * (2 / (1 + Math.exp(-.00368208 * e)) - 1);
 }
-function $e(e) {
+function et(e) {
 	return e.cp === null ? e.mate === null ? 0 : e.mate > 0 ? 1e4 : -1e4 : e.cp;
 }
-var et = 80, tt = 55, nt = 10, rt = 45, it = 1, at = 20, ot = 20;
-function st(e) {
+var tt = 80, nt = 55, rt = 10, it = 45, at = 1, ot = 20, st = 20;
+function ct(e) {
 	let t = e.split(" ")[0], n = 0;
 	for (let e of t) {
 		let t = e.toLowerCase();
-		(t === "n" || t === "b" || t === "r" || t === "q") && (n += Ve[t]);
+		(t === "n" || t === "b" || t === "r" || t === "q") && (n += He[t]);
 	}
 	return n;
 }
-function ct(e, t, n) {
+function lt(e, t, n) {
 	let r = e.get(t);
 	if (!r) return !1;
-	let i = r.color === "w" ? "b" : "w", a = e.attackers(t, r.color), o = e.attackers(t, i).filter((t) => a.length === 0 || e.get(t)?.type !== "k").filter((r) => !n || D(e, r, t));
+	let i = r.color === "w" ? "b" : "w", a = e.attackers(t, r.color), o = e.attackers(t, i).filter((t) => a.length === 0 || e.get(t)?.type !== "k").filter((r) => !n || E(e, r, t));
 	if (o.length === 0) return !1;
-	let s = Ve[r.type] ?? 0;
-	return o.some((t) => (Ve[e.get(t)?.type ?? "k"] ?? 0) < s) ? !0 : o.length > a.length;
+	let s = He[r.type] ?? 0;
+	return o.some((t) => (He[e.get(t)?.type ?? "k"] ?? 0) < s) ? !0 : o.length > a.length;
 }
-function D(e, t, n) {
+function E(e, t, n) {
 	try {
 		return e.move({
 			from: t,
@@ -2238,63 +2266,63 @@ function D(e, t, n) {
 		return !1;
 	}
 }
-function lt(e) {
+function ut(e) {
 	if (!e.color || !e.before || !e.after || e.piece === "k" || e.piece === "p") return [];
 	try {
-		let t = new w(e.after), n = Ve[e.piece] ?? 0;
-		if (e.captured && (Ve[e.captured] ?? 0) >= n || !ct(t, e.to, !0)) return [];
+		let t = new w(e.after), n = He[e.piece] ?? 0;
+		if (e.captured && (He[e.captured] ?? 0) >= n || !lt(t, e.to, !0)) return [];
 		let r = new w(e.before);
-		for (let i of r.board()) for (let a of i) if (!(!a || a.color !== e.color || a.square === e.from || a.type === "k" || a.type === "p") && !((Ve[a.type] ?? 0) < n) && ct(r, a.square, !1) && !ct(t, a.square, !0)) return [];
+		for (let i of r.board()) for (let a of i) if (!(!a || a.color !== e.color || a.square === e.from || a.type === "k" || a.type === "p") && !((He[a.type] ?? 0) < n) && lt(r, a.square, !1) && !lt(t, a.square, !0)) return [];
 		return [e.to];
 	} catch {
 		return [];
 	}
 }
-function ut(e) {
-	return lt(e).length > 0;
+function dt(e) {
+	return ut(e).length > 0;
 }
-function dt(e, t) {
+function ft(e, t) {
 	if (!t?.before || !e.color || !e.before || !e.after || e.captured || e.piece === "k" || e.piece === "p") return [];
 	try {
 		let n = new w(e.after);
 		if (n.isCheck()) return [];
 		let r = new w(e.before), i = new w(t.before);
-		return n.board().flat().filter((t) => t != null && t.color === e.color && t.square !== e.to && t.type !== "k" && t.type !== "p").map((e) => e.square).filter((t) => n.attackers(t, e.color).length === 0 && ct(n, t, !0) && ct(r, t, !1) && !ct(i, t, !1));
+		return n.board().flat().filter((t) => t != null && t.color === e.color && t.square !== e.to && t.type !== "k" && t.type !== "p").map((e) => e.square).filter((t) => n.attackers(t, e.color).length === 0 && lt(n, t, !0) && lt(r, t, !1) && !lt(i, t, !1));
 	} catch {
 		return [];
 	}
 }
-function O(e, t) {
+function D(e, t) {
 	let n = 0;
 	for (let r of e.split(" ")[0]) {
-		let e = Ve[r.toLowerCase()];
+		let e = He[r.toLowerCase()];
 		e != null && (n += (r === r.toLowerCase() ? "b" : "w") === t ? e : -e);
 	}
 	return n;
 }
-function ft(e, t, n) {
+function pt(e, t, n) {
 	if (!t || n.length === 0 || !e.color || !e.before || !e.after) return !1;
 	try {
 		let r = new w(e.after), [i, a, o] = t.split(" "), s = r.move(i);
-		if (!s.captured || !n.includes(s.to) || (a && r.move(a), O(r.fen(), e.color) < O(e.before, e.color))) return !1;
+		if (!s.captured || !n.includes(s.to) || (a && r.move(a), D(r.fen(), e.color) < D(e.before, e.color))) return !1;
 		let c = o ? r.move(o).captured : void 0;
 		return c == null || c === "p";
 	} catch {
 		return !1;
 	}
 }
-function pt(e) {
+function mt(e) {
 	if (!e.after || !e.piece || !e.color) return !1;
-	let t = Ve[e.piece] ?? 0;
+	let t = He[e.piece] ?? 0;
 	try {
 		let n = new w(e.after), r = e.color === "w" ? "b" : "w";
-		for (let i of n.board()) for (let a of i) if (!(!a || a.color !== e.color || a.square === e.to) && !((Ve[a.type] ?? 0) <= t) && n.isAttacked(a.square, r) && !n.isAttacked(a.square, e.color)) return !0;
+		for (let i of n.board()) for (let a of i) if (!(!a || a.color !== e.color || a.square === e.to) && !((He[a.type] ?? 0) <= t) && n.isAttacked(a.square, r) && !n.isAttacked(a.square, e.color)) return !0;
 		return !1;
 	} catch {
 		return !1;
 	}
 }
-function mt(e) {
+function ht(e) {
 	if (!e.before) return !1;
 	try {
 		return new w(e.before).moves().length === 1;
@@ -2302,7 +2330,7 @@ function mt(e) {
 		return !1;
 	}
 }
-var ht = 1600, gt = 2e3, _t = {
+var gt = 1600, _t = 2e3, vt = {
 	brilliantLossMax: 2,
 	greatNearBestLossMax: 1.5,
 	greatHeldLossMax: Infinity,
@@ -2311,7 +2339,7 @@ var ht = 1600, gt = 2e3, _t = {
 	greatOnlyMoveGapMin: 30,
 	greatOnlyMoveWinPctMin: 0,
 	greatOnlyMoveSecondMax: 50
-}, vt = {
+}, yt = {
 	brilliantLossMax: 3,
 	greatNearBestLossMax: 2.5,
 	greatHeldLossMax: 2.5,
@@ -2320,7 +2348,7 @@ var ht = 1600, gt = 2e3, _t = {
 	greatOnlyMoveGapMin: 12,
 	greatOnlyMoveWinPctMin: 55,
 	greatOnlyMoveSecondMax: 100
-}, k = {
+}, O = {
 	brilliantLossMax: 1,
 	greatNearBestLossMax: 1,
 	greatHeldLossMax: Infinity,
@@ -2330,40 +2358,40 @@ var ht = 1600, gt = 2e3, _t = {
 	greatOnlyMoveWinPctMin: 0,
 	greatOnlyMoveSecondMax: 50
 };
-function yt(e) {
-	return e == null ? _t : e < ht ? vt : e > gt ? k : _t;
+function bt(e) {
+	return e == null ? vt : e < gt ? yt : e > _t ? O : vt;
 }
-var bt = 50, xt = 85, St = 5, Ct = 620;
-function wt(e, t, n, r, i, a, o, s, c, l = !1, u = !1, d = !1, f = !1, p = !1) {
-	let m = r == null ? void 0 : r - e, h = yt(c), g = !l && n != null && r != null && m != null && e <= h.brilliantLossMax && m >= 50 && !u && !n.promotion && (p || ut(n)) && !pt(n), _ = !f && t && e <= h.greatHeldLossMax && i != null && r != null, v = _ && d && Qe(i) >= Math.max(h.greatRefutationGapMin, h.greatRefutationWinPctMin), y = _ && r < xt && Qe(i) >= Math.max(h.greatOnlyMoveGapMin, h.greatOnlyMoveWinPctMin), b = g || v || y, x = (e) => ({
+var xt = 50, St = 85, Ct = 5, wt = 620;
+function Tt(e, t, n, r, i, a, o, s, c, l = !1, u = !1, d = !1, f = !1, p = !1) {
+	let m = r == null ? void 0 : r - e, h = bt(c), g = !l && n != null && r != null && m != null && e <= h.brilliantLossMax && m >= 50 && !u && !n.promotion && (p || dt(n)) && !mt(n), _ = !f && t && e <= h.greatHeldLossMax && i != null && r != null, v = _ && d && $e(i) >= Math.max(h.greatRefutationGapMin, h.greatRefutationWinPctMin), y = _ && r < St && $e(i) >= Math.max(h.greatOnlyMoveGapMin, h.greatOnlyMoveWinPctMin), b = g || v || y, x = (e) => ({
 		classification: e,
 		secondLineMatters: b
 	});
-	if (g && !(a != null && a >= Ct && a < 1e4)) return x("Brilliant");
+	if (g && !(a != null && a >= wt && a < 1e4)) return x("Brilliant");
 	if (v && a != null) {
-		let e = Qe(i) - Qe(a);
-		if (e >= h.greatRefutationGapMin && (r < 90 || e >= bt)) return x("Great");
+		let e = $e(i) - $e(a);
+		if (e >= h.greatRefutationGapMin && (r < 90 || e >= xt)) return x("Great");
 	}
-	if (y && a != null && Qe(i) - Qe(a) >= h.greatOnlyMoveGapMin && Qe(a) < h.greatOnlyMoveSecondMax) return x("Great");
-	let ee = e <= h.greatNearBestLossMax;
-	return !f && ee && r != null && s != null && (r < 50 && s >= 50 && s - r >= St || r <= 55 && s >= 75) ? x("Great") : x(t ? "Best" : r != null && m != null && r >= et && m <= tt && (o == null || o < et) || d && e > nt && r != null && r >= rt && o != null && o < et && s != null && s > it ? "Miss" : e <= 2 ? "Excellent" : e <= 5 ? "Good" : e <= 10 ? "Inaccuracy" : e <= 20 ? "Mistake" : "Blunder");
+	if (y && a != null && $e(i) - $e(a) >= h.greatOnlyMoveGapMin && $e(a) < h.greatOnlyMoveSecondMax) return x("Great");
+	let S = e <= h.greatNearBestLossMax;
+	return !f && S && r != null && s != null && (r < 50 && s >= 50 && s - r >= Ct || r <= 55 && s >= 75) ? x("Great") : x(t ? "Best" : r != null && m != null && r >= tt && m <= nt && (o == null || o < tt) || d && e > rt && r != null && r >= it && o != null && o < tt && s != null && s > at ? "Miss" : e <= 2 ? "Excellent" : e <= 5 ? "Good" : e <= 10 ? "Inaccuracy" : e <= 20 ? "Mistake" : "Blunder");
 }
-function Tt(e, t, n = 0, r, i) {
-	return Dt(e, t, n, r, i, null);
+function Et(e, t, n = 0, r, i) {
+	return Ot(e, t, n, r, i, null);
 }
-function Et(e, t, n, r) {
+function Dt(e, t, n, r) {
 	let i = /* @__PURE__ */ new Set();
 	return {
-		analyses: Dt(e, t, 0, n, r, i),
+		analyses: Ot(e, t, 0, n, r, i),
 		sensitivePlies: i
 	};
 }
-function Dt(e, t, n, r, i, a) {
-	let o = [], s = /* @__PURE__ */ new Map(), c = Math.max(n, at), l = !1;
+function Ot(e, t, n, r, i, a) {
+	let o = [], s = /* @__PURE__ */ new Map(), c = Math.max(n, ot), l = !1;
 	for (let u = 0; u < e.length; u++) {
-		!l && e[u].after && st(e[u].after) <= ot && (l = !0);
+		!l && e[u].after && ct(e[u].after) <= st && (l = !0);
 		let d = u < c ? "opening" : l ? "endgame" : "middlegame", f = u < n, p = e[u].color;
-		if (!f && mt(e[u])) {
+		if (!f && ht(e[u])) {
 			o.push({
 				moveIndex: u,
 				color: p,
@@ -2386,8 +2414,8 @@ function Dt(e, t, n, r, i, a) {
 			});
 			continue;
 		}
-		let g = Ge(u, p), _ = g ? $e(m) : -$e(m), v = g ? $e(h) : -$e(h), y = Math.max(0, Qe(_) - Qe(v)), b = Qe(v), x = m.bestMoveSan !== null && e[u].san === m.bestMoveSan, ee = m.secondBestCp === null ? null : g ? m.secondBestCp : -m.secondBestCp, te = u > 0 ? t[u - 1] : null, ne = te ? g ? $e(te) : -$e(te) : null, S = ne == null ? void 0 : Qe(ne), re = g ? r : i, ie = lt(e[u]), ae = ie.length === 0 && x ? dt(e[u], e[u - 1]) : [], oe = [...ie, ...ae], se = ft(e[u], h.pv, oe), ce = $e(m) * (g ? 1 : -1) >= 1e4 && $e(h) * (g ? 1 : -1) < 1e4, le = s.get(u - 1), ue = le === "Mistake" || le === "Blunder" || le === "Miss", de = u > 0 ? e[u - 1] : void 0, fe = e[u].captured, pe = !!(de?.captured && fe && de.to === e[u].to && Ve[fe] <= Ve[de.captured]), { classification: me, secondLineMatters: he } = wt(y, x, e[u], Qe(_), _, ee, S, b, re, a == null && s.get(u - 2) === "Brilliant" || ce, se, ue, pe, ae.length > 0);
-		if (a != null && he && a.add(u), f && me !== "Brilliant" && me !== "Great") {
+		let g = Ke(u, p), _ = g ? et(m) : -et(m), v = g ? et(h) : -et(h), y = Math.max(0, $e(_) - $e(v)), b = $e(v), x = m.bestMoveSan !== null && e[u].san === m.bestMoveSan, S = m.secondBestCp === null ? null : g ? m.secondBestCp : -m.secondBestCp, ee = u > 0 ? t[u - 1] : null, te = ee ? g ? et(ee) : -et(ee) : null, C = te == null ? void 0 : $e(te), ne = g ? r : i, re = ut(e[u]), ie = re.length === 0 && x ? ft(e[u], e[u - 1]) : [], ae = [...re, ...ie], oe = pt(e[u], h.pv, ae), se = et(m) * (g ? 1 : -1) >= 1e4 && et(h) * (g ? 1 : -1) < 1e4, ce = s.get(u - 1), le = ce === "Mistake" || ce === "Blunder" || ce === "Miss", ue = u > 0 ? e[u - 1] : void 0, de = e[u].captured, fe = !!(ue?.captured && de && ue.to === e[u].to && He[de] <= He[ue.captured]), { classification: pe, secondLineMatters: me } = Tt(y, x, e[u], $e(_), _, S, C, b, ne, a == null && s.get(u - 2) === "Brilliant" || se, oe, le, fe, ie.length > 0);
+		if (a != null && me && a.add(u), f && pe !== "Brilliant" && pe !== "Great") {
 			o.push({
 				moveIndex: u,
 				color: p,
@@ -2398,12 +2426,12 @@ function Dt(e, t, n, r, i, a) {
 			}), s.set(u, "Book");
 			continue;
 		}
-		s.set(u, me), o.push({
+		s.set(u, pe), o.push({
 			moveIndex: u,
 			color: p,
 			lossInWinPct: y,
-			classification: me,
-			accuracy: Ke(y),
+			classification: pe,
+			accuracy: qe(y),
 			winPctAfterRaw: b,
 			phase: d
 		});
@@ -2412,35 +2440,85 @@ function Dt(e, t, n, r, i, a) {
 }
 //#endregion
 //#region src/app/coach.ts
-var A = {
+var k = {
 	p: "pawn",
 	n: "knight",
 	b: "bishop",
 	r: "rook",
 	q: "queen",
 	k: "king"
-}, Ot = (e) => e.charCodeAt(0) - 97, kt = (e) => e[1] - 1, At = (e, t) => e < 0 || e > 7 || t < 0 || t > 7 ? null : "abcdefgh"[e] + (t + 1), jt = (e) => e === "w" ? "b" : "w", Mt = (e) => e === "k" ? 100 : Ve[e] ?? 0, Nt = [
+}, A = (e) => e.charCodeAt(0) - 97, kt = (e) => e[1] - 1, j = (e, t) => e < 0 || e > 7 || t < 0 || t > 7 ? null : "abcdefgh"[e] + (t + 1), At = (e) => e === "w" ? "b" : "w", M = (e) => e === "k" ? 100 : He[e] ?? 0, jt = [
 	"d4",
 	"e4",
 	"d5",
 	"e5"
-], Pt = () => ({
+], Mt = () => ({
 	arrows: [],
 	squares: []
-}), Ft = (e, t) => e[(t * 7919 >>> 3) % e.length], It = (e) => e.cp ?? (e.mate ? Math.sign(e.mate) * 1e4 : 0);
-function Lt(e, t) {
+}), Nt = (e) => e.cp ?? (e.mate ? Math.sign(e.mate) * 1e4 : 0);
+function Pt(e, t) {
 	let n = e.split(" ");
 	return n[1] = t, n[3] = "-", n.join(" ");
 }
-var Rt = (e) => {
+var Ft = (e) => {
 	try {
 		return new w(e);
 	} catch {
 		return null;
 	}
+}, It = (e) => e === "w" ? "White" : "Black", Lt = {
+	b: [
+		[1, 1],
+		[1, -1],
+		[-1, 1],
+		[-1, -1]
+	],
+	r: [
+		[1, 0],
+		[-1, 0],
+		[0, 1],
+		[0, -1]
+	]
 };
-function zt(e, t) {
-	let n = [], r = e.color, i = jt(r), a = e.promotion ?? e.piece, o = A[e.piece], s = e.to, c = e.from, l = Rt(e.after), u = Rt(e.before);
+Lt.q = [...Lt.b, ...Lt.r];
+var Rt = (e) => e.length < 2 ? e.join("") : `${e.slice(0, -1).join(", ")} and ${e[e.length - 1]}`, zt = [
+	"no",
+	"one",
+	"two",
+	"three",
+	"four",
+	"five",
+	"six",
+	"seven",
+	"eight",
+	"nine"
+];
+function Bt(e, t, n, r) {
+	let i = 0;
+	for (let n = 0; n < 8; n++) for (let a = 0; a < 8; a++) {
+		let o = j(n, a);
+		o !== t && e.get(o)?.color !== r && e.attackers(o, r).includes(t) && i++;
+	}
+	return n === "p" ? 0 : i;
+}
+function Vt(e, t, n, r) {
+	for (let i = 1; i < 8; i++) {
+		let a = j(A(t) + n * i, kt(t) + r * i);
+		if (!a) return null;
+		let o = e.get(a);
+		if (o) return {
+			sq: a,
+			...o
+		};
+	}
+	return null;
+}
+function Ht(e) {
+	let t = e.board().flat().reduce((e, t) => e + (t && t.type !== "k" ? (t.color === "w" ? 1 : -1) * M(t.type) : 0), 0), n = Math.abs(t);
+	return n < 1 ? "material is level" : `${It(t > 0 ? "w" : "b")} is ${n < 1.5 ? "a pawn" : n < 2.5 ? "two pawns" : n < 4 ? "about a piece" : n < 6.5 ? "about a rook" : "far"} ahead`;
+}
+function Ut(e, t) {
+	let n = [], r = e.color, i = At(r), a = e.promotion ?? e.piece, o = k[e.piece], s = e.to, c = e.from, l = Ft(e.after), u = Ft(e.before);
 	if (!l || !u) return n;
 	let d = (e, t, r, i, a, ...o) => n.push({
 		kind: e,
@@ -2448,7 +2526,7 @@ function zt(e, t) {
 		weight: r,
 		to: i,
 		hint: {
-			...Pt(),
+			...Mt(),
 			...a
 		},
 		ing: o
@@ -2465,29 +2543,78 @@ function zt(e, t) {
 				tone: r
 			}))
 		}
-	}), m = l.board().flat().filter((e) => e && "nbrq".includes(e.type)).length <= 5, h = r === "w" ? "1" : "8", g = l.moveNumber() * 2;
-	if (l.isCheckmate()) return d("mate", "mate", 100, "deliver checkmate", {}, ["Checkmate! That's the cleanest way to finish."], ["And that is checkmate. Beautifully done!"], ["Checkmate! The king has nowhere left to go."]), n;
-	if (l.isStalemate()) return d("stale", "endgame", 99, "force stalemate", {}, ["Stalemate. There are no legal moves left, so the game is drawn."]), n;
-	let _ = l.board().flat().filter((e) => e && e.color === i && l.attackers(e.square, r).includes(s)), v = He(e.after, s) <= 0, y = _.filter((e) => e.type === "k" || Mt(e.type) > Mt(a) || !l.attackers(e.square, i).length && e.type !== "p");
-	if (v && y.length >= 2) {
-		let e = [...y].sort((e, t) => Mt(t.type) - Mt(e.type)).slice(0, 2).map((e) => A[e.type]), t = e[0] === e[1] ? `both ${e[0]}s` : `the ${e[0]} and ${e[1]}`, n = y.map((e) => f(s, e.square));
-		d("fork", "fork", 90, `fork ${t}`, { arrows: n }, [
-			"A ",
-			p("fork", n, [s]),
-			`! The ${o} attacks ${t} at the same time.`
-		], [
-			`This ${o} `,
+	}), m = l.board().flat().filter((e) => e && "nbrq".includes(e.type)).length <= 5, h = r === "w" ? "1" : "8", g = l.moveNumber() * 2, _ = (e, t = l) => `${k[t.get(e).type]} on ${e}`, v = () => {
+		let e = l.findPiece({
+			type: "k",
+			color: i
+		})[0], t = l.attackers(e, r), n = t[0] && l.attackers(t[0], r)[0];
+		return t.length > 1 ? [`Checkmate, with check from the ${_(t[0])} and the ${_(t[1])} together. Only a king move could answer both, and it has none.`] : [Math.max(Math.abs(A(e) - A(t[0])), Math.abs(kt(e) - kt(t[0]))) === 1 && n ? `Checkmate. The king can't take the ${_(t[0])} because the ${_(n)} guards it, and every other square is covered.` : `Checkmate. The ${_(t[0])} gives the check, and the king on ${e} has no free square.`];
+	};
+	if (l.isCheckmate()) return d("mate", "mate", 100, "deliver checkmate", {}, v()), n;
+	let y = () => {
+		let t = b.filter((e) => e.type !== "k" && !u.attackers(e.square, r).includes(c)).sort((e, t) => M(t.type) - M(e.type))[0];
+		if (t && x && t.type === a && l.attackers(t.square, i).length) return [
+			`The ${o} goes to ${s} and `,
+			p(`offers a trade with the ${_(t.square)}`, [f(s, t.square)], [t.square]),
+			"."
+		];
+		if (t) return [
+			`From ${s} the ${o} `,
+			p(`looks at the ${_(t.square)}`, [f(s, t.square)], [t.square]),
+			"."
+		];
+		let n = l.board().flat().find((e) => e && e.color === r && e.square !== s && e.type !== "k" && l.attackers(e.square, r).includes(s) && !u.attackers(e.square, r).includes(c) && l.attackers(e.square, i).length);
+		if (n) return [
+			`The ${o} adds `,
+			p(`cover to the ${_(n.square)}`, [f(s, n.square)], [n.square]),
+			`, which ${It(i)} is attacking.`
+		];
+		if (e.piece === "p") {
+			let e = r === "w" ? 1 : -1, t = [j(A(s) - 1, kt(s) + e), j(A(s) + 1, kt(s) + e)].filter(Boolean);
+			return [
+				`The pawn steps to ${s}${t.length ? " and takes " : ""}`,
+				...t.length ? [p(Rt(t), [], t), ` away from ${It(i)}`] : [],
+				"."
+			];
+		}
+		if (e.piece === "k" && u.isCheck()) return [`The king steps out of check from the ${_(u.attackers(c, i)[0], u)}.`];
+		if (e.piece === "k") return [`The king moves from ${c} to ${s}.`];
+		let d = [..."abcdefgh"].map((e) => e + h).filter((e) => {
+			let t = l.get(e);
+			return t?.type === "r" && t.color === r;
+		});
+		if (c[1] === h && s[1] !== h && d.length === 2 && l.attackers(d[1], r).includes(d[0])) return [
+			`With the ${o} on ${s}, `,
+			p("the rooks are connected", [f(d[0], d[1])], d),
+			"."
+		];
+		let m = Bt(u, c, e.piece, r), g = Bt(l, s, a, r);
+		return [g > m ? `The ${o} reaches ${g} squares from ${s}. On ${c} it had ${m}.` : `The ${o} moves from ${c} to ${s}.`];
+	};
+	if (l.isStalemate()) return d("stale", "endgame", 99, "force stalemate", {}, [`Stalemate. ${It(i)} isn't in check but has no legal move, so it's a draw.`]), n;
+	let b = l.board().flat().filter((e) => e && e.color === i && l.attackers(e.square, r).includes(s)), x = Ue(e.after, s) <= 0, S = b.filter((e) => e.type === "k" || M(e.type) > M(a) || !l.attackers(e.square, i).length && e.type !== "p");
+	if (x && S.length >= 2) {
+		let e = [...S].sort((e, t) => M(t.type) - M(e.type)).slice(0, 2).map((e) => k[e.type]), t = e[0] === e[1] ? `both ${e[0]}s` : `the ${e[0]} and ${e[1]}`, n = S.map((e) => f(s, e.square));
+		d("fork", "fork", 90, `fork ${t}`, { arrows: n }, S.some((e) => e.type === "k") ? [
+			`The ${o} on ${s} gives check and `,
+			p(`hits the ${_(S.filter((e) => e.type !== "k").sort((e, t) => M(t.type) - M(e.type))[0].square)}`, n, [s]),
+			" too. The king has to be dealt with first."
+		] : [
+			`From ${s} the ${o} `,
 			p("forks", n, [s]),
-			` ${t}. They can't both be saved.`
+			` the ${Rt(S.slice(0, 3).map((e) => _(e.square)))}.`
 		]);
 	}
-	if (e.promotion && d("promote", "endgame", 88, "promote the pawn", {}, [`The pawn makes it all the way and becomes a ${A[e.promotion]}!`], [`Promotion! A brand new ${A[e.promotion]} joins the board.`]), e.captured) {
-		let n = t && t.captured && t.to === s, r = Mt(e.captured) - Math.max(0, He(e.after, s)), i = A[e.captured];
-		n ? d("recapture", "capture", 62, "recapture", {}, [`Taking back the ${i} and keeping the material level.`], [`Recapturing on ${s} is the natural reply.`], [`The ${o} recaptures, so nothing is lost.`]) : r >= 1 ? d("wins", "material", 84, `win ${r === 1 ? "a pawn" : `the ${i}`}`, {}, [`Winning ${r === 1 ? "a pawn" : `a ${i}`}! That was up for grabs.`], [
-			`That ${i} was `,
-			p("undefended", [], [s]),
-			", and it gets picked up."
-		], [`Free material: the ${i} on ${s} comes off the board.`]) : r === 0 ? d("trade", "capture", 48, e.captured === e.piece ? `trade ${i}s` : `trade the ${o} for the ${i}`, {}, [e.captured === e.piece ? `Offering a trade of ${i}s.` : `Trading the ${o} for the ${i}.`], ["An even exchange that simplifies the position."]) : d("sac", "material", 70, `give up the ${o} for an attack`, {}, [`Giving up the ${o} to open things up.`], [`A bold capture: the ${o} is offered for more than material.`]);
+	if (e.promotion && d("promote", "endgame", 88, "promote the pawn", {}, [`The pawn reaches ${s} and becomes a ${k[e.promotion]}. Now ${Ht(l)}.`]), e.captured) {
+		let n = t && t.captured && t.to === s, a = M(e.captured) - Math.max(0, Ue(e.after, s)), c = k[e.captured], u = l.attackers(s, i).map((e) => l.get(e).type), f = u.sort((e, t) => M(e) - M(t))[0], m = l.findPiece({
+			type: "k",
+			color: i
+		})[0];
+		n ? d("recapture", "capture", 62, "recapture", {}, [`Takes back the ${c} on ${s}, so ${Ht(l)}.`]) : a >= 1 ? d("wins", "material", 84, `win ${a === 1 ? "a pawn" : `the ${c}`}`, {}, u.length ? [`Takes the ${c} on ${s}. ${M(e.captured) > M(e.piece) ? `If the ${k[f]} takes back, ${It(r)} has given a ${o} for a ${c}.` : `Taking back doesn't pay for ${It(i)}.`}`] : [
+			`The ${c} on ${s} `,
+			p("had no defender", [], [s]),
+			`, so the ${o} takes it for free. Now ${Ht(l)}.`
+		]) : a === 0 ? d("trade", "capture", 48, e.captured === e.piece ? `trade ${c}s` : `trade the ${o} for the ${c}`, {}, [`${e.captured === e.piece ? `Trades ${c}s` : `Gives the ${o} for the ${c}`} on ${s}. ${f ? `${It(i)} can take back with ${u.length > 1 && u.filter((e) => e === f).length > 1 ? "either" : "the"} ${k[f]}.` : ""}`.trim()]) : d("sac", "material", 70, `give up the ${o} for an attack`, {}, [`The ${o} takes on ${s} knowing the ${f ? k[f] : "king"} can take it${Math.max(Math.abs(A(m) - A(s)), Math.abs(kt(m) - kt(s))) <= 1 ? `. That pulls apart the cover around the king on ${m}` : ""}.`]);
 	}
 	if ("brq".includes(a)) for (let [e, t] of [
 		[1, 0],
@@ -2502,7 +2629,7 @@ function zt(e, t) {
 		if (a === "b" && e * t === 0 || a === "r" && e * t !== 0) continue;
 		let n = null;
 		for (let i = 1; i < 8; i++) {
-			let a = At(Ot(s) + e * i, kt(s) + t * i);
+			let a = j(A(s) + e * i, kt(s) + t * i);
 			if (!a) break;
 			let o = l.get(a);
 			if (o) {
@@ -2514,16 +2641,12 @@ function zt(e, t) {
 					}, o.type === "p" || o.type === "k") break;
 					continue;
 				}
-				if ((o.type === "k" || o.type === "q" && Mt(n.t) < 9) && v) {
+				if ((o.type === "k" || o.type === "q" && M(n.t) < 9) && x) {
 					let e = [f(s, a)];
-					d("pin", "pin", 66, `pin the ${A[n.t]}`, { arrows: e }, [
-						"This ",
-						p("pins", e, [n.sq]),
-						` the ${A[n.t]} to the ${A[o.type]}.`
-					], [
-						`The ${A[n.t]} is `,
+					d("pin", "pin", 66, `pin the ${k[n.t]}`, { arrows: e }, [
+						`The ${k[n.t]} on ${n.sq} is `,
 						p("pinned", e, [n.sq]),
-						`: moving it would expose the ${A[o.type]}.`
+						o.type === "k" ? `: the king on ${a} is right behind it, so it can't leave the line.` : `: if it moves, the queen on ${a} is lost.`
 					]);
 				}
 				break;
@@ -2531,91 +2654,91 @@ function zt(e, t) {
 		}
 	}
 	for (let e of u.board().flat()) if (e && e.color === r && "brq".includes(e.type) && e.square !== c) {
-		for (let t of l.board().flat()) if (t && t.color === i && (t.type === "k" || Mt(t.type) > Mt(e.type)) && l.attackers(t.square, r).includes(e.square) && !u.attackers(t.square, r).includes(e.square)) {
+		for (let t of l.board().flat()) if (t && t.color === i && (t.type === "k" || M(t.type) > M(e.type)) && l.attackers(t.square, r).includes(e.square) && !u.attackers(t.square, r).includes(e.square)) {
 			let n = [f(e.square, t.square)];
-			d("discover", "fork", 72, `uncover an attack on the ${A[t.type]}`, { arrows: n }, [
-				`Moving the ${o} `,
-				p("uncovers an attack", n, [e.square]),
-				` on the ${A[t.type]}.`
+			d("discover", "fork", 72, `uncover an attack on the ${k[t.type]}`, { arrows: n }, [
+				`The ${o} steps aside and the ${_(e.square)} `,
+				p(`hits the ${_(t.square)}`, n, [e.square]),
+				"."
 			]);
 			break;
 		}
 	}
-	l.isCheck() && !n.some((e) => e.weight > 65) && d("check", "king", 50, "give check", {}, ["Check! The king has to respond right away."], ["Giving check keeps the initiative."], ["A check that forces the opponent's hand."]);
-	let b = y.filter((e) => e.type !== "k").sort((e, t) => Mt(t.type) - Mt(e.type))[0];
-	if (v && y.length === 1 && b) {
-		let e = [f(s, b.square)];
-		d("attack", "position", 58, `attack the ${A[b.type]}`, { arrows: e }, [
-			"This attacks the ",
-			p(A[b.type], e, [b.square]),
-			", which now has to move or be defended."
-		], [
-			"Going after the ",
-			p(A[b.type], e, [b.square]),
-			` on ${b.square}.`
+	l.isCheck() && !n.some((e) => e.weight > 65) && d("check", "king", 50, "give check", {}, ((e) => [`Check from ${s}. ${It(i)} has ${e === 1 ? "only one legal answer" : `${zt[e] ?? e} legal answers`}.`])(l.moves().length));
+	let ee = S.filter((e) => e.type !== "k").sort((e, t) => M(t.type) - M(e.type))[0];
+	if (x && S.length === 1 && ee) {
+		let e = [f(s, ee.square)];
+		d("attack", "position", 58, `attack the ${k[ee.type]}`, { arrows: e }, [
+			`The ${o} on ${s} attacks the `,
+			p(_(ee.square), e, [ee.square]),
+			M(ee.type) > M(a) ? `, which is worth more than a ${o}.` : ", and nothing defends it."
 		]);
 	}
-	if (!e.captured && He(Lt(e.before, i), c) >= 2 && v) d("escape", "position", 60, `move the ${o} to safety`, {}, [`The ${o} was under attack, so it steps to safety.`], [`Getting the ${o} out of danger.`]);
-	else for (let t of l.board().flat()) if (t && t.color === r && t.square !== s && t.type !== "k" && He(Lt(e.before, i), t.square) >= 1 && He(e.after, t.square) <= 0) {
-		let e = l.attackers(t.square, r).includes(s) ? [f(s, t.square)] : [];
-		d("defend", "position", 55, `protect the ${A[t.type]}`, { arrows: e }, [
-			"This ",
-			p("protects", e, [t.square]),
-			` the ${A[t.type]} on ${t.square}.`
-		], [
-			`Good awareness! The ${A[t.type]} on ${t.square} needed `,
-			p("defending", e, [t.square]),
-			"."
-		]);
-		break;
+	if (!e.captured && Ue(Pt(e.before, i), c) >= 2 && x) d("escape", "position", 60, `move the ${o} to safety`, {}, ((e) => [e ? `The ${_(e, u)} was attacking the ${o}, so it goes from ${c} to ${s}.` : `The ${o} was in danger on ${c}. On ${s} it's safe.`])([...u.attackers(c, i)].sort((e, t) => M(u.get(e).type) - M(u.get(t).type))[0]));
+	else if (!e.captured && !l.isCheck() && !u.isCheck()) {
+		for (let t of l.board().flat()) if (t && t.color === r && t.square !== s && t.square !== c && t.type !== "k" && Ue(Pt(e.before, i), t.square) >= 1 && Ue(e.after, t.square) <= 0) {
+			let n = l.attackers(t.square, r).includes(s) ? [f(s, t.square)] : [];
+			if (!n.length && u.attackers(t.square, i).some((e) => l.attackers(t.square, i).includes(e))) continue;
+			d("defend", "position", 55, `protect the ${k[t.type]}`, { arrows: n }, ((r) => [
+				r ? `The ${_(r, u)} was attacking the ` : "Looks after the ",
+				p(_(t.square), n, [t.square]),
+				n.length ? `. Now the ${o} covers it.` : `. ${e.san} deals with that.`
+			])(u.attackers(t.square, i)[0]));
+			break;
+		}
 	}
 	if (/^O-O/.test(e.san) && d("castle", "king", 65, "castle and get the king safe", { squares: [{
 		sq: s,
 		tone: "orange"
-	}] }, ["Castling tucks the king away and brings the rook into the game."], ["The king is safe, and the rook is ready to join in."], ["King safety first. Now the rook can help too."]), (e.piece === "n" || e.piece === "b") && c[1] === h && "bcfg".includes(c[0]) && s[1] !== h && !e.captured) {
-		let t = Nt.filter((e) => l.attackers(e, r).includes(s)), n = t.slice(0, 2).map((e) => f(s, e));
+	}] }, (() => {
+		let t = e.san.startsWith("O-O-O") ? `d${h}` : `f${h}`, n = r === "w" ? 1 : -1, i = [
+			-1,
+			0,
+			1
+		].filter((e) => {
+			let t = j(A(s) + e, kt(s) + n), i = t && l.get(t);
+			return i && i.type === "p" && i.color === r;
+		}).length, a = ![...Array(8).keys()].some((e) => l.get(j(4, e))?.type === "p"), o = Vt(l, t, 0, n);
+		return [`The king ${a ? "leaves the open e-file" : "leaves the middle"} for ${s}${i ? `, behind ${zt[i]} pawn${i > 1 ? "s" : ""}` : ""}. ${o && o.color === r ? `The rook lands on ${t}.` : `The rook lands on ${t} with an open line in front of it.`}`];
+	})()), (e.piece === "n" || e.piece === "b") && c[1] === h && "bcfg".includes(c[0]) && s[1] !== h && !e.captured) {
+		let t = jt.filter((e) => l.attackers(e, r).includes(s)), n = t.slice(0, 2).map((e) => f(s, e));
 		if (e.piece === "b" && /^[bg][27]$/.test(s)) {
-			let e = At(s[0] === "b" ? 4 : 3, r === "w" ? 4 : 3);
-			d("fianchetto", "opening", 47, "fianchetto the bishop", { arrows: [f(s, e)] }, [
-				"A ",
-				p("fianchetto", [f(s, e)], [s]),
-				"! The bishop looks down the long diagonal."
+			let e = j(s[0] === "b" ? 4 : 3, r === "w" ? 4 : 3);
+			d("fianchetto", "opening", 47, "fianchetto the bishop", { arrows: [f(s, e)] }, ((t) => [
+				"The bishop takes ",
+				p("the long diagonal", [f(s, e)], [s]),
+				t ? t.color === i ? `, looking at the ${k[t.type]} on ${t.sq}.` : `. For now the ${k[t.type]} on ${t.sq} is in its way.` : ", open from corner to corner."
+			])(Vt(l, s, s[0] === "b" ? 1 : -1, r === "w" ? 1 : -1)));
+		} else {
+			let e = b.filter((e) => e.type !== "k")[0], i = l.getCastlingRights(r).k ? ["f", "g"].map((e) => e + h).filter((e) => l.get(e)) : null, a = i && i.length === 0 && "fg".includes(c[0]) ? ` ${It(r)} can castle now.` : i && i.length === 1 && "fg".includes(c[0]) ? ` Only the ${_(i[0])} stands between ${It(r)} and castling.` : "";
+			d("develop", "opening", 45, `develop the ${o}`, { arrows: e ? [f(s, e.square)] : n }, [
+				`The ${o} comes out to ${s}`,
+				...e ? [", ", p(`hitting the ${_(e.square)}`, [f(s, e.square)], [e.square])] : t.length ? [" and covers ", p(Rt(t), n, t)] : [],
+				`.${a}`
 			]);
-		} else d("develop", "opening", 45, `develop the ${o}`, { arrows: n }, t.length ? [
-			`Developing the ${o} and adding pressure on the `,
-			p("center", n, t),
-			"."
-		] : [`Developing the ${o} to a useful square.`], [`Another piece joins the game. The ${o} is well placed here.`], [
-			`Getting the ${o} out ${t.length ? "to fight for the " : "early"}`,
-			...t.length ? [p("center", n, t)] : [],
-			". Solid development!"
-		]);
+		}
 	}
 	if (e.piece === "p") {
-		let t = Ot(s), n = kt(s), a = r === "w" ? 1 : -1, o = !0;
+		let t = A(s), n = kt(s), a = r === "w" ? 1 : -1, o = !0;
 		for (let e = n + a; e >= 0 && e < 8; e += a) for (let n of [
 			t - 1,
 			t,
 			t + 1
 		]) {
-			let r = At(n, e), a = r && l.get(r);
+			let r = j(n, e), a = r && l.get(r);
 			a && a.type === "p" && (a.color === i || n === t) && (o = !1);
 		}
-		o && g > 30 && d("passed", "endgame", 57, "push the passed pawn", { arrows: [f(s, At(t, r === "w" ? 7 : 0))] }, [
+		o && g > 30 && d("passed", "endgame", 57, "push the passed pawn", { arrows: [f(s, j(t, r === "w" ? 7 : 0))] }, ((e) => [
 			"The ",
-			p("passed pawn", [f(s, At(t, r === "w" ? 7 : 0))], [s]),
-			" marches forward. No enemy pawn can stop it."
-		], ["Pushing the passed pawn makes the opponent keep an eye on it."]), Nt.includes(s) && g < 30 && !e.captured && d("center", "opening", 46, "claim space in the center", { squares: [{
+			p("passed pawn", [f(s, j(t, r === "w" ? 7 : 0))], [s]),
+			` is ${e === 1 ? "one step" : `${zt[e]} steps`} from becoming a queen, and no pawn can stop it.`
+		])(r === "w" ? 7 - n : n)), jt.includes(s) && g < 30 && !e.captured && d("center", "opening", 46, "claim space in the center", { squares: [{
 			sq: s,
 			tone: "orange"
 		}] }, [
-			"Claiming space in the ",
-			p("center", [], [s]),
-			" and opening lines for the pieces."
-		], [
-			"A pawn in the ",
-			p("center", [], [s]),
-			" gives the pieces room to work."
+			`The pawn on ${s} `,
+			p(`controls ${Rt([j(t - 1, n + a), j(t + 1, n + a)].filter(Boolean))}`, [], [j(t - 1, n + a), j(t + 1, n + a)].filter(Boolean)),
+			c[1] === (r === "w" ? "2" : "7") ? c[0] === "e" ? ` and lets out the bishop on f${h} and the queen.` : c[0] === "d" ? ` and lets out the bishop on c${h}.` : " and backs up the middle from the side." : "."
 		]);
 		let u = [[
 			"b",
@@ -2625,50 +2748,62 @@ function zt(e, t) {
 			"q",
 			3,
 			3
-		]].some(([, e, t]) => Ot(c) >= e && Ot(c) <= t) && g < 24, m = r === "w" ? 0 : 7, h = null;
+		]].some(([, e, t]) => A(c) >= e && A(c) <= t) && g < 24, m = r === "w" ? 0 : 7, _ = null;
 		for (let e of [2, 5]) {
-			let t = At(e, m), n = l.get(t);
-			n?.type === "b" && n.color === r && Math.abs(Ot(c) - e) === 1 && kt(c) === (r === "w" ? 1 : 6) && (h = t);
+			let t = j(e, m), n = l.get(t);
+			n?.type === "b" && n.color === r && Math.abs(A(c) - e) === 1 && kt(c) === (r === "w" ? 1 : 6) && (_ = t);
 		}
-		u && h && d("openb", "opening", 38, "prepare a bishop for development", {}, [
-			"Opening the ",
-			p("diagonal", [f(h, At(Ot(h) + (Ot(c) - Ot(h)) * 3, r === "w" ? 3 : 4))], [h]),
-			" so the bishop can be developed."
-		], ["The bishop can now get to an active square."]), (/^[ah][36]$/.test(s) || /^[gh][36]$/.test(s)) && d("luft", "position", 30, "make a useful pawn move", {}, [`A small pawn move that takes away ${/^[ah]/.test(s) ? s[0] === "a" ? "b" : "g" : "h"}${r === "w" ? 4 : 5} from the opponent's pieces.`]);
+		u && _ && d("openb", "opening", 38, "prepare a bishop for development", {}, [
+			"Opens the ",
+			p("diagonal", [f(_, j(A(_) + (A(c) - A(_)) * 3, r === "w" ? 3 : 4))], [_]),
+			` for the bishop on ${_}.`
+		]), (/^[ah][36]$/.test(s) || /^[gh][36]$/.test(s)) && d("luft", "position", 30, "make a useful pawn move", {}, ((e) => [`Keeps ${It(i)}'s pieces off ${/^[ah]/.test(s) ? s[0] === "a" ? "b" : "g" : "h"}${r === "w" ? 4 : 5}${c[0] === "h" && e === `g${h}` ? `, and gives the king a way out on h${r === "w" ? 2 : 7}` : ""}.`])(l.findPiece({
+			type: "k",
+			color: r
+		})[0]));
 	}
 	if (e.piece === "r") {
 		let e = [...Array(8).keys()].some((e) => {
-			let t = l.get(At(Ot(s), e));
+			let t = l.get(j(A(s), e));
 			return t?.type === "p" && t.color === r;
-		}), t = [...Array(8).keys()].some((e) => l.get(At(Ot(s), e))?.type === "p");
-		kt(s) === (r === "w" ? 6 : 1) ? d("seventh", "position", 52, "bring the rook to the seventh rank", {}, [
-			"A rook on the ",
-			p("seventh rank", [], [s]),
-			" ties the opponent down."
-		]) : !e && Ot(c) !== Ot(s) && d("file", "position", 44, `put the rook on the ${t ? "half-open" : "open"} file`, { arrows: [f(s, At(Ot(s), r === "w" ? 6 : 1))] }, [
-			"The rook takes over the ",
-			p(t ? "half-open file" : "open file", [f(s, At(Ot(s), r === "w" ? 6 : 1))]),
-			". Rooks love open lines."
-		]);
+		}), t = [...Array(8).keys()].some((e) => l.get(j(A(s), e))?.type === "p");
+		kt(s) === (r === "w" ? 6 : 1) ? d("seventh", "position", 52, "bring the rook to the seventh rank", {}, ((e) => [
+			"The rook reaches the ",
+			p(r === "w" ? "seventh rank" : "second rank", [], [s]),
+			e.length ? `, where the ${e.length > 1 ? "pawns" : "pawn"} on ${Rt(e)} ${e.length > 1 ? "have" : "has"} never moved.` : " and shuts the king in behind it."
+		])([..."abcdefgh"].map((e) => e + s[1]).filter((e) => {
+			let t = l.get(e);
+			return t?.type === "p" && t.color === i;
+		}))) : !e && A(c) !== A(s) && d("file", "position", 44, `put the rook on the ${t ? "half-open" : "open"} file`, { arrows: [f(s, j(A(s), r === "w" ? 6 : 1))] }, ((e) => [
+			"The rook moves to the ",
+			p(`${t ? "half-open" : "open"} ${s[0]}-file`, [f(s, j(A(s), r === "w" ? 6 : 1))]),
+			e && e.color === i ? `, facing the ${k[e.type]} on ${e.sq}.` : e ? `, behind the ${k[e.type]} on ${e.sq}.` : " and controls all of it."
+		])(Vt(l, s, 0, r === "w" ? 1 : -1)));
 	}
 	if (e.piece === "k" && m) {
-		let e = (e) => Math.max(Math.abs(Ot(e) - 3.5), Math.abs(kt(e) - 3.5));
-		e(s) < e(c) && d("king", "endgame", 42, "activate the king", {}, ["In the endgame the king is a fighting piece. Bring it to the center!"], ["The king heads toward the action."]);
+		let e = (e) => Math.max(Math.abs(A(e) - 3.5), Math.abs(kt(e) - 3.5));
+		e(s) < e(c) && d("king", "endgame", 42, "activate the king", {}, [`${l.board().flat().some((e) => e?.type === "q") ? "Few pieces are left" : "The queens are gone"}, so the king can walk toward the middle: ${c} to ${s}.`]);
 	}
-	return e.piece === "n" && !e.captured && c[1] !== h && "cdef".includes(s[0]) && "3456".includes(s[1]) && v && d("outpost", "position", 34, "centralize the knight", {}, ["The knight is at its best near the center, where it reaches the most squares."]), d("improve", "position", 10, `bring the ${o} to ${s}`, {}, [`Finding a better square for the ${o}.`], [`The ${o} gets a little more active.`], ["A steady move that keeps everything under control."]), n.sort((e, t) => t.weight - e.weight);
+	return e.piece === "n" && !e.captured && c[1] !== h && "cdef".includes(s[0]) && "3456".includes(s[1]) && x && d("outpost", "position", 34, "centralize the knight", {}, ((e) => [e ? `The knight settles on ${s}, where no pawn can chase it away.` : `On ${s} the knight reaches ${zt[Bt(l, s, "n", r)]} squares.`])(![-1, 1].some((e) => {
+		for (let t = kt(s) + (r === "w" ? 1 : -1); t >= 0 && t < 8; t += r === "w" ? 1 : -1) {
+			let n = j(A(s) + e, t), r = n && l.get(n);
+			if (r && r.type === "p" && r.color === i) return !0;
+		}
+		return !1;
+	}))), d("improve", "position", 10, `bring the ${o} to ${s}`, {}, y()), n.sort((e, t) => t.weight - e.weight);
 }
-var Bt = (e, t) => {
+var Wt = (e, t) => {
 	if (!t) return null;
 	try {
 		return new w(e).move(t);
 	} catch {
 		return null;
 	}
-}, Vt = Bt, Ht = (e) => e?.pv?.split(" ").filter(Boolean) ?? [];
-function Ut(e, t) {
-	let n = Rt(e);
+}, Gt = Wt, Kt = (e) => e?.pv?.split(" ").filter(Boolean) ?? [];
+function qt(e, t) {
+	let n = Ft(e);
 	if (!n) return 0;
-	let r = n.turn(), i = () => n.board().flat().reduce((e, t) => e + (t && t.type !== "k" ? (t.color === r ? 1 : -1) * Mt(t.type) : 0), 0), a = i(), o = 0;
+	let r = n.turn(), i = () => n.board().flat().reduce((e, t) => e + (t && t.type !== "k" ? (t.color === r ? 1 : -1) * M(t.type) : 0), 0), a = i(), o = 0;
 	for (let e = 0; e < Math.min(t.length, 8); e++) {
 		try {
 			n.move(t[e]);
@@ -2679,44 +2814,26 @@ function Ut(e, t) {
 	}
 	return o;
 }
-var Wt = (e) => e >= 8 ? "the queen" : e >= 5 ? "a rook" : e >= 3 ? "a piece" : e >= 2 ? "two pawns" : "a pawn";
-function Gt(e) {
-	let { m: t, cls: n, before: r, after: i, best: a, seed: o, you: s } = e, c = t.color, l = c === "w" ? 1 : -1, u = s === c, d = u ? "your" : "the", f = s ? u ? "your opponent" : "you" : c === "w" ? "Black" : "White", p = f[0].toUpperCase() + f.slice(1), m = zt(t, e.prev)[0], h = (e, t = Pt(), n = "Show Moves", r = null) => ({
+var Jt = (e) => e >= 8 ? "the queen" : e >= 5 ? "a rook" : e >= 3 ? "a piece" : e >= 2 ? "two pawns" : "a pawn";
+function Yt(e) {
+	let { m: t, cls: n, before: r, after: i, best: a, seed: o, you: s } = e, c = t.color, l = c === "w" ? 1 : -1, u = s === c, d = u ? "your" : "the", f = s ? u ? "your opponent" : "you" : c === "w" ? "Black" : "White", p = f[0].toUpperCase() + f.slice(1), m = Ut(t, e.prev)[0], h = (e, t = Mt(), n = "Show Moves", r = null) => ({
 		toks: e,
 		hint: t,
 		show: n,
 		theme: r
 	}), g = (e, t = 0) => e.ing[(o + t) % e.ing.length], _ = (e) => e ? h(g(e), e.hint, e.kind === "fork" ? "Show Fork" : e.kind === "mate" ? "Show Checkmate" : "Show Idea", e.theme) : h([]);
 	if (e.last && !e.tried) {
-		let t = e.last.result, n = t === "1-0" ? "w" : t === "0-1" ? "b" : null;
-		if (s && n === s) return h([Ft([
-			"A win is a win! What a way to bring it home.",
-			"Victory! You saw this one through to the end.",
-			"Nicely finished. Enjoy that one!"
-		], o)]);
-		if (s && n) return h([Ft([
-			"Tough one, but every loss teaches something. You know what to work on now.",
-			"Not your day, but there is plenty here to learn from.",
-			"That one got away. Next time you will be ready for it."
-		], o)]);
-		if (t === "1/2-1/2") return h(["A draw! Both sides held their ground."]);
-		if (n) return h([`${n === "w" ? "White" : "Black"} takes the game.`]);
+		let n = e.last.result, r = n === "1-0" ? "w" : n === "0-1" ? "b" : null, i = e.last.moves ?? 0, a = t.san.endsWith("#") ? "Checkmate" : "The game ends here", o = e.last.turn;
+		if (n === "1/2-1/2") return h([`A draw after ${i} moves. ${o ? `The closest it came to a winner was around ${o}.` : "Neither side ever got far ahead."}`]);
+		if (r) return h([`${a} after ${i} moves. ${s ? r === s ? "You win" : "You lose this one" : `${It(r)} wins`}${o ? `, and ${o} is where it turned.` : "."}`]);
 	}
 	if (n === "Book") {
-		let t = e.opening?.split(":")[0];
-		return e.lastBook && e.opening ? h([Ft([`This is the ${e.opening}. From here on, you're on your own.`, `That's the last book move: the ${e.opening}.`], o)], m?.hint) : t && e.ply > 1 ? h([Ft([
-			`The ${t} can branch in many directions from here.`,
-			`A well-known move in the ${t}.`,
-			`Still in theory: this is the ${t}.`
-		], o)], m?.hint) : _(m);
+		let t = m ? g(m) : [];
+		return e.lastBook && e.opening ? h([...t, ` That's the last book move in the ${e.opening}.`], m?.hint) : e.named && e.opening ? h([`The ${e.opening}. `, ...t], m?.hint) : _(m);
 	}
-	if (n === "Forced") return h([i && i.mate && Math.sign(i.mate) !== l ? "The only legal move, and it won't be enough." : "There was no choice here: this is the only legal move."]);
-	let v = a && a.san !== t.san ? zt(a, e.prev)[0] : null, y = v && a ? [
-		Ft([
-			" The better move was to ",
-			" It was stronger to ",
-			" Instead, the idea was to "
-		], o + 1),
+	if (n === "Forced") return h([i && i.mate && Math.sign(i.mate) !== l ? "The only legal move, and it still loses to a forced checkmate." : `${r && Ft(t.before)?.isCheck() ? `The check leaves ${u ? "you" : It(c)} no other move` : "Every other move is against the rules here"}.`]);
+	let v = a && a.san !== t.san ? Ut(a, e.prev)[0] : null, y = v && a ? [
+		" Better was to ",
 		{
 			t: v.to,
 			h: {
@@ -2729,9 +2846,9 @@ function Gt(e) {
 			}
 		},
 		"."
-	] : [], b = r ? Qe(l * It(r)) : 50, x = i ? Qe(l * It(i)) : 50, ee = i ? Bt(t.after, i.bestMoveSan) : null, te = ee ? [{
-		from: ee.from,
-		to: ee.to,
+	] : [], b = r ? $e(l * Nt(r)) : 50, x = i ? $e(l * Nt(i)) : 50, S = i ? Wt(t.after, i.bestMoveSan) : null, ee = S ? [{
+		from: S.from,
+		to: S.to,
 		tone: "red"
 	}] : [];
 	if (n === "Blunder" || n === "Mistake" || n === "Miss" || n === "Inaccuracy") {
@@ -2750,7 +2867,7 @@ function Gt(e) {
 					t: e === 1 ? "checkmate in one" : `a forced checkmate in ${e}`,
 					h: t
 				},
-				e === 1 ? "! It was right there." : ". The king had no way out."
+				a ? e === 1 ? `, with the ${k[a.piece]}.` : `, starting with a ${k[a.piece]} move.` : "."
 			], t, "Show Checkmate", "mate");
 		}
 		if (i?.mate && Math.sign(i.mate) !== l && !(r?.mate && Math.sign(r.mate) !== l)) return h([
@@ -2758,18 +2875,18 @@ function Gt(e) {
 			{
 				t: `force checkmate in ${Math.max(1, Math.abs(i.mate))}`,
 				h: {
-					arrows: te,
+					arrows: ee,
 					squares: []
 				}
 			},
 			".",
 			...y
 		], {
-			arrows: te,
+			arrows: ee,
 			squares: []
 		}, "Show Checkmate", "mate");
-		let s = r ? Ut(t.before, Ht(r)) : 0;
-		if ((n === "Miss" || b > 62) && s >= 1.5 && v && a) {
+		let o = r ? qt(t.before, Kt(r)) : 0;
+		if ((n === "Miss" || b > 62) && o >= 1.5 && v && a) {
 			let e = {
 				arrows: [{
 					from: a.from,
@@ -2787,15 +2904,15 @@ function Gt(e) {
 						"discover",
 						"wins",
 						"mate"
-					].includes(v.kind) ? v.to : `win ${Wt(s)}`,
+					].includes(v.kind) ? v.to : `win ${Jt(o)}`,
 					h: e
 				},
 				"."
 			], e, v.kind === "fork" ? "Show Fork" : "Show Miss", v.kind === "fork" ? "fork" : "material");
 		}
-		if (ee) {
-			let e = zt(ee, t)[0], n = Ut(t.after, Ht(i)), r = {
-				arrows: te,
+		if (S) {
+			let e = Ut(S, t)[0], n = qt(t.after, Kt(i)), r = {
+				arrows: ee,
 				squares: []
 			};
 			if (e?.kind === "fork") return h([
@@ -2803,59 +2920,59 @@ function Gt(e) {
 				{
 					t: "fork",
 					h: {
-						arrows: [...te, ...e.hint.arrows.map((e) => ({
+						arrows: [...ee, ...e.hint.arrows.map((e) => ({
 							...e,
 							tone: "red"
 						}))],
 						squares: []
 					}
 				},
-				`. ${p} can attack two pieces at once.`,
+				`: ${S.san} would ${e.to}.`,
 				...y
 			], r, "Show Fork", "fork");
-			if (ee.captured && ee.to === t.to && !t.captured && He(t.after, t.to) >= 2) return h([
+			if (S.captured && S.to === t.to && !t.captured && Ue(t.after, t.to) >= 2) return h([
 				`This puts ${d} `,
 				{
-					t: A[t.promotion ?? t.piece],
+					t: k[t.promotion ?? t.piece],
 					h: {
-						arrows: te,
+						arrows: ee,
 						squares: [{
 							sq: t.to,
 							tone: "red"
 						}]
 					}
 				},
-				" on a square where it can simply be taken.",
+				` where ${f} can take it with ${S.san}.`,
 				...y
 			], r, "Show Lost Piece", "hanging");
-			if (ee.captured && He(t.after, ee.to) >= 2) return h([
+			if (S.captured && Ue(t.after, S.to) >= 2) return h([
 				`This leaves ${d} `,
 				{
-					t: `${A[ee.captured]} on ${ee.to}`,
+					t: `${k[S.captured]} on ${S.to}`,
 					h: {
-						arrows: te,
+						arrows: ee,
 						squares: [{
-							sq: ee.to,
+							sq: S.to,
 							tone: "red"
 						}]
 					}
 				},
-				He(Lt(t.before, jt(c)), ee.to) >= 2 ? " hanging. It was already under attack." : " without enough protection.",
+				Ue(Pt(t.before, At(c)), S.to) >= 2 ? ` hanging. It was attacked before this move too, and ${S.san} takes it.` : ` short of protection, and ${S.san} takes it.`,
 				...y
 			], r, "Show Lost Piece", "hanging");
 			if (n >= 1.5) return h([
-				`After this, ${f} can `,
+				`${S.san} starts a line that `,
 				{
-					t: `win ${Wt(n)}`,
+					t: `wins ${Jt(n)}`,
 					h: r
 				},
-				".",
+				` for ${f}.`,
 				...y
 			], r, "Show Lost Piece", "material");
 			if (e?.kind === "pin") return h([
-				"This walks into a ",
+				`After ${S.san} ${d} ${e.to.replace("pin the ", "")} is `,
 				{
-					t: "pin",
+					t: "pinned",
 					h: {
 						arrows: e.hint.arrows.map((e) => ({
 							...e,
@@ -2868,7 +2985,7 @@ function Gt(e) {
 				...y
 			], r, "Show Idea", "pin");
 		}
-		if (s >= 1.5 && a) {
+		if (o >= 1.5 && a) {
 			let e = {
 				arrows: [{
 					from: a.from,
@@ -2880,33 +2997,30 @@ function Gt(e) {
 			return h([
 				"There was a chance to ",
 				{
-					t: `win ${Wt(s)}`,
+					t: `win ${Jt(o)}`,
 					h: e
 				},
 				" here."
 			], e, "Show Miss", "material");
 		}
-		return t.piece === "q" && e.ply < 16 && !t.captured ? h(["The queen comes out early here, and she can be chased around while the other pieces wait.", ...y], Pt(), "Show Moves", "opening") : t.piece === "k" && e.ply < 30 && !/^O-O/.test(t.san) && /[kq]/i.test(t.before.split(" ")[2]) ? h(["Moving the king gives up castling, so it stays in the middle where it is easier to attack.", ...y], Pt(), "Show Moves", "king") : h([Ft(b > 66 && x <= 60 ? [`This lets ${u ? "your" : "the"} advantage slip.`, "Most of the advantage is gone after this."] : x < 34 && b >= 40 ? [`This hands ${f} the better position.`, `Now ${f} can take over.`] : n === "Inaccuracy" ? [
-			"Not a disaster, but there was something better.",
-			"This is a little slow.",
-			"Playable, though it misses the point of the position.",
-			`The ${A[t.piece]} could do more elsewhere.`
-		] : [
-			"This lets the other side get comfortable.",
-			"The position needed something more active here.",
-			"This move spends time without solving the main problem.",
-			`The ${A[t.piece]} has less to do on ${t.to}.`
-		], o), ...y], v && a ? {
+		if (t.piece === "q" && e.ply < 16 && !t.captured) return h([`The queen is out on move ${Math.ceil(e.ply / 2)}, before the other pieces, so every attack on it costs ${u ? "you" : It(c)} a move.`, ...y], Mt(), "Show Moves", "opening");
+		if (t.piece === "k" && e.ply < 30 && !/^O-O/.test(t.san) && /[kq]/i.test(t.before.split(" ")[2])) return h([`The king on ${t.to} can no longer castle.`, ...y], Mt(), "Show Moves", "king");
+		let s = S && Ut(S, t)[0], p = S ? s?.kind === "sac" ? `${S.san} is strong, even though it gives up the ${k[S.piece]}.` : s && ![
+			"improve",
+			"recapture",
+			"trade"
+		].includes(s.kind) ? `${S.san} now lets ${f} ${s.to}.` : `${S.san} is a good answer for ${f}.` : "";
+		return h([`${b > 66 && x <= 60 ? `${u ? "Your" : `${It(c)}'s`} winning chances drop from ${Math.round(b)}% to ${Math.round(x)}%. ` : x < 34 && b >= 40 ? `An even game becomes ${Math.round(100 - x)}% for ${f}. ` : ""}${p}`.trim() || `${t.san} costs ${Math.max(1, Math.round(b - x))}% in winning chances.`, ...y], v && a ? {
 			arrows: [{
 				from: a.from,
 				to: a.to,
 				tone: "green"
 			}],
 			squares: []
-		} : Pt(), "Show Moves", e.ply < 20 ? "opening" : "position");
+		} : Mt(), "Show Moves", e.ply < 20 ? "opening" : "position");
 	}
 	if (i?.mate && Math.sign(i.mate) === l && !t.san.endsWith("#")) return h([
-		r?.mate && Math.sign(r.mate) === l ? "Closing in: " : "This sets up a ",
+		r?.mate && Math.sign(r.mate) === l ? "Still a " : "This sets up a ",
 		{
 			t: `forced checkmate in ${Math.abs(i.mate)}`,
 			h: {
@@ -2918,28 +3032,32 @@ function Gt(e) {
 				squares: []
 			}
 		},
-		". There is no escape."
+		S ? `, even after ${S.san}.` : "."
 	], m?.hint, "Show Checkmate", "mate");
-	let ne = i?.mate && Math.sign(i.mate) !== l ? [` ${p} still ${f === "you" ? "have" : "has"} a forced checkmate, though.`] : [];
-	if (n === "Brilliant") return h([Ft([
-		"Wow! Giving up material like this takes real vision. ",
-		"What a find! ",
-		"Outstanding! Few players would even consider this. "
-	], o), ...m && m.kind !== "improve" ? g(m) : ["The sacrifice works because the attack is worth more."]], m?.hint, "Show Follow-Up", m?.theme ?? "material");
-	if (n === "Great") return h([Ft([
-		"The only move that works here! ",
-		"Great find! Everything else was worse. ",
-		"Sharp eye! "
-	], o), ...m && m.kind !== "improve" ? g(m) : []], m?.hint, "Show Follow-Up", m?.theme ?? null);
-	if (n === "Tricky") return h([`Sneaky! ${p} now ${f === "you" ? "have" : "has"} only one good answer, and it isn't easy to spot. `, ...m && m.weight > 45 ? g(m) : []], m?.hint, "Show Idea", m?.theme ?? null);
-	if (n === "Good" && v && m?.kind === "improve") return h(["A reasonable move.", ...y], Pt(), "Show Moves", "position");
-	let S = _(m);
+	let te = i?.mate && Math.sign(i.mate) !== l ? [` ${p} still ${f === "you" ? "have" : "has"} checkmate in ${Math.abs(i.mate)}.`] : [], C = Kt(i), ne = S && C[1] ? Wt(S.after, C[1]) : null, re = ne && Ut(ne, S)[0], ie = ne && re && [
+		"mate",
+		"fork",
+		"pin",
+		"discover",
+		"wins",
+		"attack",
+		"promote",
+		"passed"
+	].includes(re.kind) ? [` If ${f} ${f === "you" ? "play" : "plays"} ${S.san}, ${ne.san} can ${re.to}.`] : [], ae = m ? g(m) : [], oe = r?.secondBestMoveSan && r.secondBestCp != null && r.cp != null && r.secondBestMoveSan !== t.san ? [r.secondBestMoveSan, Math.abs(r.cp - r.secondBestCp) / 100] : null;
+	if (n === "Brilliant") {
+		let e = S?.captured && S.to === t.to;
+		return h([...ae, ...e && ne ? [` If ${S.san}, then ${ne.san}${re && re.kind !== "improve" ? ` to ${re.to}` : ""}.`] : e ? [] : [` ${p} ${f === "you" ? "do" : "does"} better to leave it alone${S ? ` and play ${S.san}` : ""}.`]], m?.hint, "Show Follow-Up", m?.theme ?? "material");
+	}
+	if (n === "Great") return h([...ae, oe ? oe[1] < 20 ? ` The next best move, ${oe[0]}, was ${oe[1].toFixed(1)} pawns worse.` : ` Nothing else came close: ${oe[0]} was next.` : " No other move holds up."], m?.hint, "Show Follow-Up", m?.theme ?? null);
+	if (n === "Tricky") return h([...ae, ` ${p} ${f === "you" ? "have" : "has"} one good answer${S ? `, ${S.san}` : ""}. The rest lose ground.`], m?.hint, "Show Idea", m?.theme ?? null);
+	if (n === "Good" && v && m?.kind === "improve") return h([...ae, ...y], Mt(), "Show Moves", "position");
+	let se = _(m);
 	return {
-		...S,
-		toks: [...S.toks, ...ne]
+		...se,
+		toks: [...se.toks, ...te.length ? te : (m?.weight ?? 0) < 60 ? ie : []]
 	};
 }
-function Kt(e, t) {
+function Xt(e, t) {
 	return {
 		Brilliant: "is brilliant!!",
 		Great: "is a great move",
@@ -2957,28 +3075,28 @@ function Kt(e, t) {
 }
 //#endregion
 //#region src/lib/chesscom.ts
-var qt = /chess\.com\/(?:[a-z]{2}\/)?(?:analysis\/)?game\/(?:(live|daily)\/)?(\d+)/i, Jt = /([\w-]{3,25})\s+\S+\s+([\w-]{3,25})\s+-\s+https?:\/\//;
-function Yt(e) {
+var Zt = /chess\.com\/(?:[a-z]{2}\/)?(?:analysis\/)?game\/(?:(live|daily)\/)?(\d+)/i, Qt = /([\w-]{3,25})\s+\S+\s+([\w-]{3,25})\s+-\s+https?:\/\//;
+function $t(e) {
 	return /^\[\w+\s+"/.test(e) || /\b1\.\s*[a-hNBRQKO]/.test(e);
 }
-function Xt(e) {
+function en(e) {
 	let t = e.trim();
-	if (Yt(t)) return null;
+	if ($t(t)) return null;
 	if (/^\d{6,}$/.test(t)) return {
 		id: t,
 		type: null,
 		usernames: []
 	};
-	let n = t.match(qt);
+	let n = t.match(Zt);
 	if (!n) return null;
-	let r = t.match(Jt);
+	let r = t.match(Qt);
 	return {
 		id: n[2],
 		type: n[1]?.toLowerCase() ?? null,
 		usernames: r ? [r[1], r[2]] : []
 	};
 }
-async function Zt(e, t) {
+async function tn(e, t) {
 	let n = /* @__PURE__ */ new Date();
 	for (let r = 0; r < 3; r++) {
 		let i = new Date(n.getFullYear(), n.getMonth() - r, 1), a = String(i.getMonth() + 1).padStart(2, "0");
@@ -2991,8 +3109,8 @@ async function Zt(e, t) {
 	}
 	return null;
 }
-var Qt = class extends Error {};
-async function $t(e, { fresh: t = !1 } = {}) {
+var nn = class extends Error {};
+async function rn(e, { fresh: t = !1 } = {}) {
 	let n = /* @__PURE__ */ new Date(), r = [{
 		year: n.getFullYear(),
 		month: n.getMonth() + 1
@@ -3009,58 +3127,58 @@ async function $t(e, { fresh: t = !1 } = {}) {
 		return (await a.json()).games ?? [];
 	})), o = a.filter((e) => e.status === "fulfilled").map((e) => e.value), s = o.flatMap((e) => e ?? []);
 	if (s.length === 0) {
-		let t = new Qt("Could not reach chess.com. Check your internet connection or try again in a few minutes.");
+		let t = new nn("Could not reach chess.com. Check your internet connection or try again in a few minutes.");
 		if (o.length < a.length) throw t;
 		if (o.every((e) => e === null)) {
 			let n = await fetch(i).catch(() => {
 				throw t;
 			});
-			if (n.status === 404) throw new Qt(`chess.com has no player named “${e}”.`);
+			if (n.status === 404) throw new nn(`chess.com has no player named “${e}”.`);
 			if (!n.ok) throw t;
 		}
 	}
 	return s.filter((e) => typeof e.pgn == "string" && e.pgn.length > 10).sort((e, t) => t.end_time - e.end_time).slice(0, 20);
 }
-async function en(e, t) {
+async function an(e, t) {
 	let n = [...e.usernames, t ?? ""].map((e) => e.trim()).filter((e, t, n) => e && n.findIndex((t) => t.toLowerCase() === e.toLowerCase()) === t);
 	for (let t of n) {
-		let n = await Zt(e.id, t);
+		let n = await tn(e.id, t);
 		if (n) return n;
 	}
 	return null;
 }
 //#endregion
 //#region src/lib/pgn.ts
-var tn = /(\[\s*\w+\s*"(?:\\.|[^"\\\r\n])*"\s*\])|\{[^}]*\}|;[^\r\n]*|^%[^\r\n]*/gm, nn = "";
-function rn(e) {
+var on = /(\[\s*\w+\s*"(?:\\.|[^"\\\r\n])*"\s*\])|\{[^}]*\}|;[^\r\n]*|^%[^\r\n]*/gm, sn = "";
+function cn(e) {
 	let t = new w();
-	t.loadPgn(on(e));
-	for (let [e, n] of Object.entries(t.getHeaders())) n.includes(nn) && t.setHeader(e, n.replaceAll(nn, "\""));
+	t.loadPgn(un(e));
+	for (let [e, n] of Object.entries(t.getHeaders())) n.includes(sn) && t.setHeader(e, n.replaceAll(sn, "\""));
 	return t;
 }
-function an(e) {
+function ln(e) {
 	return e && e !== "?" ? e : void 0;
 }
-function on(e) {
-	return e.trim().replace(tn, (e, t) => t?.replace(/\\(["\\])/g, (e, t) => t === "\"" ? nn : t) ?? " ").replace(/\s+/g, " ").trim();
+function un(e) {
+	return e.trim().replace(on, (e, t) => t?.replace(/\\(["\\])/g, (e, t) => t === "\"" ? sn : t) ?? " ").replace(/\s+/g, " ").trim();
 }
-function sn(e) {
-	let t = on(e).replace(/\[\s*\w+\s*"[^"]*"\s*\]/g, "[]");
+function dn(e) {
+	let t = un(e).replace(/\[\s*\w+\s*"[^"]*"\s*\]/g, "[]");
 	return /(?:\d\s*\.|1-0|0-1|1\/2-1\/2|\*)[^[\]]*\[\]/.test(t) || /(?:1-0|0-1|1\/2-1\/2|\*)\s+\d+\s*\./.test(t);
 }
-var cn = /^([pnbrqk1-8]+\/){7}[pnbrqk1-8]+(\s|$)/i;
-function ln(e, t) {
+var fn = /^([pnbrqk1-8]+\/){7}[pnbrqk1-8]+(\s|$)/i;
+function pn(e, t) {
 	let n = e.trim();
-	if (Yt(n)) {
-		if (sn(n)) return "This PGN contains several games. Only one game can be loaded at a time.";
+	if ($t(n)) {
+		if (dn(n)) return "This PGN contains several games. Only one game can be loaded at a time.";
 		let e = String(t).match(/Invalid move in PGN: (\S+)/)?.[1];
 		return e ? `This PGN contains a move that is not possible: ${e}` : "This PGN could not be read. Check that it was copied completely.";
 	}
-	return /https?:\/\/|www\.|chess\.com\//i.test(n) ? "This link does not lead to a chess.com game. For games from other sites, paste the PGN." : cn.test(n) ? "This is a single position (FEN). Paste the PGN of the whole game." : "This is not a PGN or a chess.com game link.";
+	return /https?:\/\/|www\.|chess\.com\//i.test(n) ? "This link does not lead to a chess.com game. For games from other sites, paste the PGN." : fn.test(n) ? "This is a single position (FEN). Paste the PGN of the whole game." : "This is not a PGN or a chess.com game link.";
 }
 //#endregion
 //#region src/lib/analysis/clocks.ts
-function un(e) {
+function mn(e) {
 	if (!e) return null;
 	let t = e.match(/^(\d+)(?:\+(\d+))?$/);
 	return t ? {
@@ -3068,16 +3186,16 @@ function un(e) {
 		incrementSeconds: t[2] ? parseInt(t[2], 10) : 0
 	} : null;
 }
-function dn(e) {
+function hn(e) {
 	let t = e.split(":");
 	return t.length === 0 || t.some((e) => e === "" || Number.isNaN(Number(e))) ? null : t.reduce((e, t) => e * 60 + Number(t), 0);
 }
-function fn(e) {
+function gn(e) {
 	let t = /\{[^}]*\[%clk\s+([\d:.]+)\][^}]*\}/g, n = [], r;
-	for (; (r = t.exec(e)) !== null;) n.push(dn(r[1]));
+	for (; (r = t.exec(e)) !== null;) n.push(hn(r[1]));
 	return n;
 }
-function pn(e, t) {
+function _n(e, t) {
 	return e.map((n, r) => {
 		if (n === null) return null;
 		let i = r >= 2 ? e[r - 2] : t?.initialSeconds ?? null;
@@ -3086,31 +3204,31 @@ function pn(e, t) {
 		return a >= 0 ? a : null;
 	});
 }
-function mn(e) {
+function vn(e) {
 	let t = Math.round(e);
 	return `${Math.floor(t / 60)}:${(t % 60).toString().padStart(2, "0")}`;
 }
-function hn(e) {
+function yn(e) {
 	let t = Math.max(0, Math.round(e)), n = Math.floor(t / 3600), r = Math.floor(t % 3600 / 60), i = t % 60;
 	return n > 0 ? `${n}:${r.toString().padStart(2, "0")}:${i.toString().padStart(2, "0")}` : `${r}:${i.toString().padStart(2, "0")}`;
 }
 //#endregion
 //#region src/lib/analysis/puzzles.ts
-var gn = /* @__PURE__ */ new Set([
+var bn = /* @__PURE__ */ new Set([
 	"Mistake",
 	"Miss",
 	"Blunder"
 ]);
 //#endregion
 //#region src/lib/analysis/candidates.ts
-function _n(e, t, n, r) {
-	let { analyses: i, sensitivePlies: a } = Et(e, t, n, r);
-	for (let e of i) gn.has(e.classification) && a.add(e.moveIndex);
+function xn(e, t, n, r) {
+	let { analyses: i, sensitivePlies: a } = Dt(e, t, n, r);
+	for (let e of i) bn.has(e.classification) && a.add(e.moveIndex);
 	return [...a].sort((e, t) => e - t);
 }
 //#endregion
 //#region src/lib/analysis/gameRating.ts
-var vn = [
+var Sn = [
 	[200, 65.7],
 	[600, 70.4],
 	[1e3, 73.6],
@@ -3119,7 +3237,7 @@ var vn = [
 	[2200, 83.2],
 	[2600, 86],
 	[3e3, 88]
-], yn = [
+], Cn = [
 	[200, 18],
 	[600, 15.1],
 	[1e3, 12.3],
@@ -3128,7 +3246,7 @@ var vn = [
 	[2200, 9.6],
 	[2600, 7.5],
 	[3e3, 7.4]
-], bn = .008, xn = 30, Sn = 725, Cn = 105, wn = 900, Tn = [
+], wn = .008, Tn = 30, En = 725, Dn = 105, On = 900, kn = [
 	[50, 250],
 	[60, 600],
 	[70, 950],
@@ -3140,7 +3258,7 @@ var vn = [
 	[99, 2850],
 	[100, 3100]
 ];
-function En(e, t) {
+function An(e, t) {
 	if (t <= e[0][0]) return e[0][1];
 	for (let n = 0; n < e.length - 1; n++) {
 		let [r, i] = e[n], [a, o] = e[n + 1];
@@ -3148,41 +3266,41 @@ function En(e, t) {
 	}
 	return e[e.length - 1][1];
 }
-function Dn(e) {
-	return En(vn, e);
+function jn(e) {
+	return An(Sn, e);
 }
-function On(e, t) {
-	let n = En(yn, e) * Math.sqrt(xn / Math.max(1, t)), r = Sn ** 2;
-	return r * bn / (r * bn ** 2 + n ** 2);
+function Mn(e, t) {
+	let n = An(Cn, e) * Math.sqrt(Tn / Math.max(1, t)), r = En ** 2;
+	return r * wn / (r * wn ** 2 + n ** 2);
 }
-var kn = {
+var Nn = {
 	Blunder: -40,
 	Miss: -30,
 	Mistake: -20,
 	Brilliant: 30,
 	Great: 15
-}, An = 100, jn = 4e3, Mn = 50;
-function Nn(e) {
+}, Pn = 100, Fn = 4e3, In = 50;
+function Ln(e) {
 	let { analyses: t, player: n, accuracy: r, playerElo: i, opponentElo: a } = e;
 	if (r == null) return null;
-	let o = t.filter((e) => Ge(e.moveIndex, e.color) === (n === "white") && e.classification !== "Book" && e.classification !== "Forced"), s = i ?? a, c;
+	let o = t.filter((e) => Ke(e.moveIndex, e.color) === (n === "white") && e.classification !== "Book" && e.classification !== "Forced"), s = i ?? a, c;
 	if (s != null) {
-		let e = On(s, o.length) * (r - Dn(s));
-		c = s + Cn + wn * Math.tanh(e / wn);
+		let e = Mn(s, o.length) * (r - jn(s));
+		c = s + Dn + On * Math.tanh(e / On);
 	} else {
 		let e = 0;
 		if (o.length > 0) {
 			let t = 0;
-			for (let e of o) t += kn[e.classification] ?? 0;
+			for (let e of o) t += Nn[e.classification] ?? 0;
 			e = t / o.length;
 		}
-		c = En(Tn, r) + e;
+		c = An(kn, r) + e;
 	}
-	return c = Math.min(jn, Math.max(An, c)), Math.round(c / Mn) * Mn;
+	return c = Math.min(Fn, Math.max(Pn, c)), Math.round(c / In) * In;
 }
 //#endregion
 //#region src/lib/analysis/summary.ts
-var Pn = [
+var Rn = [
 	"Book",
 	"Brilliant",
 	"Great",
@@ -3195,17 +3313,17 @@ var Pn = [
 	"Miss",
 	"Forced"
 ];
-function Fn(e, t) {
-	let n = Object.fromEntries(Pn.map((e) => [e, 0])), r = (e) => Ge(e.moveIndex, e.color) === (t === "white");
+function zn(e, t) {
+	let n = Object.fromEntries(Rn.map((e) => [e, 0])), r = (e) => Ke(e.moveIndex, e.color) === (t === "white");
 	for (let t of e) r(t) && n[t.classification]++;
 	return n;
 }
-var In = 95, Ln = 90, Rn = 75, zn = 60, Bn = 45;
-function Vn(e) {
-	return e == null ? null : e >= In ? "Great" : e >= Ln ? "Excellent" : e >= Rn ? "Good" : e >= zn ? "Inaccuracy" : e >= Bn ? "Mistake" : "Blunder";
+var Bn = 95, Vn = 90, Hn = 75, Un = 60, Wn = 45;
+function Gn(e) {
+	return e == null ? null : e >= Bn ? "Great" : e >= Vn ? "Excellent" : e >= Hn ? "Good" : e >= Un ? "Inaccuracy" : e >= Wn ? "Mistake" : "Blunder";
 }
-function Hn(e, t, n = {}) {
-	let r = Xe(e, t), i = Ze(e, t), a = Nn({
+function Kn(e, t, n = {}) {
+	let r = Ze(e, t), i = Qe(e, t), a = Ln({
 		analyses: e,
 		player: t,
 		accuracy: r,
@@ -3215,17 +3333,17 @@ function Hn(e, t, n = {}) {
 		accuracy: r,
 		phaseAccuracy: i,
 		phaseGrades: {
-			opening: Vn(i.opening),
-			middlegame: Vn(i.middlegame),
-			endgame: Vn(i.endgame)
+			opening: Gn(i.opening),
+			middlegame: Gn(i.middlegame),
+			endgame: Gn(i.endgame)
 		},
-		classificationCounts: Fn(e, t),
+		classificationCounts: zn(e, t),
 		gameRating: a
 	};
 }
 //#endregion
 //#region src/lib/engine/uci.ts
-function Un(e, t) {
+function qn(e, t) {
 	if (!e.startsWith("info") || !e.includes(" score ")) return null;
 	let n = e.match(/multipv (\d+)/), r = n ? parseInt(n[1], 10) : 1, i = e.match(/score cp (-?\d+)/), a = e.match(/score mate (-?\d+)/), o = i ? parseInt(i[1], 10) : null, s = a ? parseInt(a[1], 10) : null, c = o === null ? s === null ? null : (t ? -1 : 1) * (s > 0 ? 1e4 : -1e4) : t ? -o : o, l = s !== null && s !== 0 ? t ? -s : s : null, u = e.match(/ pv (.+)$/);
 	return {
@@ -3235,7 +3353,7 @@ function Un(e, t) {
 		pvUci: u ? u[1].trim().split(" ") : []
 	};
 }
-function Wn(e, t) {
+function Jn(e, t) {
 	if (!t || t === "(none)" || !e) return null;
 	try {
 		return new w(e).move({
@@ -3247,7 +3365,7 @@ function Wn(e, t) {
 		return null;
 	}
 }
-function Gn(e, t) {
+function Yn(e, t) {
 	let n = new w(e), r = [];
 	for (let e of t) try {
 		let t = n.move({
@@ -3262,7 +3380,7 @@ function Gn(e, t) {
 	}
 	return r.join(" ");
 }
-function Kn(e) {
+function Xn(e) {
 	return {
 		fen: e,
 		cp: null,
@@ -3274,32 +3392,32 @@ function Kn(e) {
 		thirdUci: null
 	};
 }
-function qn(e, t) {
-	let n = Un(t, e.fen.split(" ")[1] === "b");
+function Zn(e, t) {
+	let n = qn(t, e.fen.split(" ")[1] === "b");
 	n && (n.multipvIdx === 1 ? (e.cp = n.cp, e.mate = n.mate, n.pvUci.length > 0 && (e.pv = n.pvUci.slice(0, 10))) : n.multipvIdx === 2 && n.cp !== null ? (e.secondCp = n.cp, n.pvUci.length > 0 && (e.secondUci = n.pvUci[0])) : n.multipvIdx === 3 && n.cp !== null && (e.thirdCp = n.cp, n.pvUci.length > 0 && (e.thirdUci = n.pvUci[0])));
 }
-function Jn(e, t) {
+function Qn(e, t) {
 	let n = t.split(" ")[1];
 	return {
 		cp: e.cp,
 		mate: e.mate,
-		bestMoveSan: Wn(e.fen, n),
-		pv: e.pv.length > 0 ? Gn(e.fen, e.pv) : null,
+		bestMoveSan: Jn(e.fen, n),
+		pv: e.pv.length > 0 ? Yn(e.fen, e.pv) : null,
 		secondBestCp: e.secondCp,
-		secondBestMoveSan: Wn(e.fen, e.secondUci),
+		secondBestMoveSan: Jn(e.fen, e.secondUci),
 		thirdBestCp: e.thirdCp,
-		thirdBestMoveSan: Wn(e.fen, e.thirdUci)
+		thirdBestMoveSan: Jn(e.fen, e.thirdUci)
 	};
 }
-var Yn = ["setoption name MultiPV value 1", "setoption name Hash value 8"], Xn = {
+var $n = ["setoption name MultiPV value 1", "setoption name Hash value 8"], er = {
 	12: 7e3,
 	15: 1e4,
 	18: 2e4
 };
-function Zn(e) {
-	return Xn[e] ?? 1e4;
+function tr(e) {
+	return er[e] ?? 1e4;
 }
-function Qn(e, t, n, r) {
+function nr(e, t, n, r) {
 	let i = r && r.length > 0 ? ` searchmoves ${r.join(" ")}` : "";
 	return [
 		"ucinewgame",
@@ -3307,7 +3425,7 @@ function Qn(e, t, n, r) {
 		`go depth ${t} movetime ${n}${i}`
 	];
 }
-function $n(e, t) {
+function rr(e, t) {
 	if (!t) return [];
 	try {
 		return new w(e).moves({ verbose: !0 }).filter((e) => e.san !== t).map((e) => e.lan);
@@ -3315,73 +3433,73 @@ function $n(e, t) {
 		return [];
 	}
 }
-var er = 1e4;
-function tr(e, t, n) {
-	return t === null || Math.abs(n) >= er ? n : e.split(" ")[1] === "b" ? Math.max(n, t) : Math.min(n, t);
+var ir = 1e4;
+function ar(e, t, n) {
+	return t === null || Math.abs(n) >= ir ? n : e.split(" ")[1] === "b" ? Math.max(n, t) : Math.min(n, t);
 }
-function nr(e, t, n) {
+function or(e, t, n) {
 	return !n || n.cp === null || n.bestMoveSan === null ? t : {
 		...t,
-		secondBestCp: tr(e, t.cp, n.cp),
+		secondBestCp: ar(e, t.cp, n.cp),
 		secondBestMoveSan: n.bestMoveSan
 	};
 }
 //#endregion
 //#region src/lib/engine/enginePool.ts
-var rr = 2e3, ir = 15e3, ar = 4, or = 8;
-function sr(e = navigator.hardwareConcurrency ?? 4) {
-	return e <= 8 ? Math.min(ar, Math.max(1, e - 1)) : Math.min(or, Math.floor(e / 2));
+var sr = 2e3, cr = 15e3, lr = 4, ur = 8;
+function dr(e = navigator.hardwareConcurrency ?? 4) {
+	return e <= 8 ? Math.min(lr, Math.max(1, e - 1)) : Math.min(ur, Math.floor(e / 2));
 }
-var cr = [], lr = null, ur = 0;
-function dr(e) {
+var fr = [], pr = null, mr = 0;
+function hr(e) {
 	e.alive = !1, e.search = null, e.worker.terminate();
 }
-function fr(e) {
+function gr(e) {
 	e.stopTimer !== null && clearTimeout(e.stopTimer), e.graceTimer !== null && clearTimeout(e.graceTimer), e.stopTimer = null, e.graceTimer = null;
 }
-function pr(e) {
-	e.settled || (e.settled = !0, lr === e && (lr = null), e.resolve(e.results));
+function _r(e) {
+	e.settled || (e.settled = !0, pr === e && (pr = null), e.resolve(e.results));
 }
-function mr(e) {
-	let t = lr;
+function vr(e) {
+	let t = pr;
 	if (!t || t.aborted || !e.alive || e.search !== null || e.outstanding > 0 || t.cursor >= t.jobs.length) return;
 	let n = t.cursor++, r = t.jobs[n], i = {
 		batch: t,
 		idx: n,
-		acc: Kn(r.fen),
+		acc: Xn(r.fen),
 		stopTimer: null,
 		graceTimer: null
 	};
 	e.search = i;
-	for (let n of Qn(r.fen, t.depth, t.movetime, r.searchMoves)) e.worker.postMessage(n);
+	for (let n of nr(r.fen, t.depth, t.movetime, r.searchMoves)) e.worker.postMessage(n);
 	e.outstanding++, i.stopTimer = setTimeout(() => {
 		i.stopTimer = null, e.worker.postMessage("stop"), i.graceTimer = setTimeout(() => {
 			i.graceTimer = null;
 			let t = i.batch;
-			dr(e), t === lr && !t.aborted && (t.remaining--, t.onProgress(t.done, t.jobs.length), (t.remaining === 0 || !cr.some((e) => e.alive)) && pr(t));
-		}, rr);
-	}, t.movetime + rr);
+			hr(e), t === pr && !t.aborted && (t.remaining--, t.onProgress(t.done, t.jobs.length), (t.remaining === 0 || !fr.some((e) => e.alive)) && _r(t));
+		}, sr);
+	}, t.movetime + sr);
 }
-function hr(e, t) {
+function yr(e, t) {
 	let n = e.search;
 	if (t.startsWith("info")) {
-		n && qn(n.acc, t);
+		n && Zn(n.acc, t);
 		return;
 	}
 	if (t.startsWith("bestmove")) {
 		if (e.outstanding = Math.max(0, e.outstanding - 1), e.outstanding > 0) return;
 		if (e.search = null, n) {
-			fr(n);
+			gr(n);
 			let e = n.batch;
-			if (e === lr && !e.aborted && !e.settled && (e.results[n.idx] = Jn(n.acc, t), e.done++, e.remaining--, e.onProgress(e.done, e.jobs.length), e.remaining === 0)) {
-				pr(e);
+			if (e === pr && !e.aborted && !e.settled && (e.results[n.idx] = Qn(n.acc, t), e.done++, e.remaining--, e.onProgress(e.done, e.jobs.length), e.remaining === 0)) {
+				_r(e);
 				return;
 			}
 		}
-		mr(e);
+		vr(e);
 	}
 }
-function gr() {
+function br() {
 	let e = new Worker("stockfish-19-lite-single.js"), t = {
 		worker: e,
 		ready: Promise.resolve(),
@@ -3391,8 +3509,8 @@ function gr() {
 	};
 	return t.ready = new Promise((n, r) => {
 		let i = setTimeout(() => {
-			dr(t), r(/* @__PURE__ */ Error("engine pool: init timeout"));
-		}, ir), a = "uci";
+			hr(t), r(/* @__PURE__ */ Error("engine pool: init timeout"));
+		}, cr), a = "uci";
 		e.onmessage = (r) => {
 			let o = String(r.data).trim();
 			if (a === "uci" && o === "uciok") {
@@ -3401,42 +3519,42 @@ function gr() {
 			}
 			if (a === "isready" && o === "readyok") {
 				clearTimeout(i);
-				for (let t of Yn) e.postMessage(t);
-				e.onmessage = (e) => hr(t, String(e.data).trim()), n();
+				for (let t of $n) e.postMessage(t);
+				e.onmessage = (e) => yr(t, String(e.data).trim()), n();
 			}
 		}, e.onerror = () => {
-			clearTimeout(i), dr(t), r(/* @__PURE__ */ Error("engine pool: worker error"));
+			clearTimeout(i), hr(t), r(/* @__PURE__ */ Error("engine pool: worker error"));
 		}, e.postMessage("uci");
 	}), t;
 }
-function _r() {
-	ur++;
-	let e = lr;
+function xr() {
+	mr++;
+	let e = pr;
 	if (e) {
-		e.aborted = !0, lr = null;
-		for (let e of cr) e.alive && e.search !== null && e.worker.postMessage("stop");
-		pr(e);
+		e.aborted = !0, pr = null;
+		for (let e of fr) e.alive && e.search !== null && e.worker.postMessage("stop");
+		_r(e);
 	}
 }
-function vr() {
-	cr = cr.filter((e) => e.alive);
-	let e = sr();
-	for (; cr.length < e;) {
-		let e = gr();
-		e.ready.catch(() => {}), cr.push(e);
+function Sr() {
+	fr = fr.filter((e) => e.alive);
+	let e = dr();
+	for (; fr.length < e;) {
+		let e = br();
+		e.ready.catch(() => {}), fr.push(e);
 	}
 }
-async function yr(e, t, n) {
-	_r();
-	let r = ++ur;
+async function Cr(e, t, n) {
+	xr();
+	let r = ++mr;
 	if (e.length === 0) return [];
-	if (vr(), await Promise.allSettled(cr.map((e) => e.ready)), cr = cr.filter((e) => e.alive), ur !== r) return Array(e.length).fill(null);
-	if (cr.length === 0) throw Error("engine pool: no worker initialized");
+	if (Sr(), await Promise.allSettled(fr.map((e) => e.ready)), fr = fr.filter((e) => e.alive), mr !== r) return Array(e.length).fill(null);
+	if (fr.length === 0) throw Error("engine pool: no worker initialized");
 	return new Promise((r) => {
-		lr = {
+		pr = {
 			jobs: e,
 			depth: t,
-			movetime: Zn(t),
+			movetime: tr(t),
 			results: Array(e.length).fill(null),
 			cursor: 0,
 			remaining: e.length,
@@ -3446,35 +3564,35 @@ async function yr(e, t, n) {
 			onProgress: n,
 			resolve: r
 		};
-		for (let e of cr) mr(e);
+		for (let e of fr) vr(e);
 	});
 }
 //#endregion
 //#region src/lib/engine/analysisCache.ts
-var br = "chess-review-analysis", xr = "evals", Sr = "sf18-lite-single|2pass|hash8|newgame|v2", Cr = 5e4, wr = 45e3;
-function Tr(e, t) {
-	return `${Sr}|d${t}|${e}`;
+var wr = "chess-review-analysis", Tr = "evals", Er = "sf18-lite-single|2pass|hash8|newgame|v2", Dr = 5e4, Or = 45e3;
+function kr(e, t) {
+	return `${Er}|d${t}|${e}`;
 }
-var Er = null;
-function Dr() {
-	return Er ||= new Promise((e) => {
+var Ar = null;
+function jr() {
+	return Ar ||= new Promise((e) => {
 		try {
-			let t = indexedDB.open(br, 1);
+			let t = indexedDB.open(wr, 1);
 			t.onupgradeneeded = () => {
-				t.result.createObjectStore(xr, { keyPath: "key" }).createIndex("ts", "ts");
+				t.result.createObjectStore(Tr, { keyPath: "key" }).createIndex("ts", "ts");
 			}, t.onsuccess = () => e(t.result), t.onerror = () => e(null), t.onblocked = () => e(null);
 		} catch {
 			e(null);
 		}
-	}), Er;
+	}), Ar;
 }
-async function Or(e, t) {
-	let n = () => Array(e.length).fill(null), r = await Dr();
+async function Mr(e, t) {
+	let n = () => Array(e.length).fill(null), r = await jr();
 	return r ? new Promise((i) => {
 		try {
-			let a = n(), o = r.transaction(xr, "readonly"), s = o.objectStore(xr);
+			let a = n(), o = r.transaction(Tr, "readonly"), s = o.objectStore(Tr);
 			e.forEach((e, n) => {
-				let r = s.get(Tr(e, t));
+				let r = s.get(kr(e, t));
 				r.onsuccess = () => {
 					a[n] = r.result?.result ?? null;
 				};
@@ -3484,22 +3602,22 @@ async function Or(e, t) {
 		}
 	}) : n();
 }
-async function kr(e, t, n) {
-	let r = await Dr();
+async function Nr(e, t, n) {
+	let r = await jr();
 	if (r) try {
-		let i = r.transaction(xr, "readwrite").objectStore(xr), a = Date.now();
+		let i = r.transaction(Tr, "readwrite").objectStore(Tr), a = Date.now();
 		e.forEach((e, r) => {
 			let o = n[r];
 			o && i.put({
-				key: Tr(e, t),
+				key: kr(e, t),
 				result: o,
 				ts: a
 			});
 		});
 		let o = i.count();
 		o.onsuccess = () => {
-			let e = o.result - wr;
-			if (o.result <= Cr || e <= 0) return;
+			let e = o.result - Or;
+			if (o.result <= Dr || e <= 0) return;
 			let t = i.index("ts").openCursor();
 			t.onsuccess = () => {
 				let n = t.result;
@@ -3510,8 +3628,8 @@ async function kr(e, t, n) {
 }
 //#endregion
 //#region src/lib/engine/twoPass.ts
-var Ar = .3;
-async function jr(e) {
+var Pr = .3;
+async function Fr(e) {
 	let { fens: t, known: n, selectCandidates: r, runBatch: i, isCancelled: a, onProgress: o } = e, s = [...n], c = /* @__PURE__ */ new Set(), l = 0, u = (e, t) => {
 		let n = t > 0 ? Math.min(1, e / t) : 1;
 		n > l && (l = n, o?.(n));
@@ -3519,7 +3637,7 @@ async function jr(e) {
 	if (s.forEach((e, t) => {
 		e ?? d.push(t);
 	}), d.length > 0) {
-		let e = d.length + Math.round(Ar * d.length), n = await i(d.map((e) => ({ fen: t[e] })), (t) => u(t, e));
+		let e = d.length + Math.round(Pr * d.length), n = await i(d.map((e) => ({ fen: t[e] })), (t) => u(t, e));
 		if (a?.()) return null;
 		d.forEach((e, t) => {
 			let r = n[t] ?? null;
@@ -3530,7 +3648,7 @@ async function jr(e) {
 	for (let e of r(s)) {
 		let n = s[e];
 		if (!n || n.secondBestMoveSan != null) continue;
-		let r = $n(t[e], n.bestMoveSan);
+		let r = rr(t[e], n.bestMoveSan);
 		r.length !== 0 && (f.push({
 			fen: t[e],
 			searchMoves: r
@@ -3542,7 +3660,7 @@ async function jr(e) {
 		p.forEach((e, r) => {
 			let i = s[e];
 			if (!i) return;
-			let a = nr(t[e], i, n[r] ?? null);
+			let a = or(t[e], i, n[r] ?? null);
 			a !== i && (s[e] = a, c.add(e));
 		});
 	}
@@ -3553,64 +3671,64 @@ async function jr(e) {
 }
 //#endregion
 //#region src/app/core.ts
-var Mr = null, Nr = () => Mr ??= import("./openings.js"), Pr = (e) => {
+var Ir = null, Lr = () => Ir ??= import("./openings.js"), Rr = (e) => {
 	let t = Number(e);
 	return Number.isFinite(t) && t > 0 ? t : void 0;
 };
-function Fr(e, t, n) {
-	let r = rn(e), i = r.history({ verbose: !0 });
+function zr(e, t, n) {
+	let r = cn(e), i = r.history({ verbose: !0 });
 	if (!i.length) throw Error("This game has no moves yet.");
-	let a = r.getHeaders(), o = an(a.White) ?? "White", s = an(a.Black) ?? "Black", c = n?.trim().toLowerCase();
+	let a = r.getHeaders(), o = ln(a.White) ?? "White", s = ln(a.Black) ?? "Black", c = n?.trim().toLowerCase();
 	!t && c && (t = o.toLowerCase() === c ? "w" : s.toLowerCase() === c ? "b" : null);
-	let l = fn(e);
+	let l = gn(e);
 	return {
 		pgn: e,
 		moves: i,
 		fens: [i[0].before, ...i.map((e) => e.after)],
 		white: o,
 		black: s,
-		wElo: Pr(a.WhiteElo),
-		bElo: Pr(a.BlackElo),
+		wElo: Rr(a.WhiteElo),
+		bElo: Rr(a.BlackElo),
 		result: a.Result ?? "*",
 		clocks: l,
-		times: pn(l, un(a.TimeControl)),
+		times: _n(l, mn(a.TimeControl)),
 		you: t,
 		id: (a.Link ?? "") + (a.Date ?? "") + i.map((e) => e.lan).join("")
 	};
 }
-var Ir = 0;
-async function Lr(e, t, n) {
-	let r = ++Ir, i = () => r !== Ir, a = await Nr(), o = a.detectOpening(e.fens), s = o?.fenPly ?? 0, c = await Or(e.fens, t);
+var Br = 0;
+async function Vr(e, t, n) {
+	let r = ++Br, i = () => r !== Br, a = await Lr(), o = a.detectOpening(e.fens), s = o?.fenPly ?? 0, c = await Mr(e.fens, t);
 	if (i()) return null;
 	let l = c.filter(Boolean).length / e.fens.length;
 	n(l);
-	let u = await jr({
+	let u = await Fr({
 		fens: e.fens,
 		known: c,
-		selectCandidates: (t) => _n(e.moves, t, e.wElo, e.bElo),
-		runBatch: (e, n) => yr(e, t, n),
+		selectCandidates: (t) => xn(e.moves, t, e.wElo, e.bElo),
+		runBatch: (e, n) => Cr(e, t, n),
 		isCancelled: i,
 		onProgress: (e) => n(l + e * (1 - l))
 	});
-	return !u || i() ? null : (kr(u.changed.map((t) => e.fens[t]), t, u.changed.map((e) => u.results[e])), Br(e, u.results, s, o?.opening.name ?? null, e.fens.map((e) => a.detectOpening([e])?.opening.name ?? null)));
+	return !u || i() ? null : (Nr(u.changed.map((t) => e.fens[t]), t, u.changed.map((e) => u.results[e])), Wr(e, u.results, s, o?.opening.name ?? null, e.fens.map((e) => a.detectOpening([e])?.opening.name ?? null)));
 }
-function Rr() {
-	Ir++, _r();
+function Hr() {
+	Br++, xr();
 }
-function zr(e, t, n) {
+function Ur(e, t, n) {
 	let r = t[n + 1], i = e.moves[n];
 	if (!r || r.cp == null || r.secondBestCp == null || r.mate) return !1;
 	let a = i.color === "w" ? 1 : -1, o = r.bestMoveSan ?? "";
 	return /[+#]/.test(i.san) || RegExp("x" + i.to).test(o) ? !1 : a * (r.secondBestCp - r.cp) >= 160 && a * r.cp > -120 && a * r.secondBestCp >= 80;
 }
-function Br(e, t, n, r, i) {
-	let a = Tt(e.moves, t, n, e.wElo, e.bElo), o = new Map(a.map((e) => [e.moveIndex, e])), s = e.moves.map((n, r) => {
+function Wr(e, t, n, r, i) {
+	let a = Et(e.moves, t, n, e.wElo, e.bElo), o = new Map(a.map((e) => [e.moveIndex, e])), s = e.moves.map((n, r) => {
 		let i = o.get(r) ?? null, a = i?.classification ?? "Good";
-		return (a === "Excellent" || a === "Good" || a === "Inaccuracy") && zr(e, t, r) && (a = "Tricky"), {
+		return (a === "Excellent" || a === "Good" || a === "Inaccuracy") && Ur(e, t, r) && (a = "Tricky"), {
 			cls: a,
 			a: i
 		};
-	}), c = (t) => Hn(a, t, t === "white" ? {
+	}), c = (t) => Kn(a, t, t === "white" ? {
 		playerElo: e.wElo,
 		opponentElo: e.bElo
 	} : {
@@ -3627,7 +3745,7 @@ function Br(e, t, n, r, i) {
 		b: c("black")
 	};
 }
-var Vr = new class {
+var Gr = new class {
 	w = null;
 	ready = !1;
 	cur = null;
@@ -3686,7 +3804,7 @@ var Vr = new class {
 		let t = this.cur;
 		if (t) if (e.startsWith("info")) {
 			if (/ (upper|lower)bound /.test(e)) return;
-			let n = Un(e, t.fen.split(" ")[1] === "b");
+			let n = qn(e, t.fen.split(" ")[1] === "b");
 			if (!n || !n.pvUci.length || n.cp == null) return;
 			this.lines[n.multipvIdx - 1] = {
 				cp: n.cp,
@@ -3701,16 +3819,16 @@ var Vr = new class {
 	named(e, t) {
 		let n = this.lines.filter(Boolean).map((t) => ({
 			...t,
-			san: Gn(e.fen, t.uci).split(" ").filter(Boolean)
+			san: Yn(e.fen, t.uci).split(" ").filter(Boolean)
 		}));
 		return t && e.skill < 20 && t !== "(none)" && n[0]?.uci[0] !== t ? [{
 			cp: n[0]?.cp ?? 0,
 			mate: null,
 			uci: [t],
-			san: Gn(e.fen, [t]).split(" ")
+			san: Yn(e.fen, [t]).split(" ")
 		}] : n;
 	}
-}(), Hr = (e) => e[0] ? {
+}(), Kr = (e) => e[0] ? {
 	cp: e[0].cp,
 	mate: e[0].mate,
 	bestMoveSan: e[0].san[0] ?? null,
@@ -3719,22 +3837,22 @@ var Vr = new class {
 	secondBestMoveSan: e[1]?.san[0] ?? null,
 	thirdBestCp: e[2]?.cp ?? null,
 	thirdBestMoveSan: e[2]?.san[0] ?? null
-} : null, Ur = "chess-username";
-function Wr(e) {
+} : null, qr = "chess-username";
+function Jr(e) {
 	try {
 		return localStorage.getItem(e);
 	} catch {
 		return null;
 	}
 }
-function Gr(e, t) {
+function Yr(e, t) {
 	try {
 		localStorage.setItem(e, t);
 	} catch {}
 }
 //#endregion
 //#region src/app/ui.ts
-var Kr = {
+var Xr = {
 	voice: !1,
 	face: !0,
 	arrows: "both",
@@ -3755,47 +3873,47 @@ var Kr = {
 		"Miss",
 		"Blunder"
 	]
-}, qr = "brilliancy.review", j = { ...Kr };
+}, Zr = "brilliancy.review", N = { ...Xr };
 try {
-	let e = JSON.parse(localStorage.getItem(qr) ?? "{}");
-	for (let t of Object.keys(Kr)) typeof e[t] == typeof Kr[t] && (j[t] = e[t]);
+	let e = JSON.parse(localStorage.getItem(Zr) ?? "{}");
+	for (let t of Object.keys(Xr)) typeof e[t] == typeof Xr[t] && (N[t] = e[t]);
 } catch {}
-var Jr = () => Gr(qr, JSON.stringify(j)), Yr = (e) => e.replace(/[&<>"]/g, (e) => ({
+var Qr = () => Yr(Zr, JSON.stringify(N)), $r = (e) => e.replace(/[&<>"]/g, (e) => ({
 	"&": "&amp;",
 	"<": "&lt;",
 	">": "&gt;",
 	"\"": "&quot;"
-})[e]), Xr = (e) => e ? e.cp ?? (e.mate ? Math.sign(e.mate) * 1e4 : 0) : 0, Zr = (e) => {
+})[e]), ei = (e) => e ? e.cp ?? (e.mate ? Math.sign(e.mate) * 1e4 : 0) : 0, ti = (e) => {
 	if (!e) return .5;
 	if (e.mate) return +(e.mate > 0);
-	let t = Xr(e);
+	let t = ei(e);
 	return Math.abs(t) >= 9999 ? +(t > 0) : Math.min(.95, Math.max(.05, .5 + t / 800));
-}, Qr = (e, t) => {
+}, ni = (e, t) => {
 	if (t) return t;
 	if (!e) return "…";
 	if (e.mate) return `${e.mate > 0 ? "+" : "-"}M${Math.abs(e.mate)}`;
-	let n = Xr(e) / 100;
+	let n = ei(e) / 100;
 	return Math.abs(n) >= 99 ? n > 0 ? "1-0" : "0-1" : (n >= 0 ? "+" : "") + n.toFixed(2);
-}, $r = (e) => Zr(e) < .5, M = (e, t = !1) => {
+}, ri = (e) => ti(e) < .5, ii = (e, t = !1) => {
 	let n = e.san, r = n[0], i = e.color;
-	return "KQRBN".includes(r) ? je(r.toLowerCase(), t ? i === "b" : i === "w") + Yr(n.slice(1)) : Yr(n);
-}, ei = [
+	return "KQRBN".includes(r) ? Me(r.toLowerCase(), t ? i === "b" : i === "w") + $r(n.slice(1)) : $r(n);
+}, ai = [
 	"Brilliant",
 	"Great",
 	"Tricky",
 	"Mistake",
 	"Miss",
 	"Blunder"
-], ti = [
+], oi = [
 	"Inaccuracy",
 	"Mistake",
 	"Miss",
 	"Blunder"
-], ni = (e) => {
+], si = (e) => {
 	let t = new w(e);
 	return t.isCheckmate() ? t.turn() === "w" ? "0-1" : "1-0" : t.isDraw() || t.isStalemate() ? "½-½" : null;
-}, ri = (e) => {
-	let t = ni(e);
+}, ci = (e) => {
+	let t = si(e);
 	return t ? {
 		cp: t === "1-0" ? 1e4 : t === "0-1" ? -1e4 : 0,
 		mate: null,
@@ -3806,54 +3924,59 @@ var Jr = () => Gr(qr, JSON.stringify(j)), Yr = (e) => e.replace(/[&<>"]/g, (e) =
 		thirdBestCp: null,
 		thirdBestMoveSan: null
 	} : null;
-}, ii = (e) => Oe.play(e), ai = (e) => Oe.move(e, e.color === ((I === "drill" ? U?.you : Pi()) ?? "w")), oi, N = null, si, P = null, F = null, ci, I = "load", L = 0, R = "idle", z = null, B = [], V = -1, H = 0, li = 0, ui = [], di = 0, fi = null, pi = 0, mi = 0, hi = !1, gi = 0, _i = !1, vi = "", yi = !1, bi = !1, xi = 0, Si = "w", Ci = null, wi = "", Ti = !1, U = null, Ei, W, Di = 0, Oi = [], ki = !1, Ai = "rev", ji = null, Mi = null, Ni = null, G = (e) => N.querySelector(e), Pi = () => P?.you ?? null, Fi = (e, t, n, r = !1, i = "") => `<button class="ab ${i}" data-a="${e}" ${r ? "disabled" : ""}>${t}<span>${n}</span></button>`;
-function Ii() {
-	if (!P || !F) return null;
-	if (R === "explore" && V >= 0) {
-		let e = B[V];
+}, li = (e) => ke.play(e), ui = (e) => ke.move(e, e.color === ((L === "drill" ? U?.you : Bi()) ?? "w")), di, P = null, fi, F = null, I = null, pi, L = "load", R = 0, z = "idle", B = null, V = [], H = -1, mi = 0, hi = 0, gi = [], _i = 0, vi = null, yi = 0, bi = 0, xi = !1, Si = 0, Ci = !1, wi = "", Ti = !1, Ei = !1, Di = 0, Oi = "w", ki = null, Ai = "", ji = !1, U = null, Mi, W, Ni = 0, Pi = [], Fi = !1, Ii = "rev", Li = null, Ri = null, zi = null, G = (e) => P.querySelector(e), Bi = () => F?.you ?? null, Vi = (e, t, n, r = !1, i = "") => `<button class="ab ${i}" data-a="${e}" ${r ? "disabled" : ""}>${t}<span>${n}</span></button>`;
+function Hi() {
+	if (!F || !I) return null;
+	if (z === "explore" && H >= 0) {
+		let e = V[H];
 		return {
 			m: e.m,
-			prev: V ? B[V - 1].m : P.moves[H - 1],
+			prev: H ? V[H - 1].m : F.moves[mi - 1],
 			before: e.before,
 			after: e.after,
 			cls: e.cls,
-			ply: H + V + 1,
+			ply: mi + H + 1,
 			main: !1
 		};
 	}
-	let e = R === "explore" ? H : L;
+	let e = z === "explore" ? mi : R;
 	return e ? {
-		m: P.moves[e - 1],
-		prev: P.moves[e - 2],
-		before: F.evals[e - 1],
-		after: F.evals[e],
-		cls: F.rows[e - 1].cls,
+		m: F.moves[e - 1],
+		prev: F.moves[e - 2],
+		before: I.evals[e - 1],
+		after: I.evals[e],
+		cls: I.rows[e - 1].cls,
 		ply: e,
 		main: !0
 	} : null;
 }
-var Li = (e) => Vt(e.m.before, e.before?.bestMoveSan);
-function Ri(e) {
-	let t = P.moves.length;
-	return Gt({
+var Ui = (e) => Gt(e.m.before, e.before?.bestMoveSan);
+function Wi(e) {
+	let t = F.moves.length;
+	return Yt({
 		m: e.m,
 		prev: e.prev,
 		cls: e.cls ?? "Good",
 		before: e.before,
 		after: e.after,
-		best: Li(e),
+		best: Ui(e),
 		ply: e.ply,
-		seed: e.ply + P.id.length % 13,
-		you: Pi(),
-		opening: e.main ? F.names.slice(0, e.ply + 1).filter(Boolean).pop() ?? F.opening : F.opening,
-		lastBook: e.main && e.ply === F.bookPly,
-		last: e.main && e.ply === t && P.result !== "*" ? { result: P.result } : null,
+		seed: e.ply + F.id.length % 13,
+		you: Bi(),
+		opening: e.main ? I.names.slice(0, e.ply + 1).filter(Boolean).pop() ?? I.opening : I.opening,
+		lastBook: e.main && e.ply === I.bookPly,
+		named: e.main && !!I.names[e.ply] && I.names[e.ply] !== I.names.slice(0, e.ply).filter(Boolean).pop(),
+		last: e.main && e.ply === t && F.result !== "*" ? {
+			result: F.result,
+			moves: Math.ceil(t / 2),
+			turn: Sa()
+		} : null,
 		tried: !e.main
 	});
 }
-function zi(e) {
-	let t = Li(e);
-	return Gt({
+function Gi(e) {
+	let t = Ui(e);
+	return Yt({
 		m: t,
 		prev: e.prev,
 		cls: "Best",
@@ -3862,22 +3985,22 @@ function zi(e) {
 		best: t,
 		ply: e.ply,
 		seed: e.ply,
-		you: Pi()
+		you: Bi()
 	});
 }
-var Bi = () => {
-	if (I === "ana") return W.fen;
-	if (I === "drill") return U.fen;
-	if (!P) return new w().fen();
-	let e = Ii();
-	return z === "show" && ui[di] ? ui[di].fen : z === "best" && e ? Li(e).after : R === "explore" ? V >= 0 ? B[V].m.after : P.fens[H] : P.fens[L];
+var Ki = () => {
+	if (L === "ana") return W.fen;
+	if (L === "drill") return U.fen;
+	if (!F) return new w().fen();
+	let e = Hi();
+	return B === "show" && gi[_i] ? gi[_i].fen : B === "best" && e ? Ui(e).after : z === "explore" ? H >= 0 ? V[H].m.after : F.fens[mi] : F.fens[R];
 };
-function Vi() {
-	N = document.createElement("div"), N.className = "gr", N.id = "gr", N.setAttribute("role", "dialog"), N.setAttribute("aria-label", "Game Review"), N.innerHTML = "<header class=\"hd\"></header><div class=\"ev\"><i></i><b></b></div><div class=\"coach\" aria-live=\"polite\"></div><div class=\"lines\"></div>\n<div class=\"bdw\"><div class=\"pb\" data-p=\"t\"></div><div class=\"evv\"><i></i><b></b></div><div class=\"bd\"></div><div class=\"pb\" data-p=\"b\"></div></div>\n<div class=\"strip\"></div><div class=\"oname\"></div><div class=\"list\"></div><div class=\"deskg\"></div><div class=\"acts\"></div><div class=\"nav\"></div><div class=\"tabs5\"></div><div class=\"pane\"></div><div class=\"foot\"></div>", oi = document.createElement("div"), oi.id = "review";
-	let e = oi.attachShadow({ mode: "open" }), t = document.createElement("style");
-	t.textContent = De, e.append(t, N), document.body.append(oi), si = new Be(G(".bd")), si.onMove = za, N.addEventListener("click", vo), addEventListener("keydown", xo, !0), So(G(".strip")), Co(G(".coach"));
+function qi() {
+	P = document.createElement("div"), P.className = "gr", P.id = "gr", P.setAttribute("role", "dialog"), P.setAttribute("aria-label", "Game Review"), P.innerHTML = "<header class=\"hd\"></header><div class=\"ev\"><i></i><b></b></div><div class=\"coach\" aria-live=\"polite\"></div><div class=\"lines\"></div>\n<div class=\"bdw\"><div class=\"pb\" data-p=\"t\"></div><div class=\"evv\"><i></i><b></b></div><div class=\"bd\"></div><div class=\"pb\" data-p=\"b\"></div></div>\n<div class=\"strip\"></div><div class=\"oname\"></div><div class=\"list\"></div><div class=\"deskg\"></div><div class=\"acts\"></div><div class=\"nav\"></div><div class=\"tabs5\"></div><div class=\"pane\"></div><div class=\"foot\"></div>", di = document.createElement("div"), di.id = "review";
+	let e = di.attachShadow({ mode: "open" }), t = document.createElement("style");
+	t.textContent = De, e.append(t, P), document.body.append(di), fi = new Ve(G(".bd")), fi.onMove = Ja, P.addEventListener("click", Do), addEventListener("keydown", Ao, !0), jo(G(".strip")), Mo(G(".coach"));
 }
-var Hi = {
+var Ji = {
 	load: "Pick a Game",
 	busy: "Game Review",
 	sum: "Game Review",
@@ -3887,23 +4010,23 @@ var Hi = {
 	drill: "Practice"
 };
 function K() {
-	if (!N) return;
-	N.dataset.v = I === "busy" || I === "load" || I === "take" ? "sum" : I, N.classList.toggle("flip", si.flipped), N.toggleAttribute("data-l", I === "load"), ko();
-	let e = I === "ana" || I === "load" || I === "busy", t = I === "load" || !Oa && (I === "sum" || I === "busy"), n = I === "drill" && U ? {
+	if (!P) return;
+	P.dataset.v = L === "busy" || L === "load" || L === "take" ? "sum" : L, P.classList.toggle("flip", fi.flipped), P.toggleAttribute("data-l", L === "load"), Ro();
+	let e = L === "ana" || L === "load" || L === "busy", t = L === "load" || !Ia && (L === "sum" || L === "busy"), n = L === "drill" && U ? {
 		tactics: "Puzzles",
 		strategy: "Strategy",
 		opening: "Opening",
 		endgame: "Endgame"
-	}[U.kind] : Hi[I];
-	q(".hd", `<button data-a="back" aria-label="${t ? "Close" : "Back"}">${t ? E.close : E.back}</button><h1>${I === "ana" ? E.lens : ""}${n}</h1><div>${e ? "" : `<button data-a="lens" aria-label="Analysis">${E.lens}</button>`}<button data-a="gear" aria-label="Settings">${E.gear}</button></div>`), I === "rev" ? Xi() : I === "ana" ? Qa() : I === "drill" ? io() : fa();
+	}[U.kind] : Ji[L];
+	q(".hd", `<button data-a="back" aria-label="${t ? "Close" : "Back"}">${t ? T.close : T.back}</button><h1>${L === "ana" ? T.lens : ""}${n}</h1><div>${e ? "" : `<button data-a="lens" aria-label="Analysis">${T.lens}</button>`}<button data-a="gear" aria-label="Settings">${T.gear}</button></div>`), L === "rev" ? na() : L === "ana" ? so() : L === "drill" ? mo() : va();
 }
-var Ui = /* @__PURE__ */ new Map();
+var Yi = /* @__PURE__ */ new Map();
 function q(e, t) {
-	return Ui.get(e) === t && G(e).firstChild ? !1 : (Ui.set(e, t), G(e).innerHTML = t, !0);
+	return Yi.get(e) === t && G(e).firstChild ? !1 : (Yi.set(e, t), G(e).innerHTML = t, !0);
 }
-function Wi(e, t) {
+function Xi(e, t) {
 	if (!e && !t) return;
-	let n = t === "½-½" ? .5 : t ? +(t === "1-0") : Zr(e), r = Qr(e, t), i = t ?? (e?.mate ? "M" + Math.abs(e.mate) : Math.abs(Xr(e) / 100).toFixed(1));
+	let n = t === "½-½" ? .5 : t ? +(t === "1-0") : ti(e), r = ni(e, t), i = t ?? (e?.mate ? "M" + Math.abs(e.mate) : Math.abs(ei(e) / 100).toFixed(1));
 	for (let [e, t, a] of [[
 		".ev",
 		"X",
@@ -3917,10 +4040,10 @@ function Wi(e, t) {
 		r.classList.toggle("blk", n < .5), r.children[0].style.transform = `scale${t}(${n})`, r.children[1].textContent = a;
 	}
 }
-var Gi = (e, t) => e.map((e, n) => typeof e == "string" ? Ki(e) : t ? `<span role="button" tabindex="0" class="hi ${fi === e.h ? "on" : ""}" data-hi="${n}">${Yr(e.t)}</span>` : Yr(e.t)).join(""), Ki = (e) => Yr(e);
-function qi(e) {
-	let t = `${j.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${T.coach()}</button>` : ""}<div class="bub">${e.head ? `<div class="bh">${e.mk ? Ae(e.mk) : ""}<span>${e.head}</span>${e.ev ? `<em class="${e.blk ? "blk" : ""}">${e.ev}</em>` : ""}</div>` : ""}${e.body}</div>`, n = G(".coach");
-	n.classList.toggle("noface", !j.face);
+var Zi = (e, t) => e.map((e, n) => typeof e == "string" ? Qi(e) : t ? `<span role="button" tabindex="0" class="hi ${vi === e.h ? "on" : ""}" data-hi="${n}">${$r(e.t)}</span>` : $r(e.t)).join(""), Qi = (e) => $r(e);
+function $i(e) {
+	let t = `${N.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${Oe.coach()}</button>` : ""}<div class="bub">${e.head ? `<div class="bh">${e.mk ? je(e.mk) : ""}<span>${e.head}</span>${e.ev ? `<em class="${e.blk ? "blk" : ""}">${e.ev}</em>` : ""}</div>` : ""}${e.body}</div>`, n = G(".coach");
+	n.classList.toggle("noface", !N.face);
 	let r = () => {
 		let e = G(".bub"), t = n.getBoundingClientRect().bottom - G(".ev").getBoundingClientRect().bottom - parseFloat(getComputedStyle(e).bottom) - 8, r = e.querySelector(".bt");
 		e.style.maxHeight = "", e.classList.remove("t1", "t2", "t3", "t4", "t5"), r?.classList.remove("more");
@@ -3936,55 +4059,55 @@ function qi(e) {
 		}
 		e.style.maxHeight = `${Math.max(56, t)}px`, r?.classList.toggle("more", r.scrollHeight > r.clientHeight + 4);
 	};
-	q(".coach", t) && vi !== e.key && (G(".bub").classList.add("pop"), yi = !1, n.style.transform = "", vi = e.key, j.voice && !e.dots && Ji(G(".bub"))), matchMedia("(min-width:900px)").matches || r();
+	q(".coach", t) && wi !== e.key && (G(".bub").classList.add("pop"), Ti = !1, n.style.transform = "", wi = e.key, N.voice && !e.dots && ea(G(".bub"))), matchMedia("(min-width:900px)").matches || r();
 }
-function Ji(e) {
+function ea(e) {
 	try {
 		speechSynthesis.cancel();
 		let t = e.cloneNode(!0);
 		t.querySelectorAll("em,.bl,.bopen,.time").forEach((e) => e.remove());
-		let n = Ii(), r = t.textContent ?? "";
-		n && t.querySelector(".bh span") && (r = `${Yi(z === "best" ? Li(n) : n.m)} ${r.replace(/^\S+\s/, "")}`);
+		let n = Hi(), r = t.textContent ?? "";
+		n && t.querySelector(".bh span") && (r = `${ta(B === "best" ? Ui(n) : n.m)} ${r.replace(/^\S+\s/, "")}`);
 		let i = new SpeechSynthesisUtterance(r);
 		i.rate = 1.05, i.lang = "en-US", speechSynthesis.speak(i);
 	} catch {}
 }
-var Yi = (e) => e.san.startsWith("O-O-O") ? "Castling queenside" : e.san.startsWith("O-O") ? "Castling" : `${e.piece === "p" && !e.captured ? "" : A[e.piece] + " "}${e.captured ? "takes " : e.piece === "p" ? "" : "to "}${e.to}`;
-function Xi() {
-	if (!P || !F) return;
-	let e = Ii(), t = e ? Li(e) : null, n = !!(e && t && t.san === e.m.san), r = R === "retry", i = R === "explore", a = j.time && e?.main && P.times[e.ply - 1] != null ? ` <span class="time">${mn(P.times[e.ply - 1])}</span>` : "", o = e ? e.after : F.evals[0], s = {
+var ta = (e) => e.san.startsWith("O-O-O") ? "Castling queenside" : e.san.startsWith("O-O") ? "Castling" : `${e.piece === "p" && !e.captured ? "" : k[e.piece] + " "}${e.captured ? "takes " : e.piece === "p" ? "" : "to "}${e.to}`;
+function na() {
+	if (!F || !I) return;
+	let e = Hi(), t = e ? Ui(e) : null, n = !!(e && t && t.san === e.m.san), r = z === "retry", i = z === "explore", a = N.time && e?.main && F.times[e.ply - 1] != null ? ` <span class="time">${vn(F.times[e.ply - 1])}</span>` : "", o = e ? e.after : I.evals[0], s = {
 		arrows: [],
 		squares: []
-	}, c = null, l = e ? e.m : null, u = ni(Bi()) ?? (e?.main && e.ply === P.moves.length && !z && P.result !== "*" ? P.result.replace("1/2-1/2", "½-½") : null);
-	if (!e) qi({
-		body: `<div class="bt">${r ? "What would you have played instead?" : i ? "Your move! Try anything and I'll tell you what I think." : "Here we go! Use Next to visit the key moments, or move a piece to try your own ideas."}</div>`,
-		key: "start" + R
+	}, c = null, l = e ? e.m : null, u = si(Ki()) ?? (e?.main && e.ply === F.moves.length && !B && F.result !== "*" ? F.result.replace("1/2-1/2", "½-½") : null);
+	if (!e) $i({
+		body: `<div class="bt">${r ? `${xa(Math.max(0, R))} was played here. What would you play?` : i ? "Play a move for either side and I'll tell you what it does." : `${I.opening ? `This becomes the ${I.opening}. ` : ""}Next takes you to the key moments. You can also move a piece to test an idea.`}</div>`,
+		key: "start" + z
 	});
-	else if (e.cls == null) qi({
-		head: `${M(e.m, !0)}`,
+	else if (e.cls == null) $i({
+		head: `${ii(e.m, !0)}`,
 		body: "<div class=\"bt\"><span class=\"dots\"><i></i><i></i><i></i></span></div>",
 		key: "wait" + e.ply + e.m.san,
 		dots: !0
 	});
 	else {
-		let d = z === "best" || z === "show" && Qi === "best", f = d ? zi(e) : Ri(e), p = d ? t : e.m, m = d ? e.before : e.after;
-		Zi = f, c = d || n && (e.cls === "Excellent" || e.cls === "Good") ? "Best" : e.cls;
-		let h = `${M(p, !0)} ${d ? "is best" : Kt(e.cls, n)}${a}`, g = `<div class="bt ${f.toks.some((e) => typeof e != "string") ? "ch" : ""}">${Gi(f.toks, !0)}</div>`;
-		if (e.main && e.ply === F.bookPly && F.opening && !z && !r && (g = g.slice(0, -6) + `<button class="bopen" data-a="opening"><u>${Yr(F.opening)}</u>${na()}</button></div>`), z === "show" ? g += `<div class="bl">${ui.map((e, t) => `${e.m.color === "w" || t === 0 ? `<span>${new w(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button data-step="${t}" class="${t === di ? "on" : ""}">${M(e.m, !0)}</button>`).join("")}</div>` : i && !z && e.after?.pv && !u && (g += `<div class="bl"><span>Best line:</span>${ta(e.m.after, e.after.pv, 4).map((e, t) => `<button data-pv="${t}">${M(e, !0)}</button>`).join("")}</div>`), qi({
+		let d = B === "best" || B === "show" && ia === "best", f = d ? Gi(e) : Wi(e), p = d ? t : e.m, m = d ? e.before : e.after;
+		ra = f, c = d || n && (e.cls === "Excellent" || e.cls === "Good") ? "Best" : e.cls;
+		let h = `${ii(p, !0)} ${d ? "is best" : Xt(e.cls, n)}${a}`, g = `<div class="bt ${f.toks.some((e) => typeof e != "string") ? "ch" : ""}">${Zi(f.toks, !0)}</div>`;
+		if (e.main && e.ply === I.bookPly && I.opening && !B && !r && (g = g.slice(0, -6) + `<button class="bopen" data-a="opening"><u>${$r(I.opening)}</u>${ca()}</button></div>`), B === "show" ? g += `<div class="bl">${gi.map((e, t) => `${e.m.color === "w" || t === 0 ? `<span>${new w(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button data-step="${t}" class="${t === _i ? "on" : ""}">${ii(e.m, !0)}</button>`).join("")}</div>` : i && !B && e.after?.pv && !u && (g += `<div class="bl"><span>Best line:</span>${sa(e.m.after, e.after.pv, 4).map((e, t) => `<button data-pv="${t}">${ii(e, !0)}</button>`).join("")}</div>`), $i({
 			head: h,
 			mk: c,
-			ev: Qr(m, d ? null : u && !z ? u : null),
-			blk: u === "0-1" || $r(m),
+			ev: ni(m, d ? null : u && !B ? u : null),
+			blk: u === "0-1" || ri(m),
 			body: g,
 			key: [
 				e.ply,
 				p.san,
+				B,
 				z,
-				R,
-				V
+				H
 			].join()
-		}), z === "show" ? (o = di === ui.length - 1 ? e.after ?? e.before : di === 0 && Qi !== "best" ? e.after : Qi === "best" ? e.before : e.after, l = ui[di].m, c = null) : (o = m, z === "best" && (l = t), s = fi ?? (/coach|both/.test(j.arrows) ? f.hint : s)), !z && /best|both/.test(j.arrows) && !fi) if (i && e.after) {
-			let t = Vt(e.m.after, e.after.bestMoveSan);
+		}), B === "show" ? (o = _i === gi.length - 1 ? e.after ?? e.before : _i === 0 && ia !== "best" ? e.after : ia === "best" ? e.before : e.after, l = gi[_i].m, c = null) : (o = m, B === "best" && (l = t), s = vi ?? (/coach|both/.test(N.arrows) ? f.hint : s)), !B && /best|both/.test(N.arrows) && !vi) if (i && e.after) {
+			let t = Gt(e.m.after, e.after.bestMoveSan);
 			t && (s = {
 				...s,
 				arrows: [{
@@ -4002,10 +4125,10 @@ function Xi() {
 			}]
 		});
 	}
-	if (r && pi && ea()) {
-		let e = ea();
+	if (r && yi && oa()) {
+		let e = oa();
 		s = {
-			arrows: pi > 1 ? [{
+			arrows: yi > 1 ? [{
 				from: e.from,
 				to: e.to,
 				tone: "green"
@@ -4017,18 +4140,18 @@ function Xi() {
 		};
 	}
 	let d = {
-		fen: Bi(),
+		fen: Ki(),
 		last: l,
-		mark: j.badges && !r ? c : null,
+		mark: N.badges && !r ? c : null,
 		arrows: s.arrows,
-		tints: s.squares.map($i),
-		movable: u && !F ? null : "both"
+		tints: s.squares.map(aa),
+		movable: u && !I ? null : "both"
 	};
-	si.set(d), Wi(o, u), ra(e), aa(), ca();
-	let f = e && e.main ? L : 0, p = !!t && !n && !!e && e.cls != null && e.cls !== "Book" && e.cls !== "Forced", m = !!e && e.cls != null && e.cls !== "Book" && !ni(e.m.after) && !!(e.after?.pv || e.before?.pv), h = Fi("show", E.hand, z === "show" ? "Hide" : "Show", !m), g = Fi("best", E.best, "Best", !p || z === "best"), _ = r ? Fi("hint", E.hint, "Hint", !ea()) : i && li !== H + 1 ? Fi("undo", E.undo, "Undo", V < 0) : Fi("retry", E.retry, "Retry", i ? !1 : !p), v = z === "best" || z === "show" || i && li !== H + 1 ? "Resume" : f >= P.moves.length && !r && !i ? "Finish" : "Next";
-	q(".acts", h + g + _ + `<button class="go" data-a="next">${v}</button>`), q(".nav", `<button data-a="first" aria-label="First move" ${L ? "" : "disabled"}>${E.first}</button><button data-a="prev" aria-label="Previous move">${E.left}</button><button data-a="auto" aria-label="${hi ? "Pause" : "Play"}">${hi ? E.pause : E.play}</button><button data-a="fwd" aria-label="Next move">${E.right}</button><button data-a="last" aria-label="Last move" ${L < P.moves.length ? "" : "disabled"}>${E.last}</button>`), ua(".deskg");
+	fi.set(d), Xi(o, u), la(e), da(), ma();
+	let f = e && e.main ? R : 0, p = !!t && !n && !!e && e.cls != null && e.cls !== "Book" && e.cls !== "Forced", m = !!e && e.cls != null && e.cls !== "Book" && !si(e.m.after) && !!(e.after?.pv || e.before?.pv), h = Vi("show", T.hand, B === "show" ? "Hide" : "Show", !m), g = Vi("best", T.best, "Best", !p || B === "best"), _ = r ? Vi("hint", T.hint, "Hint", !oa()) : i && hi !== mi + 1 ? Vi("undo", T.undo, "Undo", H < 0) : Vi("retry", T.retry, "Retry", i ? !1 : !p), v = B === "best" || B === "show" || i && hi !== mi + 1 ? "Resume" : f >= F.moves.length && !r && !i ? "Finish" : "Next";
+	q(".acts", h + g + _ + `<button class="go" data-a="next">${v}</button>`), q(".nav", `<button data-a="first" aria-label="First move" ${R ? "" : "disabled"}>${T.first}</button><button data-a="prev" aria-label="Previous move">${T.left}</button><button data-a="auto" aria-label="${xi ? "Pause" : "Play"}">${xi ? T.pause : T.play}</button><button data-a="fwd" aria-label="Next move">${T.right}</button><button data-a="last" aria-label="Last move" ${R < F.moves.length ? "" : "disabled"}>${T.last}</button>`), ga(".deskg");
 }
-var Zi = null, Qi = "move", $i = (e) => ({
+var ra = null, ia = "move", aa = (e) => ({
 	sq: e.sq,
 	color: {
 		green: "#96be46",
@@ -4036,7 +4159,7 @@ var Zi = null, Qi = "move", $i = (e) => ({
 		orange: "#f5a623",
 		blue: "#48c1f9"
 	}[e.tone]
-}), ea = () => Vt(P.fens[L], F.evals[L]?.bestMoveSan), ta = (e, t, n) => {
+}), oa = () => Gt(F.fens[R], I.evals[R]?.bestMoveSan), sa = (e, t, n) => {
 	let r = new w(e), i = [];
 	for (let e of t.split(" ").slice(0, n)) try {
 		i.push(r.move(e));
@@ -4045,21 +4168,21 @@ var Zi = null, Qi = "move", $i = (e) => ({
 	}
 	return i;
 };
-function na() {
-	let e = Math.ceil(F.bookPly / 2), t = P.moves[F.bookPly];
-	return t ? `Book until move ${e}. ${t.color === Pi() ? "You" : Pi() ? "Your opponent" : t.color === "w" ? "White" : "Black"} left theory with ${t.san}.` : `Book until move ${e}.`;
+function ca() {
+	let e = Math.ceil(I.bookPly / 2), t = F.moves[I.bookPly];
+	return t ? `Book until move ${e}. ${t.color === Bi() ? "You" : Bi() ? "Your opponent" : t.color === "w" ? "White" : "Black"} left theory with ${t.san}.` : `Book until move ${e}.`;
 }
-function ra(e) {
-	let t = R === "explore" ? H : L, n = "", r = (e, t, n, r, i, a = "") => {
-		let o = r && (ei.includes(r) || r === "Book" && t === F.bookPly - 1), s = o || r === "Inaccuracy" ? ke[r] : "";
-		return `<button class="mv ${n ? "on" : ""} ${a}" ${i} ${s ? `style="color:${s}"` : ""}>${o ? Ae(r) : ""}<b>${M(e)}</b></button>`;
+function la(e) {
+	let t = z === "explore" ? mi : R, n = "", r = (e, t, n, r, i, a = "") => {
+		let o = r && (ai.includes(r) || r === "Book" && t === I.bookPly - 1), s = o || r === "Inaccuracy" ? Ae[r] : "";
+		return `<button class="mv ${n ? "on" : ""} ${a}" ${i} ${s ? `style="color:${s}"` : ""}>${o ? je(r) : ""}<b>${ii(e)}</b></button>`;
 	}, i = (e, t = ".") => `<span>${e}${t}</span>`;
-	R === "explore" && B.length ? B.forEach((e, t) => {
-		n += (e.m.color === "w" || !t ? i(new w(e.m.before).moveNumber(), e.m.color === "w" ? "." : "...") : "") + r(e.m, -1, t === V, e.cls, `data-n="${t}"`, "var");
-	}) : P.moves.forEach((e, a) => {
-		n += (e.color === "w" || !a ? i(new w(e.before).moveNumber(), e.color === "w" ? "." : "...") : "") + r(e, a, a === t - 1, F.rows[a].cls, `data-ply="${a + 1}"`);
+	z === "explore" && V.length ? V.forEach((e, t) => {
+		n += (e.m.color === "w" || !t ? i(new w(e.m.before).moveNumber(), e.m.color === "w" ? "." : "...") : "") + r(e.m, -1, t === H, e.cls, `data-n="${t}"`, "var");
+	}) : F.moves.forEach((e, a) => {
+		n += (e.color === "w" || !a ? i(new w(e.before).moveNumber(), e.color === "w" ? "." : "...") : "") + r(e, a, a === t - 1, I.rows[a].cls, `data-ply="${a + 1}"`);
 	});
-	let a = `<button data-a="prev" aria-label="Previous move" ${t || R === "explore" ? "" : "disabled"}>${E.left}</button><div class="st"><div>${n}</div></div><button data-a="fwd" aria-label="Next move" ${t < P.moves.length || R === "explore" ? "" : "disabled"}>${E.right}</button>`, o = N.querySelector(".st>div")?.style.transform, s = q(".strip", a), c = G(".st>div");
+	let a = `<button data-a="prev" aria-label="Previous move" ${t || z === "explore" ? "" : "disabled"}>${T.left}</button><div class="st"><div>${n}</div></div><button data-a="fwd" aria-label="Next move" ${t < F.moves.length || z === "explore" ? "" : "disabled"}>${T.right}</button>`, o = P.querySelector(".st>div")?.style.transform, s = q(".strip", a), c = G(".st>div");
 	s && o && (c.style.transform = o);
 	let l = c.querySelector(".on"), u = G(".st").clientWidth, d = c.querySelector(".mv");
 	if (u) {
@@ -4067,32 +4190,32 @@ function ra(e) {
 		s && o && c.offsetWidth, e && (c.style.transform = `translateX(${(l ? u / 2 : u / 4) - e.offsetLeft - e.offsetWidth / 2}px)`);
 	}
 }
-function ia(e, t, n, r, i = -1) {
-	let a = t && (ei.includes(t) || t === "Book" && i === F.bookPly - 1), o = a || t === "Inaccuracy" ? ke[t] : "";
-	return `<div><button class="mv ${n ? "on" : ""}" ${r} ${o ? `style="color:${o}"` : ""}>${a ? Ae(t) : ""}<b>${M(e)}</b></button></div>`;
+function ua(e, t, n, r, i = -1) {
+	let a = t && (ai.includes(t) || t === "Book" && i === I.bookPly - 1), o = a || t === "Inaccuracy" ? Ae[t] : "";
+	return `<div><button class="mv ${n ? "on" : ""}" ${r} ${o ? `style="color:${o}"` : ""}>${a ? je(t) : ""}<b>${ii(e)}</b></button></div>`;
 }
-function aa() {
-	if (I !== "rev" || getComputedStyle(G(".list")).display === "none") return;
-	let e = R === "explore" ? H : L, t = "", n = 0, r = () => R === "explore" && B.length ? `<div class="vr">${B.map((e, t) => `${e.m.color === "w" || !t ? `<span>${new w(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button class="mv ${t === V ? "on" : ""}" data-n="${t}"><b>${M(e.m)}</b></button>`).join("")}</div>` : z === "show" ? `<div class="vr">${ui.map((e, t) => `${e.m.color === "w" || !t ? `<span>${new w(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button class="mv ${t === di ? "on" : ""}" data-step="${t}"><b>${M(e.m)}</b></button>`).join("")}</div>` : "";
-	for (let i = 0; i < P.moves.length;) {
-		let a = P.moves[i], o = new w(a.before).moveNumber(), s = `<div class="lr ${n++ % 2 ? "" : "alt"}"><span>${o}.</span>`, c = i;
-		a.color === "w" ? (s += ia(a, F.rows[i].cls, i === e - 1 && R !== "explore", `data-ply="${i + 1}"`, i), i++) : s += "<div></div>", P.moves[i]?.color === "b" && (s += ia(P.moves[i], F.rows[i].cls, i === e - 1 && R !== "explore", `data-ply="${i + 1}"`, i), i++), t += s + "</div>", e - 1 >= c && e - 1 < i && (t += r());
+function da() {
+	if (L !== "rev" || getComputedStyle(G(".list")).display === "none") return;
+	let e = z === "explore" ? mi : R, t = "", n = 0, r = () => z === "explore" && V.length ? `<div class="vr">${V.map((e, t) => `${e.m.color === "w" || !t ? `<span>${new w(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button class="mv ${t === H ? "on" : ""}" data-n="${t}"><b>${ii(e.m)}</b></button>`).join("")}</div>` : B === "show" ? `<div class="vr">${gi.map((e, t) => `${e.m.color === "w" || !t ? `<span>${new w(e.m.before).moveNumber()}${e.m.color === "w" ? "." : "..."}</span>` : ""}<button class="mv ${t === _i ? "on" : ""}" data-step="${t}"><b>${ii(e.m)}</b></button>`).join("")}</div>` : "";
+	for (let i = 0; i < F.moves.length;) {
+		let a = F.moves[i], o = new w(a.before).moveNumber(), s = `<div class="lr ${n++ % 2 ? "" : "alt"}"><span>${o}.</span>`, c = i;
+		a.color === "w" ? (s += ua(a, I.rows[i].cls, i === e - 1 && z !== "explore", `data-ply="${i + 1}"`, i), i++) : s += "<div></div>", F.moves[i]?.color === "b" && (s += ua(F.moves[i], I.rows[i].cls, i === e - 1 && z !== "explore", `data-ply="${i + 1}"`, i), i++), t += s + "</div>", e - 1 >= c && e - 1 < i && (t += r());
 	}
-	q(".list", t) && oa(".list .on");
+	q(".list", t) && fa(".list .on");
 }
-function oa(e) {
-	let t = N.querySelector(e), n = G(".list");
+function fa(e) {
+	let t = P.querySelector(e), n = G(".list");
 	if (!t) return;
 	let r = t.getBoundingClientRect(), i = n.getBoundingClientRect();
 	(r.top < i.top + 30 || r.bottom > i.bottom - 30) && (n.scrollTop += r.top - i.top - i.height / 2);
 }
-function sa(e) {
-	let t = /^Stockfish\b/.test(e === "w" ? P.white : P.black), n = t ? T.url("engine") : Pi() === e ? T.url("you") : null;
-	return n ? `<img src="${n}" alt="">` : t ? T.IC.bot : `<i style="${Me(e + "p")}"></i>`;
+function pa(e) {
+	let t = /^Stockfish\b/.test(e === "w" ? F.white : F.black), n = t ? Oe.url("engine") : Bi() === e ? Oe.url("you") : null;
+	return n ? `<img src="${n}" alt="">` : t ? Oe.IC.bot : `<i style="${Ne(e + "p")}"></i>`;
 }
-function ca() {
-	if (!P || getComputedStyle(G(".pb")).display === "none") return;
-	let e = Bi(), t = {};
+function ma() {
+	if (!F || getComputedStyle(G(".pb")).display === "none") return;
+	let e = Ki(), t = {};
 	for (let n of e.split(" ")[0]) /[a-z]/i.test(n) && (t[n] = (t[n] ?? 0) + 1);
 	let n = {
 		p: 8,
@@ -4107,47 +4230,47 @@ function ca() {
 		r: 5,
 		q: 9
 	}, i = (e) => Object.keys(n).flatMap((r) => Array(Math.max(0, n[r] - (t[e === "w" ? r.toUpperCase() : r] ?? 0))).fill(r)), a = (e) => Object.keys(n).reduce((n, i) => n + r[i] * (t[e === "w" ? i.toUpperCase() : i] ?? 0), 0), o = a("w") - a("b"), s = (t) => {
-		let n = t === "w" ? "b" : "w", r = t === "w" ? o : -o, a = [...Array(L).keys()].reverse().find((e) => P.moves[e].color === t), s = a == null ? null : P.clocks[a], c = t === "w" ? P.wElo : P.bElo;
-		return `<div class="av">${sa(t)}</div><div>${Yr(t === "w" ? P.white : P.black)} ${c ? `<small>(${c})</small>` : ""}<div class="cap">${la(i(n), n)}${r > 0 ? `<small>+${r}</small>` : ""}</div></div>${s == null ? "" : `<div class="ck ${e.split(" ")[1] === t ? "on" : ""}">${hn(s)}</div>`}`;
+		let n = t === "w" ? "b" : "w", r = t === "w" ? o : -o, a = [...Array(R).keys()].reverse().find((e) => F.moves[e].color === t), s = a == null ? null : F.clocks[a], c = t === "w" ? F.wElo : F.bElo;
+		return `<div class="av">${pa(t)}</div><div>${$r(t === "w" ? F.white : F.black)} ${c ? `<small>(${c})</small>` : ""}<div class="cap">${ha(i(n), n)}${r > 0 ? `<small>+${r}</small>` : ""}</div></div>${s == null ? "" : `<div class="ck ${e.split(" ")[1] === t ? "on" : ""}">${yn(s)}</div>`}`;
 	};
-	q(".pb[data-p=t]", s(si.flipped ? "w" : "b")), q(".pb[data-p=b]", s(si.flipped ? "b" : "w"));
+	q(".pb[data-p=t]", s(fi.flipped ? "w" : "b")), q(".pb[data-p=b]", s(fi.flipped ? "b" : "w"));
 }
-var la = (e, t) => [...new Set(e)].map((n) => `<span>${e.filter((e) => e === n).map(() => `<i style="background-image:var(--m${t}${n})"></i>`).join("")}</span>`).join("");
-function ua(e) {
+var ha = (e, t) => [...new Set(e)].map((n) => `<span>${e.filter((e) => e === n).map(() => `<i style="background-image:var(--m${t}${n})"></i>`).join("")}</span>`).join("");
+function ga(e) {
 	let t = G(e);
-	if (!P || !F || getComputedStyle(t).display === "none" && e === ".deskg") return;
-	let n = P.moves.length, r = 1e3, i = F.evals.map((e, t) => {
-		let i = t === n ? ni(P.fens[n]) : null;
-		return [n ? t / n * r : 0, 100 - (i === "1-0" ? 1 : i === "0-1" ? 0 : Zr(e)) * 100];
+	if (!F || !I || getComputedStyle(t).display === "none" && e === ".deskg") return;
+	let n = F.moves.length, r = 1e3, i = I.evals.map((e, t) => {
+		let i = t === n ? si(F.fens[n]) : null;
+		return [n ? t / n * r : 0, 100 - (i === "1-0" ? 1 : i === "0-1" ? 0 : ti(e)) * 100];
 	}), a = `M0 100L${i[0].join(" ")}`;
 	for (let e = 1; e < i.length; e++) {
 		let [t, n] = [i[e - 1], i[e]], r = (t[0] + n[0]) / 2;
 		a += `C${r.toFixed(1)} ${t[1].toFixed(1)} ${r.toFixed(1)} ${n[1].toFixed(1)} ${n[0].toFixed(1)} ${n[1].toFixed(1)}`;
 	}
-	let o = F.rows.map((e, t) => ei.includes(e.cls) || t === F.bookPly - 1 ? `<div class="gd" style="left:${(t + 1) / n * 100}%;top:${Math.min(94, Math.max(6, i[t + 1][1]))}%;background:${ke[e.cls]}"></div>` : "").join(""), s = L && F.rows[L - 1] ? ke[F.rows[L - 1].cls] : "#fff", c = `<div class="graph ${e === ".pane" ? "wipe" : ""}" data-graph><svg viewBox="0 0 ${r} 100" preserveAspectRatio="none"><path d="${a}L${r} 100Z" fill="var(--evw)"/><path d="M0 50H${r}" stroke="#8e8e93" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>${o}${I === "rev" ? `<div class="gl" style="left:${L / n * 100}%;background:${s}"></div>` : ""}</div>`;
+	let o = I.rows.map((e, t) => ai.includes(e.cls) || t === I.bookPly - 1 ? `<div class="gd" style="left:${(t + 1) / n * 100}%;top:${Math.min(94, Math.max(6, i[t + 1][1]))}%;background:${Ae[e.cls]}"></div>` : "").join(""), s = R && I.rows[R - 1] ? Ae[I.rows[R - 1].cls] : "#fff", c = `<div class="graph ${e === ".pane" ? "wipe" : ""}" data-graph><svg viewBox="0 0 ${r} 100" preserveAspectRatio="none"><path d="${a}L${r} 100Z" fill="var(--evw)"/><path d="M0 50H${r}" stroke="#8e8e93" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>${o}${L === "rev" ? `<div class="gl" style="left:${R / n * 100}%;background:${s}"></div>` : ""}</div>`;
 	return e === ".deskg" && q(e, c), c;
 }
-var da = (e) => `<div class="cr ${j.face ? "" : "noface"}">${j.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${T.coach()}</button>` : ""}<div class="bub pop">${e}</div></div>`;
-function fa() {
+var _a = (e) => `<div class="cr ${N.face ? "" : "noface"}">${N.face ? `<button class="face" data-a="coaches" aria-label="Choose your coach">${Oe.coach()}</button>` : ""}<div class="bub pop">${e}</div></div>`;
+function va() {
 	let e = G(".foot");
-	if (e.hidden = !1, I === "busy") {
-		e.hidden = !0, q(".pane", da(`<div class="bt">${[
-			"Let me take a look at your game…",
-			"Checking every move with Stockfish…",
-			"Almost there. Looking for the key moments…"
-		][Math.min(2, Math.floor(xi * 3))]}</div><div class="pg" role="progressbar" aria-valuenow="${Math.round(xi * 100)}"><i style="transform:scaleX(${xi})"></i></div>`)), ma();
+	if (e.hidden = !1, L === "busy") {
+		e.hidden = !0, q(".pane", _a(`<div class="bt">${[
+			`Going through all ${F?.moves.length ?? ""} moves…`,
+			"Checking the critical positions more deeply…",
+			"Finding where the game turned…"
+		][Math.min(2, Math.floor(Di * 3))]}</div><div class="pg" role="progressbar" aria-valuenow="${Math.round(Di * 100)}"><i style="transform:scaleX(${Di})"></i></div>`)), ba();
 		return;
 	}
-	if (I === "load") {
-		Ca(), ma();
+	if (L === "load") {
+		ja(), ba();
 		return;
 	}
-	if (I === "take") {
-		xa();
+	if (L === "take") {
+		ka();
 		return;
 	}
-	if (!P || !F) return;
-	let t = F.w, n = F.b, r = (e) => `<div><span>${Yr(e === "w" ? P.white : P.black)}</span><div class="av ${Pi() === e ? "me" : ""}">${sa(e)}</div></div>`, i = (e, t) => `<div class="pill ${t}">${e}</div>`, a = (e, t, n) => `<div class="row"><span>${e}</span>${t}<i></i>${n}</div>`, o = (e, t) => F.rows.filter((n, r) => n.cls === t && P.moves[r].color === e).length, s = (e) => `<div class="row cl"><span>${e}</span><span class="n" style="color:${ke[e]}">${o("w", e)}</span>${Ae(e)}<span class="n" style="color:${ke[e]}">${o("b", e)}</span></div>`, c = [
+	if (!F || !I) return;
+	let t = I.w, n = I.b, r = (e) => `<div><span>${$r(e === "w" ? F.white : F.black)}</span><div class="av ${Bi() === e ? "me" : ""}">${pa(e)}</div></div>`, i = (e, t) => `<div class="pill ${t}">${e}</div>`, a = (e, t, n) => `<div class="row"><span>${e}</span>${t}<i></i>${n}</div>`, o = (e, t) => I.rows.filter((n, r) => n.cls === t && F.moves[r].color === e).length, s = (e) => `<div class="row cl"><span>${e}</span><span class="n" style="color:${Ae[e]}">${o("w", e)}</span>${je(e)}<span class="n" style="color:${Ae[e]}">${o("b", e)}</span></div>`, c = [
 		"Brilliant",
 		"Great",
 		"Best",
@@ -4166,11 +4289,11 @@ function fa() {
 		"Mistake",
 		"Miss",
 		"Blunder"
-	], u = (e) => e == null ? "–" : e.toFixed(1), d = (e, r) => a(r, t.phaseGrades[e] ? Ae(t.phaseGrades[e]) : "<span>–</span>", n.phaseGrades[e] ? Ae(n.phaseGrades[e]) : "<span>–</span>"), f = da(`<div class="bt">${Yr(ha())}</div>`) + ua(".pane") + `<div class="row who" style="margin-top:16px"><span>Players</span>${r("w")}<i></i>${r("b")}</div><div class="row" style="margin-top:14px"><span>Accuracy</span>${i(u(t.accuracy), "w")}<i></i>${i(u(n.accuracy), "b")}</div><div class="hr"></div>` + l.map((e) => c.includes(e) ? s(e) : `<div class="fold ${_i ? "op" : ""}"><div>${s(e)}</div></div>`).join("") + `<button class="chev ${_i ? "up" : ""}" data-a="chev" aria-label="${_i ? "Show fewer" : "Show all"} move types">${E.down}</button><div class="hr" style="margin-top:4px"></div><div class="row" style="margin:14px 0 8px"><span>Game Rating</span>${i(String(t.gameRating ?? "–"), "w")}<i></i>${i(String(n.gameRating ?? "–"), "b")}</div>` + d("opening", "Opening") + d("middlegame", "Middlegame") + d("endgame", "Endgame") + "<div class=\"hr\"></div><button class=\"sec\" data-a=\"take\">" + E.target + "Takeaways and practice</button>", p = G(".pane").scrollTop;
-	q(".pane", f) && (G(".pane").scrollTop = p, bi ? G(".graph").classList.remove("wipe") : (bi = !0, pa())), q(".foot", "<button class=\"go\" data-a=\"start\">Start Review</button>"), ma();
+	], u = (e) => e == null ? "–" : e.toFixed(1), d = (e, r) => a(r, t.phaseGrades[e] ? je(t.phaseGrades[e]) : "<span>–</span>", n.phaseGrades[e] ? je(n.phaseGrades[e]) : "<span>–</span>"), f = _a(`<div class="bt">${$r(Ca())}</div>`) + ga(".pane") + `<div class="row who" style="margin-top:16px"><span>Players</span>${r("w")}<i></i>${r("b")}</div><div class="row" style="margin-top:14px"><span>Accuracy</span>${i(u(t.accuracy), "w")}<i></i>${i(u(n.accuracy), "b")}</div><div class="hr"></div>` + l.map((e) => c.includes(e) ? s(e) : `<div class="fold ${Ci ? "op" : ""}"><div>${s(e)}</div></div>`).join("") + `<button class="chev ${Ci ? "up" : ""}" data-a="chev" aria-label="${Ci ? "Show fewer" : "Show all"} move types">${T.down}</button><div class="hr" style="margin-top:4px"></div><div class="row" style="margin:14px 0 8px"><span>Game Rating</span>${i(String(t.gameRating ?? "–"), "w")}<i></i>${i(String(n.gameRating ?? "–"), "b")}</div>` + d("opening", "Opening") + d("middlegame", "Middlegame") + d("endgame", "Endgame") + "<div class=\"hr\"></div><button class=\"sec\" data-a=\"take\">" + T.target + "Takeaways and practice</button>", p = G(".pane").scrollTop;
+	q(".pane", f) && (G(".pane").scrollTop = p, Ei ? G(".graph").classList.remove("wipe") : (Ei = !0, ya())), q(".foot", "<button class=\"go\" data-a=\"start\">Start Review</button>"), ba();
 }
-function pa() {
-	N.querySelectorAll(".pane .pill").forEach((e) => {
+function ya() {
+	P.querySelectorAll(".pane .pill").forEach((e) => {
 		let t = parseFloat(e.textContent);
 		if (!isFinite(t)) return;
 		let n = e.textContent.includes("."), r = performance.now(), i = (a) => {
@@ -4181,43 +4304,48 @@ function pa() {
 		requestAnimationFrame(i);
 	});
 }
-function ma() {
-	if (!P) {
-		si.set({ fen: new w().fen() });
+function ba() {
+	if (!F) {
+		fi.set({ fen: new w().fen() });
 		return;
 	}
-	si.set({
-		fen: P.fens[I === "busy" ? 0 : L],
-		last: L ? P.moves[L - 1] : null
-	}), Wi(F?.evals[L] ?? null), ca();
+	fi.set({
+		fen: F.fens[L === "busy" ? 0 : R],
+		last: R ? F.moves[R - 1] : null
+	}), Xi(I?.evals[R] ?? null), ma();
 }
-function ha() {
-	let e = Pi(), t = e === "b" ? F.b : F.w, n = P.result === "1-0" ? "w" : P.result === "0-1" ? "b" : null, r = t.classificationCounts, i = (e) => e[P.id.length % e.length];
-	if (!e) {
-		let e = (F.w.accuracy ?? 0) >= (F.b.accuracy ?? 0) ? "White" : "Black";
-		return F.rows.some((e) => e.cls === "Brilliant") ? "There is a brilliant move hiding in this one. Let's find it!" : i([`${e} played the cleaner game here. Let's see why.`, "Plenty to look at in this game. Shall we?"]);
-	}
-	return r.Brilliant ? "You found a brilliant move in this game! I can't wait to show you." : n === e && (t.accuracy ?? 0) >= 88 ? i(["That was a really clean win. Let's enjoy it together!", "Superb game! You barely gave anything away."]) : r.Great ? i(["You had a sharp find in there. Let's take a look!", "One of your moves really stood out. Let's go through it."]) : i(n === e ? ["Well played! Let's see what made the difference.", "A win to be proud of. A few moments are worth a second look."] : n ? [
-		"That one slipped away, but there's a lot to learn from it.",
-		"Tough game. Let's find the turning point.",
-		"Every strong player studies their losses. Ready?"
-	] : ["Let's dig into this one together.", "An interesting fight. Let's look closer."]);
+var xa = (e) => `${Math.floor(e / 2) + 1}${F.moves[e].color === "w" ? "." : "..."}\u00a0${F.moves[e].san}`;
+function Sa() {
+	let e = F.result === "1-0" ? "b" : F.result === "0-1" ? "w" : null, t = -1, n = 14;
+	return F.moves.forEach((r, i) => {
+		let a = I.evals[i], o = I.evals[i + 1];
+		if (!a || !o || e && r.color !== e) return;
+		let s = r.color === "w" ? 1 : -1, c = $e(s * ei(a)) - $e(s * ei(o));
+		c > n && (n = c, t = i);
+	}), t < 0 ? void 0 : xa(t);
 }
-function ga() {
-	let e = P, t = F, n = Si === "w" ? t.w : t.b, r = Pi() === Si ? "You" : Si === "w" ? "White" : "Black", i = t.rows.map((e, t) => t).filter((t) => e.moves[t].color === Si), a = (e) => _a(e).theme, o = [
+function Ca() {
+	let e = Bi(), t = e === "b" ? I.b : I.w, n = F.result === "1-0" ? "w" : F.result === "0-1" ? "b" : null, r = Sa(), i = t.accuracy == null ? null : Math.round(t.accuracy), a = (t) => {
+		let n = I.rows.findIndex((n, r) => n.cls === t && (!e || F.moves[r].color === e));
+		return n < 0 ? null : xa(n);
+	}, o = a("Brilliant"), s = a("Great"), c = I.opening?.split(":")[0];
+	return e ? o ? `${o} was brilliant. ${n && n !== e ? `It wasn't enough because of ${r ?? "what came later"}.` : "Watch what happens if it gets taken."}` : n === e ? r ? `Your opponent went wrong with ${r}. ${s ? `Your best moment was ${s}.` : i == null ? "" : `You played at ${i}% accuracy.`}`.trim() : `You won${i == null ? "" : ` with ${i}% accuracy`} without needing one big mistake from the other side.` : n ? r ? `${r} is where this got away. ${c ? `The ${c} before it is worth a look too.` : ""}`.trim() : "No single move lost this. It slipped a little at a time." : r ? `Drawn, but ${r} nearly decided it.` : `Drawn${i == null ? "" : `, and you played at ${i}% accuracy`}. Neither side got far ahead.` : o ? `${o} is a brilliant move. ${r ? `The game itself turned on ${r}.` : ""}`.trim() : r ? `${c ? `The ${c}, d` : "D"}ecided by ${r}.` : `${c ? `The ${c}. ` : ""}Neither side made one big mistake, so the small ones matter.`;
+}
+function wa() {
+	let e = F, t = I, n = Oi === "w" ? t.w : t.b, r = Bi() === Oi ? "You" : Oi === "w" ? "White" : "Black", i = t.rows.map((e, t) => t).filter((t) => e.moves[t].color === Oi), a = (e) => Ta(e).theme, o = [
 		"mate",
 		"fork",
 		"pin",
 		"hanging",
 		"material"
-	], s = (e) => e == null ? null : e >= 95 ? "Great" : e >= 90 ? "Excellent" : e >= 75 ? "Good" : e >= 60 ? "Inaccuracy" : e >= 45 ? "Mistake" : "Blunder", c = (e) => e == null ? "" : e.toFixed(0) + "%", l = (e) => ti.includes(t.rows[e].cls), u = (e) => t.rows[e].a?.phase, d = i.filter((e) => l(e) && o.includes(a(e) ?? "") || ["Brilliant", "Great"].includes(t.rows[e].cls)), f = d.filter((e) => !l(e)).length, p = d.length - f, m = va("tactics").length, h = i.filter((e) => l(e) && !d.includes(e) && u(e) !== "opening"), g = i.filter((e) => u(e) === "opening" && (l(e) || e === t.bookPly - 1 || e === t.bookPly - 2)), _ = i.filter((e) => u(e) === "endgame" && (l(e) || ei.includes(t.rows[e].cls))), v = e.moves[t.bookPly], y = t.rows.findIndex((e) => e.a?.phase === "endgame"), b = va("strategy").length, x = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
+	], s = (e) => e == null ? null : e >= 95 ? "Great" : e >= 90 ? "Excellent" : e >= 75 ? "Good" : e >= 60 ? "Inaccuracy" : e >= 45 ? "Mistake" : "Blunder", c = (e) => e == null ? "" : e.toFixed(0) + "%", l = (e) => oi.includes(t.rows[e].cls), u = (e) => t.rows[e].a?.phase, d = i.filter((e) => l(e) && o.includes(a(e) ?? "") || ["Brilliant", "Great"].includes(t.rows[e].cls)), f = d.filter((e) => !l(e)).length, p = d.length - f, m = Ea("tactics").length, h = i.filter((e) => l(e) && !d.includes(e) && u(e) !== "opening"), g = i.filter((e) => u(e) === "opening" && (l(e) || e === t.bookPly - 1 || e === t.bookPly - 2)), _ = i.filter((e) => u(e) === "endgame" && (l(e) || ai.includes(t.rows[e].cls))), v = e.moves[t.bookPly], y = t.rows.findIndex((e) => e.a?.phase === "endgame"), b = Ea("strategy").length, x = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
 	return [
 		{
 			id: "opening",
 			name: "Opening",
 			grade: s(n.phaseAccuracy.opening),
 			score: c(n.phaseAccuracy.opening),
-			text: `${t.opening ? `${t.opening}. ` : ""}${v && t.bookPly ? `${v.color === Si ? r : r === "You" ? "Your opponent" : "The other side"} left theory on move ${Math.ceil((t.bookPly + 1) / 2)} with ${v.san}.` : ""} ${g.some(l) ? `${x(g.filter(l).length, "move")} here could be better.` : "No slips in this phase."}`,
+			text: `${t.opening ? `${t.opening}. ` : ""}${v && t.bookPly ? `${v.color === Oi ? r : r === "You" ? "Your opponent" : "The other side"} left theory on move ${Math.ceil((t.bookPly + 1) / 2)} with ${v.san}.` : ""} ${g.some(l) ? `${x(g.filter(l).length, "move")} here could be better.` : "No slips in this phase."}`,
 			list: g,
 			practice: t.bookPly ? "Practice opening" : null,
 			n: 1
@@ -4249,148 +4377,144 @@ function ga() {
 			score: c(n.phaseAccuracy.endgame),
 			text: y < 0 ? "This game was decided before the endgame. You can still play its final position out." : _.some(l) ? `The endgame began on move ${Math.floor(y / 2) + 1}. ${x(_.filter(l).length, "move")} could be better.` : `The endgame began on move ${Math.floor(y / 2) + 1} and was handled well.`,
 			list: _,
-			practice: ya() == null ? null : y < 0 ? "Play it out" : "Practice endgame",
+			practice: Da() == null ? null : y < 0 ? "Play it out" : "Practice endgame",
 			n: 1
 		}
 	];
 }
-var _a = (e) => (P.moves.length, Gt({
-	m: P.moves[e],
-	prev: P.moves[e - 1],
-	cls: F.rows[e].cls,
-	before: F.evals[e],
-	after: F.evals[e + 1],
-	best: Vt(P.fens[e], F.evals[e]?.bestMoveSan),
+var Ta = (e) => (F.moves.length, Yt({
+	m: F.moves[e],
+	prev: F.moves[e - 1],
+	cls: I.rows[e].cls,
+	before: I.evals[e],
+	after: I.evals[e + 1],
+	best: Gt(F.fens[e], I.evals[e]?.bestMoveSan),
 	ply: e + 1,
 	seed: e + 1,
-	you: Pi(),
+	you: Bi(),
 	last: (e + 1, null)
 }));
-function va(e) {
+function Ea(e) {
 	let t = (e) => [
 		"mate",
 		"fork",
 		"pin",
 		"hanging",
 		"material"
-	].includes(_a(e).theme ?? "");
-	return F.rows.flatMap((n, r) => P.moves[r].color === Si && ti.includes(n.cls) && r >= F.bookPly && F.evals[r]?.bestMoveSan && t(r) === (e === "tactics") ? [{
-		fen: P.fens[r],
-		best: F.evals[r].bestMoveSan,
-		played: P.moves[r].san,
+	].includes(Ta(e).theme ?? "");
+	return I.rows.flatMap((n, r) => F.moves[r].color === Oi && oi.includes(n.cls) && r >= I.bookPly && I.evals[r]?.bestMoveSan && t(r) === (e === "tactics") ? [{
+		fen: F.fens[r],
+		best: I.evals[r].bestMoveSan,
+		played: F.moves[r].san,
 		ply: r,
 		cls: n.cls
 	}] : []).slice(0, 10);
 }
-function ya() {
-	let e = F.rows.findIndex((e) => e.a?.phase === "endgame"), t = e < 0 ? P.moves.length : e;
-	for (; t > 0 && ni(P.fens[t]);) t -= 2;
+function Da() {
+	let e = I.rows.findIndex((e) => e.a?.phase === "endgame"), t = e < 0 ? F.moves.length : e;
+	for (; t > 0 && si(F.fens[t]);) t -= 2;
 	return t > 0 ? t : null;
 }
-var ba = null;
-function xa() {
-	let e = ga(), t = e.filter((e) => e.grade && [
+var Oa = null;
+function ka() {
+	let e = wa(), t = e.filter((e) => e.grade && [
 		"Inaccuracy",
 		"Mistake",
 		"Blunder"
-	].includes(e.grade)).map((e) => e.name.toLowerCase()), n = [...e].filter((e) => e.grade && [
-		"Great",
-		"Excellent",
-		"Good"
-	].includes(e.grade))[0], r = Pi() === Si ? "Your" : Si === "w" ? "White's" : "Black's";
-	q(".pane", da(`<div class="bt">${t.length ? `${n ? `${r} ${n.name.toLowerCase()} was a strength. ` : ""}The ${t.slice(0, 2).join(" and ")} ${t.length > 1 ? "are" : "is"} worth some practice.` : "Great job overall! Here is how each part of the game went."}</div>`) + (Pi() ? "" : `<div class="seg"><button data-side="w" class="${Si === "w" ? "on" : ""}">${Yr(P.white)}</button><button data-side="b" class="${Si === "b" ? "on" : ""}">${Yr(P.black)}</button></div>`) + `<div class="tk">${e.map((e) => `<div class="tc"><h3>${e.grade ? Ae(e.grade) : ""}${e.name}<em>${e.score}</em></h3><p>${Yr(e.text)}</p>${ba === e.id && e.list.length ? `<div class="ml">${e.list.map((e) => {
-		let t = _a(e);
-		return `<button data-go="${e + 1}">${Ae(F.rows[e].cls)}<b>${new w(P.fens[e]).moveNumber()}${Si === "w" ? "." : "..."} ${M(P.moves[e])}</b><span>${Gi(t.toks, !1).split(". ")[0].replace(/\.$/, "")}</span>${E.right}</button>`;
-	}).join("")}</div>` : ""}<div class="tb">${e.list.length ? `<button class="sm" data-topic="${e.id}">${ba === e.id ? "Hide moves" : `Review ${e.name.toLowerCase()}`}</button>` : ""}${e.practice ? `<button class="sm p" data-drill="${e.id}">${e.practice}</button>` : ""}</div></div>`).join("")}</div>`), G(".foot").hidden = !1, q(".foot", "<button class=\"go\" data-a=\"done\">Done</button><button class=\"sec\" data-a=\"new\">" + E.plus + "Review another game</button>"), ma();
+	].includes(e.grade)).map((e) => e.name.toLowerCase()), n = Bi() === Oi ? "Your" : Oi === "w" ? "White's" : "Black's", r = e.filter((e) => e.score.endsWith("%")).sort((e, t) => parseFloat(t.score) - parseFloat(e.score)), i = r[0], a = r[r.length - 1];
+	q(".pane", _a(`<div class="bt">${i && a && i !== a && parseFloat(i.score) - parseFloat(a.score) >= 3 ? `${n} best phase was the ${i.name === "Strategy" ? "middlegame" : i.name.toLowerCase()} at ${i.score}. The ${a.name === "Strategy" ? "middlegame" : a.name.toLowerCase()} was the weakest at ${a.score}.` : t.length ? `The ${t.slice(0, 2).join(" and ")} cost the most here.` : `${n} level held all game${i ? `, around ${i.score}` : ""}.`}</div>`) + (Bi() ? "" : `<div class="seg"><button data-side="w" class="${Oi === "w" ? "on" : ""}">${$r(F.white)}</button><button data-side="b" class="${Oi === "b" ? "on" : ""}">${$r(F.black)}</button></div>`) + `<div class="tk">${e.map((e) => `<div class="tc"><h3>${e.grade ? je(e.grade) : ""}${e.name}<em>${e.score}</em></h3><p>${$r(e.text)}</p>${Oa === e.id && e.list.length ? `<div class="ml">${e.list.map((e) => {
+		let t = Ta(e);
+		return `<button data-go="${e + 1}">${je(I.rows[e].cls)}<b>${new w(F.fens[e]).moveNumber()}${Oi === "w" ? "." : "..."} ${ii(F.moves[e])}</b><span>${Zi(t.toks, !1).split(". ")[0].replace(/\.$/, "")}</span>${T.right}</button>`;
+	}).join("")}</div>` : ""}<div class="tb">${e.list.length ? `<button class="sm" data-topic="${e.id}">${Oa === e.id ? "Hide moves" : `Review ${e.name.toLowerCase()}`}</button>` : ""}${e.practice ? `<button class="sm p" data-drill="${e.id}">${e.practice}</button>` : ""}</div></div>`).join("")}</div>`), G(".foot").hidden = !1, q(".foot", "<button class=\"go\" data-a=\"done\">Done</button><button class=\"sec\" data-a=\"new\">" + T.plus + "Review another game</button>"), ba();
 }
-var Sa = (e, t) => {
+var Aa = (e, t) => {
 	let n = (e.white.username.toLowerCase() === t.toLowerCase() ? e.white : e.black).result;
 	return n === "win" ? "w" : /agreed|repetition|stalemate|insufficient|50move|timevsinsufficient/.test(n) ? "d" : "l";
 };
-function Ca() {
-	let e = Wr("chess-username") ?? "", t = G(".pane").scrollTop, n = N.querySelector("#gru")?.value ?? e, r = N.querySelector("#grp")?.value ?? "", i = (t) => Sa(t, e);
-	q(".pane", da("<div class=\"bt\">Which game should we look at?</div>") + `<label class="lb" for="gru">Chess.com username</label><div style="display:grid;grid-template-columns:1fr 92px;gap:8px"><input class="fld" id="gru" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username"><button class="sec" data-a="recent" ${Ti ? "disabled" : ""}>${Ti ? "…" : "Find"}</button></div>${wi ? `<div class="err" role="alert">${Yr(wi)}</div>` : ""}${Ci ? Ci.map((e, t) => `<button class="gm" data-gm="${t}"><i class="${i(e)}">${{
+function ja() {
+	let e = Jr("chess-username") ?? "", t = G(".pane").scrollTop, n = P.querySelector("#gru")?.value ?? e, r = P.querySelector("#grp")?.value ?? "", i = (t) => Aa(t, e);
+	q(".pane", _a("<div class=\"bt\">Which game should we look at?</div>") + `<label class="lb" for="gru">Chess.com username</label><div style="display:grid;grid-template-columns:1fr 92px;gap:8px"><input class="fld" id="gru" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Username"><button class="sec" data-a="recent" ${ji ? "disabled" : ""}>${ji ? "…" : "Find"}</button></div>${Ai ? `<div class="err" role="alert">${$r(Ai)}</div>` : ""}${ki ? ki.map((e, t) => `<button class="gm" data-gm="${t}"><i class="${i(e)}">${{
 		w: "+",
 		d: "=",
 		l: "–"
-	}[i(e)]}</i><span>${Yr(e.white.username)} vs ${Yr(e.black.username)}<small>${e.time_class[0].toUpperCase() + e.time_class.slice(1)} · ${(/* @__PURE__ */ new Date(e.end_time * 1e3)).toLocaleDateString(void 0, {
+	}[i(e)]}</i><span>${$r(e.white.username)} vs ${$r(e.black.username)}<small>${e.time_class[0].toUpperCase() + e.time_class.slice(1)} · ${(/* @__PURE__ */ new Date(e.end_time * 1e3)).toLocaleDateString(void 0, {
 		month: "short",
 		day: "numeric"
 	})}</small></span></button>`).join("") || "<div class=\"err\" style=\"color:var(--mute)\">No games in the last two months.</div>" : ""}<label class="lb" for="grp">Or paste a PGN or Chess.com link</label><textarea class="fld" id="grp" placeholder="1. e4 e5 2. Nf3 …"></textarea>`), G("#gru").value = n, G("#grp").value = r, G(".pane").scrollTop = t, q(".foot", "<button class=\"go\" data-a=\"load\">Review Game</button>");
 }
-async function wa() {
+async function Ma() {
 	let e = G("#gru").value.trim();
 	if (e) {
-		Gr(Ur, e), Ti = !0, wi = "", Ci = null, K();
+		Yr(qr, e), ji = !0, Ai = "", ki = null, K();
 		try {
-			Ci = await $t(e, { fresh: !0 });
+			ki = await rn(e, { fresh: !0 });
 		} catch (e) {
-			wi = e instanceof Error ? e.message : "Could not load games.";
+			Ai = e instanceof Error ? e.message : "Could not load games.";
 		}
-		Ti = !1, I === "load" && K();
+		ji = !1, L === "load" && K();
 	}
 }
-async function Ta() {
+async function Na() {
 	let e = G("#grp").value.trim();
 	if (!e) {
-		wi = "Pick a game above or paste one.", K();
+		Ai = "Pick a game above or paste one.", K();
 		return;
 	}
-	let t = Xt(e), n = e;
-	if (wi = "", t && !/\d\.\s*\S/.test(e.replace(/https?:\S+/g, "")) && (Ti = !0, K(), n = await en(t, Wr(Ur)).catch(() => null), Ti = !1, !n)) {
-		wi = "Could not find that game. Enter your username first, then try the link again.", K();
+	let t = en(e), n = e;
+	if (Ai = "", t && !/\d\.\s*\S/.test(e.replace(/https?:\S+/g, "")) && (ji = !0, K(), n = await an(t, Jr(qr)).catch(() => null), ji = !1, !n)) {
+		Ai = "Could not find that game. Enter your username first, then try the link again.", K();
 		return;
 	}
-	Ea(n, null);
+	Pa(n, null);
 }
-async function Ea(e, t) {
+async function Pa(e, t) {
 	let n;
 	try {
-		n = Fr(e, t, Wr(Ur));
+		n = zr(e, t, Jr(qr));
 	} catch (t) {
-		wi = ln(e, t), I = "load", K();
+		Ai = pn(e, t), L = "load", K();
 		return;
 	}
-	J(), Vr.stop(), P = n, F = null, L = 0, R = "idle", z = null, B = [], fi = null, _i = !1, bi = !1, ba = null, vi = "", U = null, Ui.clear(), xi = 0, I = "busy", Si = n.you ?? "w", si.flip(n.you === "b"), K();
-	let r = ++gi;
-	Ni = await Nr(), fetch("book.json").then((e) => e.json()).then((e) => Mi = e, () => {});
+	La(), Gr.stop(), F = n, I = null, R = 0, z = "idle", B = null, V = [], vi = null, Ci = !1, Ei = !1, Oa = null, wi = "", U = null, Yi.clear(), Di = 0, L = "busy", Oi = n.you ?? "w", fi.flip(n.you === "b"), K();
+	let r = ++Si;
+	zi = await Lr(), fetch("book.json").then((e) => e.json()).then((e) => Ri = e, () => {});
 	let i = null;
 	try {
-		i = await Lr(n, j.depth, (e) => {
-			if (r === gi && I === "busy") {
-				xi = Math.max(xi, e);
-				let t = N?.querySelector(".pg i");
-				t && (t.style.transform = `scaleX(${xi})`);
-				let n = Math.floor(xi * 3);
-				n !== Da && (Da = n, K());
+		i = await Vr(n, N.depth, (e) => {
+			if (r === Si && L === "busy") {
+				Di = Math.max(Di, e);
+				let t = P?.querySelector(".pg i");
+				t && (t.style.transform = `scaleX(${Di})`);
+				let n = Math.floor(Di * 3);
+				n !== Fa && (Fa = n, K());
 			}
 		});
 	} catch {
-		r === gi && (wi = "Stockfish could not start. Close other tabs or apps, then try again.", I = "load", P = null, K());
+		r === Si && (Ai = "Stockfish could not start. Close other tabs or apps, then try again.", L = "load", F = null, K());
 		return;
 	}
-	if (!i || r !== gi || !N) return;
-	F = i;
+	if (!i || r !== Si || !P) return;
+	I = i;
 	let a = n.fens.length - 1;
-	F.evals[a] || (F.evals[a] = ri(n.fens[a])), I = "sum", K();
+	I.evals[a] || (I.evals[a] = ci(n.fens[a])), L = "sum", K();
 }
-var Da = 0, Oa = !1, J = () => {
-	clearTimeout(mi), hi = !1;
+var Fa = 0, Ia = !1, La = () => {
+	clearTimeout(bi), xi = !1;
 };
-function ka() {
-	R = "idle", z = null, B = [], V = -1, fi = null, pi = 0, ji = null, Vr.stop();
+function Ra() {
+	z = "idle", B = null, V = [], H = -1, vi = null, yi = 0, Li = null, Gr.stop();
 }
-function Aa(e, t = !1) {
-	e = Math.max(0, Math.min(P.moves.length, e)), ka();
-	let n = L;
-	L = e, e && e !== n && !t && ai(P.moves[e - 1]), I !== "rev" && (I = "rev"), K();
+function za(e, t = !1) {
+	e = Math.max(0, Math.min(F.moves.length, e)), Ra();
+	let n = R;
+	R = e, e && e !== n && !t && ui(F.moves[e - 1]), L !== "rev" && (L = "rev"), K();
 }
-function ja() {
+function Ba() {
 	if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-	let e = N.clientWidth, t = N.clientHeight;
+	let e = P.clientWidth, t = P.clientHeight;
 	for (let n = 0; n < 46; n++) {
 		let r = document.createElement("div");
-		r.className = "conf", r.style.background = Object.values(ke)[n % 9], N.append(r);
+		r.className = "conf", r.style.background = Object.values(Ae)[n % 9], P.append(r);
 		let i = e / 2 + (Math.random() - .5) * 80, a = (Math.random() - .5) * e * 1.1;
 		r.animate([
 			{ transform: `translate(${i}px,${t * .45}px)` },
@@ -4406,119 +4530,119 @@ function ja() {
 		}).onfinish = () => r.remove();
 	}
 }
-function Ma(e) {
-	N.querySelector(".toast")?.remove();
+function Va(e) {
+	P.querySelector(".toast")?.remove();
 	let t = document.createElement("div");
-	t.className = "toast", t.setAttribute("role", "status"), t.textContent = e, N.append(t), setTimeout(() => t.remove(), 2200);
+	t.className = "toast", t.setAttribute("role", "status"), t.textContent = e, P.append(t), setTimeout(() => t.remove(), 2200);
 }
-var Na = (e) => {
-	let t = F.rows[e], n = P.moves[e].color;
-	return e === P.moves.length - 1 ? !0 : e === F.bookPly - 1 ? j.stops.includes("Book") : j.as !== "both" && n !== (j.as === "me" ? Pi() ?? "w" : j.as) ? !1 : t.cls !== "Book" && j.stops.includes(t.cls);
+var Ha = (e) => {
+	let t = I.rows[e], n = F.moves[e].color;
+	return e === F.moves.length - 1 ? !0 : e === I.bookPly - 1 ? N.stops.includes("Book") : N.as !== "both" && n !== (N.as === "me" ? Bi() ?? "w" : N.as) ? !1 : t.cls !== "Book" && N.stops.includes(t.cls);
 };
-function Pa() {
-	J();
-	let e = L + 1;
-	for (; e < P.moves.length && !Na(e - 1);) e++;
-	if (L >= P.moves.length) {
-		I = "take", ba = null, ka(), K();
+function Ua() {
+	La();
+	let e = R + 1;
+	for (; e < F.moves.length && !Ha(e - 1);) e++;
+	if (R >= F.moves.length) {
+		L = "take", Oa = null, Ra(), K();
 		return;
 	}
-	let t = Math.max(90, Math.min(210, 1200 / (e - L))), n = () => {
-		if (!(!N || I !== "rev")) {
-			if (L + 1 >= e) {
-				Aa(e);
+	let t = Math.max(90, Math.min(210, 1200 / (e - R))), n = () => {
+		if (!(!P || L !== "rev")) {
+			if (R + 1 >= e) {
+				za(e);
 				return;
 			}
-			L++, si.set({
-				fen: P.fens[L],
-				last: P.moves[L - 1]
-			}), Wi(F.evals[L]), t >= 200 && ai(P.moves[L - 1]), mi = window.setTimeout(n, t);
+			R++, fi.set({
+				fen: F.fens[R],
+				last: F.moves[R - 1]
+			}), Xi(I.evals[R]), t >= 200 && ui(F.moves[R - 1]), bi = window.setTimeout(n, t);
 		}
 	};
-	ka(), n();
+	Ra(), n();
 }
-function Fa() {
-	if (hi) {
-		J(), K();
+function Wa() {
+	if (xi) {
+		La(), K();
 		return;
 	}
-	hi = !0;
+	xi = !0;
 	let e = () => {
-		if (!(!hi || !N)) {
-			if (L >= P.moves.length || I !== "rev") {
-				J(), K();
+		if (!(!xi || !P)) {
+			if (R >= F.moves.length || L !== "rev") {
+				La(), K();
 				return;
 			}
-			Aa(L + 1), hi = !0, K(), mi = window.setTimeout(e, 1500);
+			za(R + 1), xi = !0, K(), bi = window.setTimeout(e, 1500);
 		}
 	};
 	e();
 }
-function Ia(e) {
-	if (J(), z === "show") {
-		let t = di + e;
+function Ga(e) {
+	if (La(), B === "show") {
+		let t = _i + e;
 		if (t < 0) {
-			z = Qi === "best" ? "best" : null, K();
+			B = ia === "best" ? "best" : null, K();
 			return;
 		}
-		t < ui.length && (di = t, ai(ui[di].m), K());
+		t < gi.length && (_i = t, ui(gi[_i].m), K());
 		return;
 	}
-	if (z === "best") {
-		z = null, K();
+	if (B === "best") {
+		B = null, K();
 		return;
 	}
-	if (R === "explore") {
-		let t = V + e;
-		t < -1 ? Aa(H) : t < B.length && (V = t, t >= 0 && ai(B[t].m), t < 0 ? Aa(H, !0) : K());
+	if (z === "explore") {
+		let t = H + e;
+		t < -1 ? za(mi) : t < V.length && (H = t, t >= 0 && ui(V[t].m), t < 0 ? za(mi, !0) : K());
 		return;
 	}
-	if (R === "retry") {
-		Aa(li + (e > 0 ? 0 : -1));
+	if (z === "retry") {
+		za(hi + (e > 0 ? 0 : -1));
 		return;
 	}
-	Aa(L + e);
+	za(R + e);
 }
-function La() {
-	if (J(), z === "show") {
-		z = Qi === "best" ? "best" : null, K();
+function Ka() {
+	if (La(), B === "show") {
+		B = ia === "best" ? "best" : null, K();
 		return;
 	}
-	let e = Ii();
+	let e = Hi();
 	if (!e) return;
-	Qi = z === "best" ? "best" : "move";
-	let t = Qi === "best" ? Li(e) : e.m, n = Qi === "best" ? (e.before?.pv ?? "").split(" ").slice(1).join(" ") : e.after?.pv ?? "", r = Qi === "move" && e.cls === "Miss" && Li(e), i = r || t, a = r ? (e.before?.pv ?? "").split(" ").slice(1).join(" ") : n;
-	if (ui = [{
+	ia = B === "best" ? "best" : "move";
+	let t = ia === "best" ? Ui(e) : e.m, n = ia === "best" ? (e.before?.pv ?? "").split(" ").slice(1).join(" ") : e.after?.pv ?? "", r = ia === "move" && e.cls === "Miss" && Ui(e), i = r || t, a = r ? (e.before?.pv ?? "").split(" ").slice(1).join(" ") : n;
+	if (gi = [{
 		m: i,
 		fen: i.after
-	}, ...ta(i.after, a, 8).map((e) => ({
+	}, ...sa(i.after, a, 8).map((e) => ({
 		m: e,
 		fen: e.after
-	}))], di = 0, z = "show", fi = null, K(), j.autoShow) {
+	}))], _i = 0, B = "show", vi = null, K(), N.autoShow) {
 		let e = () => {
-			z !== "show" || !N || di >= ui.length - 1 || (di++, ai(ui[di].m), K(), mi = window.setTimeout(e, j.delay * 1e3));
+			B !== "show" || !P || _i >= gi.length - 1 || (_i++, ui(gi[_i].m), K(), bi = window.setTimeout(e, N.delay * 1e3));
 		};
-		mi = window.setTimeout(e, j.delay * 800);
+		bi = window.setTimeout(e, N.delay * 800);
 	}
 }
-function Ra() {
-	if (J(), R === "explore" && li === H + 1) {
-		L = H, R = "retry", z = null, B = [], V = -1, fi = null, pi = 0, K();
+function qa() {
+	if (La(), z === "explore" && hi === mi + 1) {
+		R = mi, z = "retry", B = null, V = [], H = -1, vi = null, yi = 0, K();
 		return;
 	}
-	let e = L;
-	ka(), li = e, L = e - 1, R = "retry", ii("move"), K();
+	let e = R;
+	Ra(), hi = e, R = e - 1, z = "retry", li("move"), K();
 }
-function za(e, t, n) {
-	if (J(), I === "ana") {
-		Ka(e, t, n);
+function Ja(e, t, n) {
+	if (La(), L === "ana") {
+		to(e, t, n);
 		return;
 	}
-	if (I === "drill") {
-		ao(e, t, n);
+	if (L === "drill") {
+		ho(e, t, n);
 		return;
 	}
-	let r = Bi(), i;
+	let r = Ki(), i;
 	try {
 		i = new w(r).move({
 			from: e,
@@ -4528,89 +4652,89 @@ function za(e, t, n) {
 	} catch {
 		return;
 	}
-	if (ai(i), R === "idle" && !z && P.moves[L]?.san === i.san) {
-		Aa(L + 1, !0);
+	if (ui(i), z === "idle" && !B && F.moves[R]?.san === i.san) {
+		za(R + 1, !0);
 		return;
 	}
-	let a = Ii();
-	if (R === "retry") H = L, B = [], V = -1, R = "explore";
-	else if (R === "idle") {
-		H = z ? L - 1 : L, li = L, z && (li = -1);
-		let e = L;
-		B = [], V = -1, z === "best" && a && (B = [{
-			m: Li(a),
+	let a = Hi();
+	if (z === "retry") mi = R, V = [], H = -1, z = "explore";
+	else if (z === "idle") {
+		mi = B ? R - 1 : R, hi = R, B && (hi = -1);
+		let e = R;
+		V = [], H = -1, B === "best" && a && (V = [{
+			m: Ui(a),
 			before: a.before,
 			after: null,
 			cls: "Best"
-		}]), z === "show" && (B = ui.slice(0, di + 1).map((e) => ({
+		}]), B === "show" && (V = gi.slice(0, _i + 1).map((e) => ({
 			m: e.m,
 			before: null,
 			after: null,
 			cls: "Good"
-		}))), V = B.length - 1, R = "explore", Ba = e;
-	} else z === "best" && a ? (B = B.slice(0, V), B.push({
-		m: Li(a),
+		}))), H = V.length - 1, z = "explore", Ya = e;
+	} else B === "best" && a ? (V = V.slice(0, H), V.push({
+		m: Ui(a),
 		before: a.before,
 		after: null,
 		cls: "Best"
-	}), V = B.length - 1) : z === "show" ? (B = B.slice(0, V), ui.slice(0, di + 1).forEach((e) => B.push({
+	}), H = V.length - 1) : B === "show" ? (V = V.slice(0, H), gi.slice(0, _i + 1).forEach((e) => V.push({
 		m: e.m,
 		before: null,
 		after: null,
 		cls: "Good"
-	})), V = B.length - 1) : B = B.slice(0, V + 1);
-	z = null, fi = null, B.push({
+	})), H = V.length - 1) : V = V.slice(0, H + 1);
+	B = null, vi = null, V.push({
 		m: i,
 		before: null,
 		after: null,
 		cls: null
-	}), V = B.length - 1, K(), Ha(V);
+	}), H = V.length - 1, K(), Za(H);
 }
-var Ba = 0;
-async function Va(e, t) {
-	return ri(e) || Hr(await Vr.ask(e, {
+var Ya = 0;
+async function Xa(e, t) {
+	return ci(e) || Kr(await Gr.ask(e, {
 		depth: 17,
 		pv: 3,
 		ms: 1100,
 		info: t ? (e) => {
-			let n = Hr(e);
+			let n = Kr(e);
 			n && t(n);
 		} : void 0
 	}));
 }
-async function Ha(e) {
-	let t = B[e], n = t, r = t.m.before;
-	if (t.before = (e ? B[e - 1].after : H <= P.moves.length ? F.evals[H] : null) ?? await Va(r), B[e] !== n) return;
-	e && !B[e - 1].after && (B[e - 1].after = t.before);
-	let i = await Va(t.m.after, (t) => {
-		B[e] === n && V === e && !n.cls && Wi(t);
+async function Za(e) {
+	let t = V[e], n = t, r = t.m.before;
+	if (t.before = (e ? V[e - 1].after : mi <= F.moves.length ? I.evals[mi] : null) ?? await Xa(r), V[e] !== n) return;
+	e && !V[e - 1].after && (V[e - 1].after = t.before);
+	let i = await Xa(t.m.after, (t) => {
+		V[e] === n && H === e && !n.cls && Xi(t);
 	});
-	if (B[e] === n) {
+	if (V[e] === n) {
 		if (!i) {
 			n.cls || (n.cls = "Good", K());
 			return;
 		}
-		t.after = i, t.cls = Ua(t.m, t.before, i, H + e < F.bookPly + 1), B[e] === n && I === "rev" && K();
+		t.after = i, t.cls = Qa(t.m, t.before, i, mi + e < I.bookPly + 1), V[e] === n && L === "rev" && K();
 	}
 }
-function Ua(e, t, n, r) {
-	if (r && Ni?.detectOpening([e.after])) return "Book";
+function Qa(e, t, n, r) {
+	if (r && zi?.detectOpening([e.after])) return "Book";
 	if (e.san.endsWith("#")) return "Best";
-	let i = (t ? Tt([e], [t, n], 0)[0] : null)?.classification ?? "Good";
+	let i = (t ? Et([e], [t, n], 0)[0] : null)?.classification ?? "Good";
 	return t?.bestMoveSan === e.san && ![
 		"Brilliant",
 		"Great",
 		"Forced"
 	].includes(i) ? "Best" : i;
 }
-function Wa() {
-	Aa(li > 0 && li === H + 1 ? li : R === "explore" ? Math.max(Ba, H) : L, !0);
+function $a() {
+	za(hi > 0 && hi === mi + 1 ? hi : z === "explore" ? Math.max(Ya, mi) : R, !0);
 }
-function Ga() {
-	Ai = I === "ana" ? Ai : I, Di = 0;
+function eo() {
+	Ii = L === "ana" ? Ii : L, Ni = 0;
 	let e = (e, t, n) => {
 		let r = {
-			id: Di++,
+			id: Ni++,
 			m: e,
 			fen: n,
 			up: t,
@@ -4620,19 +4744,19 @@ function Ga() {
 		};
 		return t?.kids.push(r), r;
 	};
-	Ei = e(null, null, P?.fens[0] ?? new w().fen()), W = Ei;
-	let t = Ei, n = R === "explore" ? H : L;
-	if (F && (Ei.ev = F.evals[0]), P?.moves.forEach((r, i) => {
-		t = e(r, t, r.after), t.ev = F?.evals[i + 1] ?? null, i + 1 === n && (W = t);
-	}), R === "explore" && B.length) {
+	Mi = e(null, null, F?.fens[0] ?? new w().fen()), W = Mi;
+	let t = Mi, n = z === "explore" ? mi : R;
+	if (I && (Mi.ev = I.evals[0]), F?.moves.forEach((r, i) => {
+		t = e(r, t, r.after), t.ev = I?.evals[i + 1] ?? null, i + 1 === n && (W = t);
+	}), z === "explore" && V.length) {
 		let t = W;
-		B.forEach((n, r) => {
-			t = t.kids.find((e) => e.m?.san === n.m.san) ?? e(n.m, t, n.m.after), r === V && (W = t);
+		V.forEach((n, r) => {
+			t = t.kids.find((e) => e.m?.san === n.m.san) ?? e(n.m, t, n.m.after), r === H && (W = t);
 		});
 	}
-	J(), Vr.stop(), ki = !1, ji = null, I = "ana", Oi = [], Ya(), K();
+	La(), Gr.stop(), Fi = !1, Li = null, L = "ana", Pi = [], io(), K();
 }
-function Ka(e, t, n) {
+function to(e, t, n) {
 	let r;
 	try {
 		r = new w(W.fen).move({
@@ -4643,14 +4767,14 @@ function Ka(e, t, n) {
 	} catch {
 		return;
 	}
-	ai(r), qa(r), ji && new w(W.fen).turn() === ji && Ja();
+	ui(r), no(r), Li && new w(W.fen).turn() === Li && ro();
 }
-function qa(e) {
+function no(e) {
 	let t = W.kids.find((t) => t.m.san === e.san);
 	if (t) W = t;
 	else {
 		let t = {
-			id: Di++,
+			id: Ni++,
 			m: e,
 			fen: e.after,
 			up: W,
@@ -4660,83 +4784,83 @@ function qa(e) {
 		};
 		W.kids.push(t), W = t;
 	}
-	Oi = [], Ya(), K();
+	Pi = [], io(), K();
 }
-async function Ja() {
+async function ro() {
 	let e = W;
-	if (await new Promise((e) => setTimeout(e, 450)), W !== e || I !== "ana" || ni(e.fen)) return;
-	let t = await Vr.ask(e.fen, {
+	if (await new Promise((e) => setTimeout(e, 450)), W !== e || L !== "ana" || si(e.fen)) return;
+	let t = await Gr.ask(e.fen, {
 		depth: 12,
 		ms: 500
 	});
 	if (W !== e || !t[0]?.san[0]) return;
 	let n = new w(e.fen).move(t[0].san[0]);
-	ai(n), qa(n);
+	ui(n), no(n);
 }
-function Ya() {
-	let e = W, t = ri(e.fen);
+function io() {
+	let e = W, t = ci(e.fen);
 	if (t) {
-		e.ev = t, Oi = [], Vr.stop();
+		e.ev = t, Pi = [], Gr.stop();
 		return;
 	}
-	Vr.ask(e.fen, {
+	Gr.ask(e.fen, {
 		depth: 22,
 		pv: 3,
 		ms: 4e3,
 		info: (t) => {
-			W === e && I === "ana" && (Oi = t, e.ev = Hr(t), Za());
+			W === e && L === "ana" && (Pi = t, e.ev = Kr(t), oo());
 		}
 	}).then((t) => {
-		t.length && W === e && I === "ana" && (Oi = t, e.ev = Hr(t), Za());
+		t.length && W === e && L === "ana" && (Pi = t, e.ev = Kr(t), oo());
 	});
 }
-var Xa = (e) => {
-	e && (e.m && e !== W && ai(e.m), W = e, Oi = [], Ya(), K());
+var ao = (e) => {
+	e && (e.m && e !== W && ui(e.m), W = e, Pi = [], io(), K());
 };
-function Za() {
-	let e = ni(W.fen), t = new w(W.fen).moveNumber(), n = W.fen.split(" ")[1] === "w";
-	Wi(W.ev, e), q(".lines", e ? `<div class="ln"><em>${e}</em><div>${e === "½-½" ? "Draw" : "Checkmate"}</div></div>` : [0, 1].map((e) => {
-		let r = Oi[e];
+function oo() {
+	let e = si(W.fen), t = new w(W.fen).moveNumber(), n = W.fen.split(" ")[1] === "w";
+	Xi(W.ev, e), q(".lines", e ? `<div class="ln"><em>${e}</em><div>${e === "½-½" ? "Draw" : "Checkmate"}</div></div>` : [0, 1].map((e) => {
+		let r = Pi[e];
 		if (!r) return "<div class=\"ln\"><em>…</em><div></div></div>";
-		let i = Hr([r]);
-		return `<div class="ln"><em class="${$r(i) ? "blk" : ""}">${Qr(i)}</em><div>${r.san.map((r, i) => `${(i + +!n) % 2 == 0 || !i ? `<span>${t + Math.floor((i + +!n) / 2)}${(i + +!n) % 2 ? "..." : "."}</span>` : ""}<button data-line="${e},${i}">${M({
+		let i = Kr([r]);
+		return `<div class="ln"><em class="${ri(i) ? "blk" : ""}">${ni(i)}</em><div>${r.san.map((r, i) => `${(i + +!n) % 2 == 0 || !i ? `<span>${t + Math.floor((i + +!n) / 2)}${(i + +!n) % 2 ? "..." : "."}</span>` : ""}<button data-line="${e},${i}">${ii({
 			san: r,
 			color: i % 2 == 0 === n ? "w" : "b"
 		})}</button>`).join("")}</div></div>`;
 	}).join(""));
-	let r = Oi[0]?.uci[0], i = r && j.arrows !== "off" && !ji ? [{
+	let r = Pi[0]?.uci[0], i = r && N.arrows !== "off" && !Li ? [{
 		from: r.slice(0, 2),
 		to: r.slice(2, 4),
 		tone: "green"
 	}] : [];
-	si.set({
+	fi.set({
 		fen: W.fen,
 		last: W.m,
 		arrows: i,
-		movable: ji ? ji === "w" ? "b" : "w" : "both"
+		movable: Li ? Li === "w" ? "b" : "w" : "both"
 	});
 }
-function Qa() {
-	Za(), ca();
+function so() {
+	oo(), ma();
 	let e = "";
-	for (let t = W; t && !e; t = t.up) e = Ni?.detectOpening([t.fen])?.opening.name ?? "";
-	if (q(".oname", Yr(e || "Starting Position")), ki) $a();
+	for (let t = W; t && !e; t = t.up) e = zi?.detectOpening([t.fen])?.opening.name ?? "";
+	if (q(".oname", $r(e || "Starting Position")), Fi) co();
 	else {
-		let e = (e) => F && e.ply <= P.moves.length && P.moves[e.ply - 1] === e.m ? F.rows[e.ply - 1].cls : null, t = (t) => {
+		let e = (e) => I && e.ply <= F.moves.length && F.moves[e.ply - 1] === e.m ? I.rows[e.ply - 1].cls : null, t = (t) => {
 			let n = e(t), r = n ? t.ply - 1 : -1;
-			return ia(t.m, n, t === W, `data-t="${t.id}"`, r);
+			return ua(t.m, n, t === W, `data-t="${t.id}"`, r);
 		}, n = (e) => {
 			let t = "", r = e, i = !0;
 			for (; r;) {
 				let e = r.m;
-				t += `${e.color === "w" || i ? `<span>${new w(e.before).moveNumber()}${e.color === "w" ? "." : "..."}</span>` : ""}<button class="mv ${r === W ? "on" : ""}" data-t="${r.id}"><b>${M(e)}</b></button>`, i = !1;
+				t += `${e.color === "w" || i ? `<span>${new w(e.before).moveNumber()}${e.color === "w" ? "." : "..."}</span>` : ""}<button class="mv ${r === W ? "on" : ""}" data-t="${r.id}"><b>${ii(e)}</b></button>`, i = !1;
 				let [a, ...o] = r.kids;
 				o.forEach((e) => {
 					t += `(${n(e)})`;
 				}), r = a;
 			}
 			return t;
-		}, r = "", i = Ei.kids[0], a = 0, o = (e) => e.kids.slice(1).map((e) => `<div class="vr">${n(e)}</div>`).join("");
+		}, r = "", i = Mi.kids[0], a = 0, o = (e) => e.kids.slice(1).map((e) => `<div class="vr">${n(e)}</div>`).join("");
 		for (; i;) {
 			let e = i.m, n = `<div class="lr ${a++ % 2 ? "" : "alt"}"><span>${new w(e.before).moveNumber()}.</span>`, s = o(i.up);
 			if (e.color === "w") {
@@ -4746,22 +4870,22 @@ function Qa() {
 			} else n += "<div></div>" + t(i), i = i.kids[0];
 			r += n + "</div>" + s;
 		}
-		q(".list", r || "<div class=\"oname\" style=\"padding-top:18px;height:auto\">Move a piece to begin.</div>") && oa(".list .on");
+		q(".list", r || "<div class=\"oname\" style=\"padding-top:18px;height:auto\">Move a piece to begin.</div>") && fa(".list .on");
 	}
-	q(".tabs5", Fi("options", E.menu, "Options") + Fi("explore", E.compass, "Explore", !1, ki ? "gold" : "") + `<button class="go" data-a="toreview" aria-label="Back to review">${E.best}</button>` + Fi("tback", E.left, "Back", !W.up) + Fi("tfwd", E.right, "Forward", !W.kids.length));
+	q(".tabs5", Vi("options", T.menu, "Options") + Vi("explore", T.compass, "Explore", !1, Fi ? "gold" : "") + `<button class="go" data-a="toreview" aria-label="Back to review">${T.best}</button>` + Vi("tback", T.left, "Back", !W.up) + Vi("tfwd", T.right, "Forward", !W.kids.length));
 }
-function $a() {
-	let e = new w(W.fen), t = W.fen.split(" ").slice(0, 4).join(" "), n = W.fen.split(" ").slice(0, 3).join(" ") + " -", r = Mi?.[t]?.[2] ?? Mi?.[n]?.[2] ?? {}, i = Object.values(r).reduce((e, t) => e + t, 0), a = e.moves({ verbose: !0 }).map((e) => ({
+function co() {
+	let e = new w(W.fen), t = W.fen.split(" ").slice(0, 4).join(" "), n = W.fen.split(" ").slice(0, 3).join(" ") + " -", r = Ri?.[t]?.[2] ?? Ri?.[n]?.[2] ?? {}, i = Object.values(r).reduce((e, t) => e + t, 0), a = e.moves({ verbose: !0 }).map((e) => ({
 		m: e,
 		n: r[e.san] ?? 0,
-		nm: Ni?.detectOpening([e.after])?.opening.name ?? ""
+		nm: zi?.detectOpening([e.after])?.opening.name ?? ""
 	})).filter((e) => e.n || e.nm).sort((e, t) => t.n - e.n);
-	q(".list", a.length ? a.map((e) => `<button class="ex" data-ex="${Yr(e.m.san)}"><b>${M(e.m)}</b><span>${Yr(e.nm)}</span><em>${i && e.n ? Math.max(1, Math.round(e.n / i * 100)) + "%" : ""}</em></button>`).join("") : "<div class=\"oname\" style=\"padding-top:18px;height:auto\">No known openings from this position.</div>");
+	q(".list", a.length ? a.map((e) => `<button class="ex" data-ex="${$r(e.m.san)}"><b>${ii(e.m)}</b><span>${$r(e.nm)}</span><em>${i && e.n ? Math.max(1, Math.round(e.n / i * 100)) + "%" : ""}</em></button>`).join("") : "<div class=\"oname\" style=\"padding-top:18px;height:auto\">No known openings from this position.</div>");
 }
-function eo(e) {
-	J(), Vr.stop();
-	let t = Si;
-	si.flip(t === "b");
+function lo(e) {
+	La(), Gr.stop();
+	let t = Oi;
+	fi.flip(t === "b");
 	let n = (n) => ({
 		kind: e,
 		list: [],
@@ -4781,59 +4905,58 @@ function eo(e) {
 		...n
 	});
 	if (e === "opening") U = n({
-		fen: P.fens[0],
-		start: P.fens[0],
-		say: [`Let's replay the ${F.opening ?? "opening"}. Play a book move for ${t === "w" ? "White" : "Black"}, and I'll answer for the other side.`]
+		fen: F.fens[0],
+		start: F.fens[0],
+		say: [`Let's replay the ${I.opening ?? "opening"}. Play a book move for ${t === "w" ? "White" : "Black"}, and I'll answer for the other side.`]
 	});
 	else if (e === "endgame") {
-		let e = ya();
+		let e = Da();
 		U = n({
-			fen: P.fens[e],
-			start: P.fens[e],
-			ev: F.evals[e],
-			prev: P.moves[e - 1] ?? null,
-			say: [to(F.evals[e], t)]
+			fen: F.fens[e],
+			start: F.fens[e],
+			ev: I.evals[e],
+			prev: F.moves[e - 1] ?? null,
+			say: [uo(I.evals[e], t)]
 		});
-	} else U = n({ list: va(e) }), no(0);
-	I = "drill", vi = "", K(), (U.kind === "opening" || U.kind === "endgame") && oo();
+	} else U = n({ list: Ea(e) }), fo(0);
+	L = "drill", wi = "", K(), (U.kind === "opening" || U.kind === "endgame") && go();
 }
-var to = (e, t) => {
-	let n = Xr(e) * (t === "w" ? 1 : -1);
-	return n > 150 ? "You're winning here. Play it out against me and bring it home!" : n < -150 ? "This one is hard to hold. See how long you can make me work for it." : "This is balanced. Try to outplay me from here!";
+var uo = (e, t) => {
+	let n = Math.round($e(ei(e) * (t === "w" ? 1 : -1)));
+	return `${n > 60 ? `You have ${n}% winning chances here. Turn them into a win.` : n < 40 ? `You have ${n}% winning chances here, so a draw would be a good result.` : `The chances are about even here, ${n}% for you.`} I play the other side.`;
 };
-function no(e) {
+function fo(e) {
 	let t = U, n = t.list[e];
 	Object.assign(t, {
 		i: e,
 		fen: n.fen,
-		prev: P.moves[n.ply - 1] ?? null,
+		prev: F.moves[n.ply - 1] ?? null,
 		state: "ask",
 		head: "",
 		mk: null,
 		hint: 0,
-		ev: F.evals[n.ply],
+		ev: I.evals[n.ply],
 		arrows: [],
-		say: [`${t.kind === "tactics" ? ro([
-			"There was something good here. Can you find it?",
-			"What's the strongest move?",
-			"Look for checks, captures and threats."
-		], e) : ro(["What would improve the position most?", "Find the better plan here."], e)} ${n.played ? `In the game, ${n.played} was played.` : ""}`]
+		say: [po(n, t.kind === "tactics")]
 	});
 }
-var ro = (e, t) => e[t % e.length];
-function io() {
-	let e = U, t = e.kind === "tactics" || e.kind === "strategy", n = ni(e.fen), r = e.list.length;
-	qi({
+var po = (e, t) => {
+	let n = F.moves[e.ply].color === "w" ? 1 : -1, r = (e) => Math.round($e(n * ei(I.evals[e]))), i = Gt(e.fen, e.best);
+	return `${xa(e.ply)} took ${Bi() === Oi ? "you" : Oi === "w" ? "White" : "Black"} from ${r(e.ply)}% to ${r(e.ply + 1)}%. ${t ? i?.captured ? "Something can be taken." : i?.san.endsWith("+") ? "There is a check worth looking at." : "There is a quiet move with a threat." : `The ${i ? k[i.piece] : "position"} can do more.`}`;
+};
+function mo() {
+	let e = U, t = e.kind === "tactics" || e.kind === "strategy", n = si(e.fen), r = e.list.length;
+	$i({
 		head: e.head || void 0,
 		mk: e.mk,
-		body: `<div class="bt">${Gi(e.say, !1)}</div>`,
+		body: `<div class="bt">${Zi(e.say, !1)}</div>`,
 		key: `d${e.i}${e.state}${e.head}${e.line.length}`
 	});
-	let i = t ? Vt(e.fen, e.list[e.i].best) : null, a = e.arrows ?? [], o = e.hint && i ? [$i({
+	let i = t ? Gt(e.fen, e.list[e.i].best) : null, a = e.arrows ?? [], o = e.hint && i ? [aa({
 		sq: i.from,
 		tone: "green"
 	})] : [];
-	si.set({
+	fi.set({
 		fen: e.fen,
 		last: e.prev,
 		mark: e.state === "right" ? "Right" : e.state === "wrong" ? "Wrong" : null,
@@ -4843,12 +4966,12 @@ function io() {
 			tone: "green"
 		}] : a,
 		tints: o,
-		movable: e.state === "ask" && !n ? e.you : null
-	}), Wi(e.ev, n), ca(), q(".strip", `<span></span><div style="text-align:center;color:var(--t2);font-weight:600">${t ? `${e.i + 1} of ${r}<div style="display:flex;gap:6px;justify-content:center;margin-top:9px">${e.list.map((t, n) => `<i style="width:${n === e.i ? 20 : 8}px;height:8px;border-radius:4px;background:${n < e.i || n === e.i && e.state === "right" ? "var(--g)" : n === e.i ? "var(--ink)" : "var(--raise)"};transition:.25s"></i>`).join("")}</div>` : `${e.you === "w" ? "You are White" : "You are Black"}${e.line.length ? ` · ${Math.ceil(e.line.length / 2)} move${e.line.length > 2 ? "s" : ""}` : ""}`}</div><span></span>`);
+		movable: !n && (e.state === "ask" || e.state === "wait" && !t) ? e.you : null
+	}), Xi(e.ev, n), ma(), q(".strip", `<span></span><div style="text-align:center;color:var(--t2);font-weight:600">${t ? `${e.i + 1} of ${r}<div style="display:flex;gap:6px;justify-content:center;margin-top:9px">${e.list.map((t, n) => `<i style="width:${n === e.i ? 20 : 8}px;height:8px;border-radius:4px;background:${n < e.i || n === e.i && e.state === "right" ? "var(--g)" : n === e.i ? "var(--ink)" : "var(--raise)"};transition:.25s"></i>`).join("")}</div>` : `${e.you === "w" ? "You are White" : "You are Black"}${e.line.length ? ` · ${Math.ceil(e.line.length / 2)} move${e.line.length > 2 ? "s" : ""}` : ""}`}</div><span></span>`);
 	let s = e.i === r - 1;
-	q(".acts", t ? Fi("dhint", E.hint, "Hint", e.state !== "ask" || e.hint > 1) + Fi("dsolve", E.hand, "Solution", e.state === "right" || e.state === "shown") + Fi("dagain", E.retry, "Retry", e.state === "ask") + `<button class="go" data-a="dnext">${s ? "Finish" : "Next"}</button>` : Fi("dhint2", E.hint, "Hint", e.state !== "ask") + Fi("dundo", E.undo, "Undo", e.line.length < 2 || e.state === "wait") + Fi("drestart", E.retry, "Restart") + "<button class=\"go\" data-a=\"dend\">Finish</button>");
+	q(".acts", t ? Vi("dhint", T.hint, "Hint", e.state !== "ask" || e.hint > 1) + Vi("dsolve", T.hand, "Solution", e.state === "right" || e.state === "shown") + Vi("dagain", T.retry, "Retry", e.state === "ask") + `<button class="go" data-a="dnext">${s ? "Finish" : "Next"}</button>` : Vi("dhint2", T.hint, "Hint", e.state !== "ask") + Vi("dundo", T.undo, "Undo", e.line.length < 2 || e.state === "wait") + Vi("drestart", T.retry, "Restart") + "<button class=\"go\" data-a=\"dend\">Finish</button>");
 }
-function ao(e, t, n) {
+function ho(e, t, n) {
 	let r = U, i;
 	try {
 		i = new w(r.fen).move({
@@ -4859,106 +4982,105 @@ function ao(e, t, n) {
 	} catch {
 		return;
 	}
-	if (ai(i), r.arrows = [], r.kind === "opening") {
-		let e = Ni?.detectOpening([i.after])?.opening.name, t = Ni && new w(r.fen).moves({ verbose: !0 }).filter((e) => Ni.detectOpening([e.after]));
+	if (ui(i), r.arrows = [], r.kind === "opening") {
+		let e = zi?.detectOpening([i.after])?.opening.name, t = zi && new w(r.fen).moves({ verbose: !0 }).filter((e) => zi.detectOpening([e.after]));
 		if (!e) {
 			r.state = "wrong";
 			let e = t?.[0];
-			r.prev = i, r.fen = i.after, r.head = `${M(i, !0)} leaves the book`, r.mk = "Wrong", r.say = [e ? `Theory continues with ${t.slice(0, 3).map((e) => e.san).join(" or ")}. Try again!` : "That's the end of the line here. Well done!"], K(), setTimeout(() => {
+			r.prev = i, r.fen = i.after, r.head = `${ii(i, !0)} leaves the book`, r.mk = "Wrong", r.say = [e ? `Theory continues with ${t.slice(0, 3).map((e) => e.san).join(" or ")}.` : `No book move is left after ${r.line.length} half-moves.`], K(), setTimeout(() => {
 				U === r && r.state === "wrong" && (r.fen = i.before, r.prev = r.line[r.line.length - 1] ?? null, r.state = "ask", r.head = "", r.mk = null, K());
 			}, 1900);
 			return;
 		}
-		r.fen = i.after, r.prev = i, r.line.push(i), r.head = `${M(i, !0)} is a book move`, r.mk = "Book", r.say = [`${e}.`], r.state = "wait", K(), oo();
+		r.fen = i.after, r.prev = i, r.line.push(i), r.head = `${ii(i, !0)} is a book move`, r.mk = "Book", r.say = [`${e}.`], r.state = "wait", K(), go();
 		return;
 	}
 	if (r.kind === "endgame") {
 		r.fen = i.after, r.prev = i, r.line.push(i), r.state = "wait", r.head = "", r.mk = null;
 		let e = r.ev;
-		r.say = ["Let me think…"], K(), so(i, e);
+		r.say = ["Let me think…"], K(), _o(i, e);
 		return;
 	}
 	let a = r.list[r.i], o = i.san === a.best || i.san.endsWith("#");
 	r.fen = i.after, r.prev = i;
 	let s = (e, t) => {
-		r.state = "right", r.hint < 2 && r.solved++, r.head = `${M(i, !0)} is ${t ? "correct!" : "good too!"}`, r.mk = "Right", r.say = e, ii("right"), K();
+		r.state = "right", r.hint < 2 && r.solved++, r.head = `${ii(i, !0)} is ${t ? "right" : "good too"}`, r.mk = "Right", r.say = e, li("right"), K();
 	};
 	if (o) {
-		let e = zt(i, P.moves[a.ply - 1])[0];
-		s(e && e.kind !== "improve" ? e.ing[0] : ["That's the move Stockfish likes most. Nicely spotted!"], !0);
+		s(Ut(i, F.moves[a.ply - 1])[0].ing[0], !0);
 		return;
 	}
-	r.state = "wait", r.head = `${M(i, !0)}`, r.say = ["Let me check that…"], K(), Va(i.after).then((e) => {
+	r.state = "wait", r.head = `${ii(i, !0)}`, r.say = ["Let me check that…"], K(), Xa(i.after).then((e) => {
 		if (U !== r || r.state !== "wait") return;
 		r.ev = e ?? r.ev;
-		let t = r.you === "w" ? 1 : -1, n = Qe(t * Xr(F.evals[a.ply])) - Qe(t * Xr(e));
+		let t = r.you === "w" ? 1 : -1, n = $e(t * ei(I.evals[a.ply])) - $e(t * ei(e));
 		if (e && n <= 2) {
-			s([`Stockfish slightly prefers ${a.best}, but this works just as well.`], !1);
+			s([`${a.best} was the other way. Both leave you equally well off.`], !1);
 			return;
 		}
-		r.state = "wrong", r.head = `${M(i, !0)} isn't it`, r.mk = "Wrong", ii("wrong");
-		let o = e && Vt(i.after, e.bestMoveSan);
+		r.state = "wrong", r.head = `${ii(i, !0)} isn't it`, r.mk = "Wrong", li("wrong");
+		let o = e && Gt(i.after, e.bestMoveSan);
 		r.arrows = o ? [{
 			from: o.from,
 			to: o.to,
 			tone: "red"
-		}] : [], r.say = [i.san === a.played ? "That's what happened in the game. Look for something stronger!" : o ? `The reply ${o.san} is a problem. Give it another try!` : "Give it another try!"], K();
+		}] : [], r.say = [`${i.san === a.played ? "You played this in the game. " : ""}${o ? ((e) => e.kind === "improve" ? `${o.san} is a good answer to it.` : `${o.san} would ${e.to}.`)(Ut(o, i)[0]) : `It gives up ${Math.round(n)}% in winning chances.`}`], K();
 	});
 }
-function oo() {
+function go() {
 	let e = U;
 	if (new w(e.fen).turn() === e.you) return;
 	if (e.kind === "endgame") {
-		e.state = "wait", K(), so(null, e.ev);
+		e.state = "wait", K(), _o(null, e.ev);
 		return;
 	}
 	e.state = "wait";
 	let t = e.fen;
 	setTimeout(() => {
-		if (U !== e || e.fen !== t || !Ni) return;
-		let n = P.moves[e.line.length], r = new w(t).moves({ verbose: !0 }).filter((e) => Ni.detectOpening([e.after])), i = e.line.every((e, t) => e.san === P.moves[t]?.san) && n && r.some((e) => e.san === n.san) ? r.find((e) => e.san === n.san) : r[Math.floor(Math.random() * r.length)];
+		if (U !== e || e.fen !== t || !zi) return;
+		let n = F.moves[e.line.length], r = new w(t).moves({ verbose: !0 }).filter((e) => zi.detectOpening([e.after])), i = e.line.every((e, t) => e.san === F.moves[t]?.san) && n && r.some((e) => e.san === n.san) ? r.find((e) => e.san === n.san) : r[Math.floor(Math.random() * r.length)];
 		if (!i) {
-			e.state = "done", e.head = "Well done!", e.mk = "Right", e.say = [`You know ${Math.ceil(e.line.length / 2)} moves of theory here. That's where the book ends.`], K();
+			e.state = "done", e.head = "End of the book", e.mk = "Right", e.say = [`You know ${Math.ceil(e.line.length / 2)} moves of theory here. That's where the book ends.`], K();
 			return;
 		}
-		ai(i), e.fen = i.after, e.prev = i, e.line.push(i), new w(e.fen).moves({ verbose: !0 }).some((e) => Ni.detectOpening([e.after])) ? (e.state = "ask", e.head = `${M(i, !0)} is a book move`, e.mk = "Book", e.say = [`${Ni.detectOpening([i.after]).opening.name}. Your turn!`]) : (e.state = "done", e.head = "Well done!", e.mk = "Right", e.say = [`That's all of the known theory in the ${Ni.detectOpening([i.after]).opening.name}.`]), K();
-	}, 650);
+		ui(i), e.fen = i.after, e.prev = i, e.line.push(i), new w(e.fen).moves({ verbose: !0 }).some((e) => zi.detectOpening([e.after])) ? (e.state = "ask", e.head = `${ii(i, !0)} is a book move`, e.mk = "Book", e.say = [`${zi.detectOpening([i.after]).opening.name}.`]) : (e.state = "done", e.head = "End of the book", e.mk = "Right", e.say = [`That's all of the known theory in the ${zi.detectOpening([i.after]).opening.name}.`]), K();
+	}, 450);
 }
-async function so(e, t) {
+async function _o(e, t) {
 	let n = U, r = n.fen, i = () => {
-		let e = ni(n.fen);
+		let e = si(n.fen);
 		if (!e) return !1;
 		n.state = "done";
 		let t = e === (n.you === "w" ? "1-0" : "0-1");
-		return n.head = e === "½-½" ? "Draw" : t ? "You won!" : "Checkmate", n.mk = t ? "Right" : null, n.say = [t ? "Excellent technique. You turned it into a full point!" : e === "½-½" ? "A draw. Sometimes that's a great result!" : "I got you this time. Press Restart to try again."], t && ja(), K(), !0;
+		return n.head = e === "½-½" ? "Draw" : t ? "You won!" : "Checkmate", n.mk = t ? "Right" : null, n.say = [t ? `Won in ${Math.ceil(n.line.length / 2)} moves from the position in your game.` : e === "½-½" ? `Drawn after ${Math.ceil(n.line.length / 2)} moves.` : `It took me ${Math.ceil(n.line.length / 2)} moves. Restart goes back to the same position.`], t && Ba(), K(), !0;
 	};
 	if (i()) return;
-	let a = await Vr.ask(r, {
+	let a = await Gr.ask(r, {
 		depth: 16,
 		pv: 1,
 		ms: 900
 	});
 	if (U !== n || n.fen !== r || !a[0]?.san[0]) return;
-	let o = Hr(a), s = ["Your turn."], c = null;
-	e && t && o && (c = Ua(e, t, o, !1), s = Gt({
+	let o = Kr(a), s = [], c = null;
+	e && t && o && (c = Qa(e, t, o, !1), s = Yt({
 		m: e,
 		cls: c,
 		before: t,
 		after: o,
-		best: Vt(e.before, t.bestMoveSan),
+		best: Gt(e.before, t.bestMoveSan),
 		ply: 60 + n.line.length,
 		seed: n.line.length,
 		you: n.you,
 		tried: !0
 	}).toks);
 	let l = new w(r).move(a[0].san[0]);
-	ai(l), n.fen = l.after, n.prev = l, n.line.push(l), n.ev = o, !i() && (n.head = e && c ? `${M(e, !0)} ${Kt(c, c === "Best")}` : "", n.mk = c, n.say = s, n.state = "ask", K(), Va(n.fen).then((e) => {
-		e && U === n && n.fen === l.after && (n.ev = e, Wi(e));
+	ui(l), n.fen = l.after, n.prev = l, n.line.push(l), n.ev = o, !i() && (n.head = e && c ? `${ii(e, !0)} ${Xt(c, c === "Best")}` : "", n.mk = c, n.say = s, n.state = "ask", K(), Xa(n.fen).then((e) => {
+		e && U === n && n.fen === l.after && (n.ev = e, Xi(e));
 	}));
 }
-function co(e, t, n = {}) {
-	let r = N.querySelector(".shade"), i = r && r.dataset.id === n.id ? r.querySelector(".sheet").scrollTop : 0, a = r?.dataset.id === n.id && !!r;
-	if (r || (r = document.createElement("div"), r.className = "shade", N.append(r), ko()), r.dataset.id = n.id ?? "", r.innerHTML = `<div class="sheet ${n.full ? "full" : ""}" role="dialog" aria-modal="true" aria-label="${e}"><h2 class="${n.big ? "big" : ""}"><span>${e}</span><button data-a="x" aria-label="Close">${E.close}</button></h2>${t}</div>`, a) {
+function vo(e, t, n = {}) {
+	let r = P.querySelector(".shade"), i = r && r.dataset.id === n.id ? r.querySelector(".sheet").scrollTop : 0, a = r?.dataset.id === n.id && !!r;
+	if (r || (r = document.createElement("div"), r.className = "shade", P.append(r), Ro()), r.dataset.id = n.id ?? "", r.innerHTML = `<div class="sheet ${n.full ? "full" : ""}" role="dialog" aria-modal="true" aria-label="${e}"><h2 class="${n.big ? "big" : ""}"><span>${e}</span><button data-a="x" aria-label="Close">${T.close}</button></h2>${t}</div>`, a) {
 		let e = r.querySelector(".sheet");
 		e.style.animation = "none", e.scrollTop = i;
 	} else {
@@ -4966,12 +5088,12 @@ function co(e, t, n = {}) {
 		e.tabIndex = -1, e.focus({ preventScroll: !0 });
 	}
 }
-var lo = () => {
-	N.querySelector(".shade")?.remove(), ko();
+var yo = () => {
+	P.querySelector(".shade")?.remove(), Ro();
 };
-function uo() {
-	let e = (e, t) => `<button class="set" role="switch" aria-checked="${j[e]}" data-tg="${e}">${t}<span class="tg"></span></button>`, t = (e, t, n) => `<label class="set">${t}<em>${n.find((t) => String(t[0]) === String(j[e]))?.[1] ?? ""}${E.sort}</em><select data-sel="${e}">${n.map((t) => `<option value="${t[0]}" ${String(t[0]) === String(j[e]) ? "selected" : ""}>${t[1]}</option>`).join("")}</select></label>`;
-	co("Settings", e("voice", "Voice") + e("face", "Show Coach Avatar") + t("arrows", "Arrows", [
+function bo() {
+	let e = (e, t) => `<button class="set" role="switch" aria-checked="${N[e]}" data-tg="${e}">${t}<span class="tg"></span></button>`, t = (e, t, n) => `<label class="set">${t}<em>${n.find((t) => String(t[0]) === String(N[e]))?.[1] ?? ""}${T.sort}</em><select data-sel="${e}">${n.map((t) => `<option value="${t[0]}" ${String(t[0]) === String(N[e]) ? "selected" : ""}>${t[1]}</option>`).join("")}</select></label>`;
+	vo("Settings", e("voice", "Voice") + e("face", "Show Coach Avatar") + t("arrows", "Arrows", [
 		["coach", "Coach's Arrows"],
 		["best", "Best Move"],
 		["both", "Coach's Arrows + Best Move"],
@@ -4990,12 +5112,12 @@ function uo() {
 		[1, "1 second"],
 		[2, "2 seconds"],
 		[3, "3 seconds"]
-	]) + e("time", "Show Time Spent On Move") + `<button class="set" role="switch" aria-checked="${T.L.sound}" data-snd>Sound<span class="tg"></span></button><button class="set" data-a="custom">Customize<em>${E.right}</em></button><button class="set" data-a="stops">Pause On<em>${j.stops.length} types${E.right}</em></button><button class="set" data-a="coaches">Coach and Size<em>${E.right}</em></button>`, {
+	]) + e("time", "Show Time Spent On Move") + `<button class="set" role="switch" aria-checked="${Oe.L.sound}" data-snd>Sound<span class="tg"></span></button><button class="set" data-a="custom">Customize<em>${T.right}</em></button><button class="set" data-a="stops">Pause On<em>${N.stops.length} types${T.right}</em></button><button class="set" data-a="coaches">Coach and Size<em>${T.right}</em></button>`, {
 		full: !0,
 		id: "set"
 	});
 }
-var fo = [
+var xo = [
 	"Book",
 	"Brilliant",
 	"Great",
@@ -5007,144 +5129,144 @@ var fo = [
 	"Mistake",
 	"Miss",
 	"Blunder"
-], po = () => co("Pause On", fo.map((e) => `<button class="set" role="switch" aria-checked="${j.stops.includes(e)}" data-stop="${e}"><span style="display:flex;gap:12px;align-items:center;flex:1">${Ae(e)}${e === "Book" ? "Last Book Move" : e}</span><span class="tg"></span></button>`).join(""), {
+], So = () => vo("Pause On", xo.map((e) => `<button class="set" role="switch" aria-checked="${N.stops.includes(e)}" data-stop="${e}"><span style="display:flex;gap:12px;align-items:center;flex:1">${je(e)}${e === "Book" ? "Last Book Move" : e}</span><span class="tg"></span></button>`).join(""), {
 	full: !0,
 	id: "stops"
-}), mo = () => {
-	lo(), T.open("coach");
-}, ho = () => co("Options", `<button class="opt" data-a="flip">${E.flip}Flip board</button><button class="opt" data-a="reset">${E.retry}Reset analysis</button><button class="opt" data-a="bot">${E.bot}${ji ? "Stop playing Stockfish" : "Finish vs Stockfish"}</button><button class="opt" data-a="share">${E.share}Share game</button><button class="opt" data-a="new">${E.plus}Load another game</button>`, { id: "opt" });
-async function go() {
-	let e = P.pgn;
-	lo();
+}), Co = () => {
+	yo(), Oe.open("coach");
+}, wo = () => vo("Options", `<button class="opt" data-a="flip">${T.flip}Flip board</button><button class="opt" data-a="reset">${T.retry}Reset analysis</button><button class="opt" data-a="bot">${T.bot}${Li ? "Stop playing Stockfish" : "Finish vs Stockfish"}</button><button class="opt" data-a="share">${T.share}Share game</button><button class="opt" data-a="new">${T.plus}Load another game</button>`, { id: "opt" });
+async function To() {
+	let e = F.pgn;
+	yo();
 	try {
 		navigator.share && matchMedia("(pointer:coarse)").matches ? await navigator.share({
-			title: `${P.white} vs ${P.black}`,
+			title: `${F.white} vs ${F.black}`,
 			text: e
-		}) : (await navigator.clipboard.writeText(e), Ma("Game copied"));
+		}) : (await navigator.clipboard.writeText(e), Va("Game copied"));
 	} catch {}
 }
-var _o = {
+var Eo = {
 	custom: () => {
-		lo(), T.open();
+		yo(), Oe.open();
 	},
 	back: () => {
-		I === "sum" || I === "load" || I === "busy" ? I === "load" && P && F && !Oa ? (I = "sum", K()) : I !== "load" && Oa ? (gi++, Rr(), P = null, F = null, I = "load", K()) : Do() : I === "rev" ? R !== "idle" || z ? Wa() : (J(), ka(), I = "sum", K()) : I === "ana" ? (Vr.stop(), ka(), I = Ai === "drill" ? "take" : Ai, K()) : I === "drill" ? (Vr.stop(), U = null, si.flip(Pi() === "b"), I = "take", K()) : (I = "sum", K());
+		L === "sum" || L === "load" || L === "busy" ? L === "load" && F && I && !Ia ? (L = "sum", K()) : L !== "load" && Ia ? (Si++, Hr(), F = null, I = null, L = "load", K()) : Io() : L === "rev" ? z !== "idle" || B ? $a() : (La(), Ra(), L = "sum", K()) : L === "ana" ? (Gr.stop(), Ra(), L = Ii === "drill" ? "take" : Ii, K()) : L === "drill" ? (Gr.stop(), U = null, fi.flip(Bi() === "b"), L = "take", K()) : (L = "sum", K());
 	},
-	lens: Ga,
-	gear: uo,
+	lens: eo,
+	gear: bo,
 	start: () => {
-		ka(), L = 0, I = "rev", K(), j.auto ? Fa() : mi = window.setTimeout(() => {
-			I === "rev" && L === 0 && R === "idle" && Pa();
+		Ra(), R = 0, L = "rev", K(), N.auto ? Wa() : bi = window.setTimeout(() => {
+			L === "rev" && R === 0 && z === "idle" && Ua();
 		}, 350);
 	},
 	chev: () => {
-		_i = !_i;
+		Ci = !Ci;
 		let e = G(".pane").scrollTop;
-		N.querySelectorAll(".fold").forEach((e) => e.classList.toggle("op", _i)), G(".chev").classList.toggle("up", _i), G(".chev").setAttribute("aria-label", _i ? "Show fewer move types" : "Show all move types"), G(".pane").scrollTop = e, Ui.delete(".pane");
+		P.querySelectorAll(".fold").forEach((e) => e.classList.toggle("op", Ci)), G(".chev").classList.toggle("up", Ci), G(".chev").setAttribute("aria-label", Ci ? "Show fewer move types" : "Show all move types"), G(".pane").scrollTop = e, Yi.delete(".pane");
 	},
 	take: () => {
-		I = "take", K(), G(".pane").scrollTop = 0;
+		L = "take", K(), G(".pane").scrollTop = 0;
 	},
-	done: () => Do(),
+	done: () => Io(),
 	new: () => {
-		lo(), J(), Vr.stop(), I = "load", wi = "", K();
+		yo(), La(), Gr.stop(), L = "load", Ai = "", K();
 	},
 	next: () => {
-		if (z || R === "explore" && li !== H + 1) R === "explore" && z ? (z = null, K()) : Wa();
-		else if (R === "retry" || R === "explore") {
-			let e = li;
-			ka(), L = e, Pa();
-		} else Pa();
+		if (B || z === "explore" && hi !== mi + 1) z === "explore" && B ? (B = null, K()) : $a();
+		else if (z === "retry" || z === "explore") {
+			let e = hi;
+			Ra(), R = e, Ua();
+		} else Ua();
 	},
-	show: La,
+	show: Ka,
 	best: () => {
-		J(), z = "best", fi = null;
-		let e = Ii();
-		e && ai(Li(e)), K();
+		La(), B = "best", vi = null;
+		let e = Hi();
+		e && ui(Ui(e)), K();
 	},
-	retry: Ra,
+	retry: qa,
 	hint: () => {
-		pi = Math.min(2, pi + 1), K();
+		yi = Math.min(2, yi + 1), K();
 	},
 	undo: () => {
-		B = B.slice(0, V), V--, Vr.stop(), ii("move"), V < 0 ? Aa(Ba, !0) : K();
+		V = V.slice(0, H), H--, Gr.stop(), li("move"), H < 0 ? za(Ya, !0) : K();
 	},
-	prev: () => Ia(-1),
-	fwd: () => Ia(1),
+	prev: () => Ga(-1),
+	fwd: () => Ga(1),
 	first: () => {
-		J(), Aa(0);
+		La(), za(0);
 	},
 	last: () => {
-		J(), Aa(P.moves.length);
+		La(), za(F.moves.length);
 	},
-	auto: Fa,
+	auto: Wa,
 	opening: () => {
-		Ga(), ki = !0, K();
+		eo(), Fi = !0, K();
 	},
-	coaches: mo,
-	stops: po,
+	coaches: Co,
+	stops: So,
 	x: () => {
-		lo(), K();
+		yo(), K();
 	},
-	options: ho,
+	options: wo,
 	flip: () => {
-		si.flip(), lo(), Ui.delete(".pb[data-p=t]"), K();
+		fi.flip(), yo(), Yi.delete(".pb[data-p=t]"), K();
 	},
 	reset: () => {
-		lo(), R = "idle", B = [];
+		yo(), z = "idle", V = [];
 		let e = W.ply;
-		Ga();
-		let t = Ei;
+		eo();
+		let t = Mi;
 		for (; t.kids[0] && t.ply < e;) t = t.kids[0];
-		Xa(t);
+		ao(t);
 	},
-	share: () => void go(),
+	share: () => void To(),
 	bot: () => {
-		lo(), ji = ji ? null : new w(W.fen).turn() === "w" ? "b" : "w", Ma(ji ? `You play ${ji === "w" ? "Black" : "White"} from here` : "Free analysis"), K();
+		yo(), Li = Li ? null : new w(W.fen).turn() === "w" ? "b" : "w", Va(Li ? `You play ${Li === "w" ? "Black" : "White"} from here` : "Free analysis"), K();
 	},
 	explore: () => {
-		ki = !ki, K();
+		Fi = !Fi, K();
 	},
 	toreview: () => {
-		let e = Math.min(W.ply, P?.moves.length ?? 0), t = W;
-		for (; t.up && P?.moves[t.ply - 1] !== t.m;) t = t.up;
-		Vr.stop(), F && (ka(), Aa(t.up || !e ? t.ply : 0, !0));
+		let e = Math.min(W.ply, F?.moves.length ?? 0), t = W;
+		for (; t.up && F?.moves[t.ply - 1] !== t.m;) t = t.up;
+		Gr.stop(), I && (Ra(), za(t.up || !e ? t.ply : 0, !0));
 	},
-	tback: () => Xa(W.up),
-	tfwd: () => Xa(W.kids[0]),
-	recent: () => void wa(),
-	load: () => void Ta(),
+	tback: () => ao(W.up),
+	tfwd: () => ao(W.kids[0]),
+	recent: () => void Ma(),
+	load: () => void Na(),
 	dhint: () => {
 		U.hint++, K();
 	},
 	dsolve: () => {
-		let e = U, t = e.list[e.i], n = Vt(t.fen, t.best);
+		let e = U, t = e.list[e.i], n = Gt(t.fen, t.best);
 		Object.assign(e, {
 			fen: n.after,
 			prev: n,
 			state: "shown",
-			head: `${M(n, !0)} is best`,
+			head: `${ii(n, !0)} is best`,
 			mk: "Best",
-			say: zt(n, P.moves[t.ply - 1])[0].ing[0],
+			say: Ut(n, F.moves[t.ply - 1])[0].ing[0],
 			hint: 0,
 			arrows: []
-		}), ai(n), K();
+		}), ui(n), K();
 	},
 	dagain: () => {
-		no(U.i), K();
+		fo(U.i), K();
 	},
 	dnext: () => {
 		let e = U;
-		if (e.i < e.list.length - 1) no(e.i + 1), K();
+		if (e.i < e.list.length - 1) fo(e.i + 1), K();
 		else {
 			let t = e.solved;
-			t === e.list.length && ja(), Ma(`${t} of ${e.list.length} solved`), _o.back();
+			t === e.list.length && Ba(), Va(`${t} of ${e.list.length} solved`), Eo.back();
 		}
 	},
 	dhint2: () => {
 		let e = U;
 		if (e.kind === "opening") {
-			e.arrows = new w(e.fen).moves({ verbose: !0 }).filter((e) => Ni.detectOpening([e.after])).slice(0, 3).map((e) => ({
+			e.arrows = new w(e.fen).moves({ verbose: !0 }).filter((e) => zi.detectOpening([e.after])).slice(0, 3).map((e) => ({
 				from: e.from,
 				to: e.to,
 				tone: "green"
@@ -5152,8 +5274,8 @@ var _o = {
 			return;
 		}
 		let t = e.fen;
-		Va(t).then((n) => {
-			let r = n && Vt(t, n.bestMoveSan);
+		Xa(t).then((n) => {
+			let r = n && Gt(t, n.bestMoveSan);
 			r && U === e && e.fen === t && (e.arrows = [{
 				from: r.from,
 				to: r.to,
@@ -5169,53 +5291,53 @@ var _o = {
 			state: "ask",
 			head: "",
 			mk: null,
-			say: ["Take another try from here."],
+			say: [n ? `Back to the position after ${n.san}.` : "Back to the start."],
 			arrows: []
-		}), Vr.stop(), K(), new w(e.fen).turn() !== e.you && oo();
+		}), Gr.stop(), K(), new w(e.fen).turn() !== e.you && go();
 	},
 	drestart: () => {
-		Vr.stop(), eo(U.kind);
+		Gr.stop(), lo(U.kind);
 	},
-	dend: () => _o.back()
+	dend: () => Eo.back()
 };
-function vo(e) {
+function Do(e) {
 	let t = e.target;
 	if (t.classList.contains("shade")) {
-		lo(), K();
+		yo(), K();
 		return;
 	}
 	let n = t.closest("[data-graph]");
-	if (n && P && F) {
+	if (n && F && I) {
 		let t = n.getBoundingClientRect();
-		J(), Aa(Math.round(Math.min(1, Math.max(0, (e.clientX - t.left) / t.width)) * P.moves.length));
+		La(), za(Math.round(Math.min(1, Math.max(0, (e.clientX - t.left) / t.width)) * F.moves.length));
 		return;
 	}
 	let r = t.closest("button,[data-hi]");
 	if (!r || r.disabled) return;
 	let i = r.dataset;
-	if (i.a) /^(gear|coaches|options)$/.test(i.a) && J(), _o[i.a]?.();
-	else if (i.ply) J(), Aa(+i.ply);
-	else if (i.n) V = +i.n, ai(B[V].m), z = null, K();
-	else if (i.step) J(), di = +i.step, ai(ui[di].m), K();
+	if (i.a) /^(gear|coaches|options)$/.test(i.a) && La(), Eo[i.a]?.();
+	else if (i.ply) La(), za(+i.ply);
+	else if (i.n) H = +i.n, ui(V[H].m), B = null, K();
+	else if (i.step) La(), _i = +i.step, ui(gi[_i].m), K();
 	else if (i.pv) {
-		let e = Ii(), t = ta(e.m.after, e.after.pv, +i.pv + 1);
-		B = B.slice(0, V + 1), t.forEach((e) => B.push({
+		let e = Hi(), t = sa(e.m.after, e.after.pv, +i.pv + 1);
+		V = V.slice(0, H + 1), t.forEach((e) => V.push({
 			m: e,
 			before: null,
 			after: null,
 			cls: null
 		}));
-		let n = V + 1;
-		V = B.length - 1, ai(t[t.length - 1]);
-		for (let e = n; e < V; e++) B[e].cls = "Best";
-		K(), Ha(V);
+		let n = H + 1;
+		H = V.length - 1, ui(t[t.length - 1]);
+		for (let e = n; e < H; e++) V[e].cls = "Best";
+		K(), Za(H);
 	} else if (i.hi) {
-		let e = Zi?.toks[+i.hi];
-		e && typeof e != "string" && (fi = fi === e.h ? null : e.h, K());
-	} else if (i.side) Si = i.side, ba = null, K();
-	else if (i.topic) ba = ba === i.topic ? null : i.topic, K();
-	else if (i.go) Aa(+i.go);
-	else if (i.drill) eo(i.drill);
+		let e = ra?.toks[+i.hi];
+		e && typeof e != "string" && (vi = vi === e.h ? null : e.h, K());
+	} else if (i.side) Oi = i.side, Oa = null, K();
+	else if (i.topic) Oa = Oa === i.topic ? null : i.topic, K();
+	else if (i.go) za(+i.go);
+	else if (i.drill) lo(i.drill);
 	else if (i.t) {
 		let e = (t) => {
 			if (t.id === +i.t) return t;
@@ -5225,15 +5347,15 @@ function vo(e) {
 			}
 			return null;
 		};
-		Xa(e(Ei));
+		ao(e(Mi));
 	} else if (i.line) {
-		let [e, t] = i.line.split(",").map(Number), n = Oi[e].san.slice(0, t + 1);
+		let [e, t] = i.line.split(",").map(Number), n = Pi[e].san.slice(0, t + 1);
 		for (let e of n) {
 			let t = new w(W.fen).move(e), n = W.kids.find((e) => e.m.san === t.san);
 			if (n) W = n;
 			else {
 				let e = {
-					id: Di++,
+					id: Ni++,
 					m: t,
 					fen: t.after,
 					up: W,
@@ -5244,66 +5366,66 @@ function vo(e) {
 				W.kids.push(e), W = e;
 			}
 		}
-		ai(W.m), Oi = [], Ya(), K();
+		ui(W.m), Pi = [], io(), K();
 	} else if (i.ex) {
 		let e = new w(W.fen).move(i.ex);
-		ai(e), qa(e);
+		ui(e), no(e);
 	} else if (i.gm) {
-		let e = Ci[+i.gm], t = (Wr("chess-username") ?? "").toLowerCase();
-		Ea(e.pgn, e.white.username.toLowerCase() === t ? "w" : "b");
+		let e = ki[+i.gm], t = (Jr("chess-username") ?? "").toLowerCase();
+		Pa(e.pgn, e.white.username.toLowerCase() === t ? "w" : "b");
 	} else if (i.tg) {
 		let e = i.tg;
-		if (j[e] = !j[e], Jr(), e === "voice" && !j.voice) try {
+		if (N[e] = !N[e], Qr(), e === "voice" && !N.voice) try {
 			speechSynthesis.cancel();
 		} catch {}
-		uo(), yo();
-	} else "snd" in i ? (T.set({ sound: !T.L.sound }), uo()) : i.stop && (j.stops = j.stops.includes(i.stop) ? j.stops.filter((e) => e !== i.stop) : [...j.stops, i.stop], Jr(), po());
+		bo(), Oo();
+	} else "snd" in i ? (Oe.set({ sound: !Oe.L.sound }), bo()) : i.stop && (N.stops = N.stops.includes(i.stop) ? N.stops.filter((e) => e !== i.stop) : [...N.stops, i.stop], Qr(), So());
 }
-function yo() {
-	G(".ev").style.visibility = j.bar === "off" ? "hidden" : "", P && F && K();
+function Oo() {
+	G(".ev").style.visibility = N.bar === "off" ? "hidden" : "", F && I && K();
 }
-function bo(e) {
+function ko(e) {
 	let t = e.target, n = t.dataset?.sel;
 	if (n) {
-		if (j[n] = typeof Kr[n] == "number" ? +t.value : t.value, Jr(), n === "depth" && P) {
-			lo(), Ea(P.pgn, P.you);
+		if (N[n] = typeof Xr[n] == "number" ? +t.value : t.value, Qr(), n === "depth" && F) {
+			yo(), Pa(F.pgn, F.you);
 			return;
 		}
-		uo(), yo();
+		bo(), Oo();
 	}
 }
-function xo(e) {
-	if (!N || T.isOpen() || e.metaKey || e.ctrlKey || e.altKey) return;
+function Ao(e) {
+	if (!P || Oe.isOpen() || e.metaKey || e.ctrlKey || e.altKey) return;
 	let t = e.composedPath()[0];
 	if (/INPUT|TEXTAREA|SELECT/.test(t.tagName) && e.key !== "Escape") return;
-	let n = N.querySelector(".shade");
+	let n = P.querySelector(".shade");
 	if (e.key === "Escape") {
-		e.preventDefault(), e.stopPropagation(), n ? (lo(), K()) : _o.back();
+		e.preventDefault(), e.stopPropagation(), n ? (yo(), K()) : Eo.back();
 		return;
 	}
 	if (n) return;
 	let r = e.key;
-	if (e.stopPropagation(), I === "rev") {
-		if (r === "ArrowLeft") Ia(-1);
-		else if (r === "ArrowRight") Ia(1);
-		else if (r === "ArrowUp") _o.first();
-		else if (r === "ArrowDown") _o.last();
-		else if (r === " " && t.tagName !== "BUTTON") _o.next();
+	if (e.stopPropagation(), L === "rev") {
+		if (r === "ArrowLeft") Ga(-1);
+		else if (r === "ArrowRight") Ga(1);
+		else if (r === "ArrowUp") Eo.first();
+		else if (r === "ArrowDown") Eo.last();
+		else if (r === " " && t.tagName !== "BUTTON") Eo.next();
 		else return;
 		e.preventDefault();
-	} else if (I === "ana") {
-		if (r === "ArrowLeft") Xa(W.up);
-		else if (r === "ArrowRight") Xa(W.kids[0]);
+	} else if (L === "ana") {
+		if (r === "ArrowLeft") ao(W.up);
+		else if (r === "ArrowRight") ao(W.kids[0]);
 		else return;
 		e.preventDefault();
 	}
 }
-function So(e) {
+function jo(e) {
 	let t = 0, n = 0, r = !1, i = !1;
 	e.addEventListener("pointerdown", (e) => {
-		I === "rev" && (r = !0, i = !1, t = e.clientX, n = 0);
+		L === "rev" && (r = !0, i = !1, t = e.clientX, n = 0);
 	}), addEventListener("pointermove", (e) => {
-		if (!(!r || !N)) for (n += e.clientX - t, t = e.clientX; Math.abs(n) > 46;) i = !0, Ia(n > 0 ? -1 : 1), n -= Math.sign(n) * 46;
+		if (!(!r || !P)) for (n += e.clientX - t, t = e.clientX; Math.abs(n) > 46;) i = !0, Ga(n > 0 ? -1 : 1), n -= Math.sign(n) * 46;
 	}), addEventListener("pointerup", () => {
 		r = !1;
 	}), addEventListener("pointercancel", () => {
@@ -5312,50 +5434,50 @@ function So(e) {
 		i &&= (e.stopPropagation(), !1);
 	}, !0);
 }
-function Co(e) {
+function Mo(e) {
 	let t = 0, n = !1, r = 0;
 	e.addEventListener("pointerdown", (i) => {
 		!i.target.closest(".bub") || matchMedia("(min-width:900px)").matches || (n = !0, t = i.clientY, r = 0, e.style.transition = "none");
 	}), addEventListener("pointermove", (i) => {
-		if (!n || !N) return;
+		if (!n || !P) return;
 		r = i.clientY - t;
 		let a = G(".bub").offsetHeight - 24;
-		e.style.transform = `translateY(${Math.max(0, Math.min(a, (yi ? a : 0) + r))}px)`;
+		e.style.transform = `translateY(${Math.max(0, Math.min(a, (Ti ? a : 0) + r))}px)`;
 	});
 	let i = () => {
-		!n || !N || (n = !1, e.style.transition = "", Math.abs(r) > 24 ? yi = r > 0 : yi && Math.abs(r) < 5 && (yi = !1), e.style.transform = yi ? `translateY(${G(".bub").offsetHeight - 24}px)` : "");
+		!n || !P || (n = !1, e.style.transition = "", Math.abs(r) > 24 ? Ti = r > 0 : Ti && Math.abs(r) < 5 && (Ti = !1), e.style.transform = Ti ? `translateY(${G(".bub").offsetHeight - 24}px)` : "");
 	};
 	addEventListener("pointerup", i), addEventListener("pointercancel", i);
 }
-function wo(e = {}) {
-	N || (Oa = !e.pgn, ci = e.onClose, Ui.clear(), vi = "", Vi(), si.dots = e.dots ?? !0, si.coords = e.coords ?? !0, N.addEventListener("change", bo), addEventListener("resize", Eo), addEventListener("look", To), G(".ev").style.visibility = j.bar === "off" ? "hidden" : "", vr(), e.pgn ? Ea(e.pgn, e.you ?? null) : (P = null, F = null, I = "load", wi = "", K(), e.load && Wr("chess-username") && !Ci && wa()), N.tabIndex = -1, N.focus({ preventScroll: !0 }));
+function No(e = {}) {
+	P || (Ia = !e.pgn, pi = e.onClose, Yi.clear(), wi = "", qi(), fi.dots = e.dots ?? !0, fi.coords = e.coords ?? !0, P.addEventListener("change", ko), addEventListener("resize", Fo), addEventListener("look", Po), G(".ev").style.visibility = N.bar === "off" ? "hidden" : "", Sr(), e.pgn ? Pa(e.pgn, e.you ?? null) : (F = null, I = null, L = "load", Ai = "", K(), e.load && Jr("chess-username") && !ki && Ma()), P.tabIndex = -1, P.focus({ preventScroll: !0 }));
 }
-var To = () => {
-	if (!N) return;
-	Ui.clear(), si.redraw();
-	let e = N.querySelector(".shade");
-	K(), e && N.append(e);
-}, Eo = () => {
-	N && (Ui.delete(".strip"), K());
+var Po = () => {
+	if (!P) return;
+	Yi.clear(), fi.redraw();
+	let e = P.querySelector(".shade");
+	K(), e && P.append(e);
+}, Fo = () => {
+	P && (Yi.delete(".strip"), K());
 };
-function Do() {
-	if (!N) return;
-	J(), gi++, Rr(), Vr.kill();
+function Io() {
+	if (!P) return;
+	La(), Si++, Hr(), Gr.kill();
 	try {
 		speechSynthesis.cancel();
 	} catch {}
-	let e = N, t = oi;
-	N = null, ko(), removeEventListener("look", To), removeEventListener("keydown", xo, !0), removeEventListener("resize", Eo), e.classList.add("bye"), setTimeout(() => t.remove(), 240), ci?.();
+	let e = P, t = di;
+	P = null, Ro(), removeEventListener("look", Po), removeEventListener("keydown", Ao, !0), removeEventListener("resize", Fo), e.classList.add("bye"), setTimeout(() => t.remove(), 240), pi?.();
 }
-var Oo = () => !!N, ko = () => {
+var Lo = () => !!P, Ro = () => {
 	let e = document.documentElement.dataset;
-	N ? e.rv = N.querySelector(".shade") ? "sheet" : I : delete e.rv;
+	P ? e.rv = P.querySelector(".shade") ? "sheet" : L : delete e.rv;
 };
-async function Ao(e) {
-	let t = await $t(e, { fresh: !0 });
-	return Gr(Ur, e), Ci = t, t.map((t) => ({
+async function zo(e) {
+	let t = await rn(e, { fresh: !0 });
+	return Yr(qr, e), ki = t, t.map((t) => ({
 		name: (t.white.username.toLowerCase() === e.toLowerCase() ? t.black : t.white).username,
-		res: Sa(t, e),
+		res: Aa(t, e),
 		time: t.time_class[0].toUpperCase() + t.time_class.slice(1),
 		end: t.end_time,
 		pgn: t.pgn
@@ -5363,7 +5485,7 @@ async function Ao(e) {
 }
 //#endregion
 //#region src/app/train.css?inline
-var jo = ".gr[data-v=pick] :is(.segs,.coach,.bdw,.mvs,.two){display:none!important}.gr[data-v=learn] .pane{display:none}.gr.tr .hd h1 span{text-overflow:ellipsis;white-space:nowrap;line-height:1.35;overflow:hidden}.gr[data-v=learn] .hd{grid-template-columns:52px 1fr 52px}.gr[data-v=learn] .hd h1{min-width:0;font-size:21px}.gr[data-v=learn] .hd div{padding-right:4px}.gr.tr .pane{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}.gr.tr .pane .cr{margin-bottom:18px}.gr .card{background:var(--card);border-radius:var(--rad);margin-bottom:18px;overflow:hidden}.gr .now{grid-template-columns:minmax(0,1fr) 128px;align-items:center;gap:14px;padding:14px;display:grid}.gr .now+.now{border-top:1px solid var(--line)}.gr .now b,.gr .on b{font:700 16px/1.25 var(--font);text-overflow:ellipsis;white-space:nowrap;display:block;overflow:hidden}.gr .now small,.gr .on small{color:var(--mute);text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.35;display:block;overflow:hidden}.gr .now button.go,.gr .now button.sec{height:46px;font-size:17px;line-height:44px}.gr .seg2{background:var(--card);border-radius:var(--rad);grid-template-columns:1fr 1fr;gap:4px;margin-bottom:18px;padding:4px;display:grid}.gr .seg2 button{border-radius:calc(var(--rad) - 2px);height:44px;font:700 15px/1 var(--font);color:var(--t2)}.gr .seg2 [aria-pressed=true]{background:var(--ink);color:var(--bg)}.gr .gh{font:800 17px/1 var(--font);margin:0 0 10px}.gr .on{text-align:left;grid-template-columns:40px minmax(0,1fr) 44px;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 14px;display:grid}.gr .op+.op{border-top:1px solid var(--line)}.gr .on i{background:50%/contain no-repeat;width:40px;height:40px}.gr .ring{width:44px;height:44px;font:800 12px/1 var(--font);background:radial-gradient(closest-side,var(--card) 80%,#0000 82%),conic-gradient(var(--g) var(--p),var(--raise) 0);border-radius:50%;place-items:center;display:grid}.gr .op.up .on{background:var(--hover)}.gr .big{color:var(--t2);background:var(--hover);padding:12px 14px;font-size:15px;line-height:1.4}.gr .sr{text-align:left;border-top:1px solid var(--line);background:var(--hover);grid-template-columns:28px minmax(0,1fr) auto 14px;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 14px;display:grid}.gr .sr:active{filter:brightness(1.12)}.gr .sr>svg:first-child{justify-self:center;width:26px;height:26px}.gr .sr b{font:700 15.5px/1.25 var(--font);display:block}.gr .sr small{color:var(--mute);font-size:13.5px;line-height:1.3;display:block}.gr .sr em{font:700 14px/1 var(--font);color:var(--mute)}.gr .sr em.all{color:var(--g)}.gr .sr>svg:last-child{width:14px;height:14px;color:var(--mute)}.gr .src{color:var(--mute);text-align:center;font-size:13px;line-height:1.45}.gr .src a{color:inherit}.gr .segs{flex:none;gap:4px;height:5px;margin:6px 16px 0;display:flex}.gr .segs i{background:var(--raise);border-radius:3px;flex:1}.gr .segs i.d{background:var(--g)}.gr .segs i.n{background:var(--ink)}.gr.tr .coach .bub .bt p+p{margin-top:7px}.gr .bt .q{font-weight:700}.gr .mvs{scrollbar-width:none;white-space:nowrap;flex:none;align-items:center;height:52px;padding:0 16px;display:flex;overflow-x:auto}.gr .mvs::-webkit-scrollbar{display:none}.gr .mvs span{color:var(--mute);margin:0 3px 0 12px;font-size:15px}.gr .mvs span:first-child{margin-left:0}.gr .mvs button,.gr .mvs b{font:600 16px/28px var(--font);color:var(--t2);border-radius:5px;flex:none;padding:0 7px}.gr .mvs .cur{background:var(--raise);color:var(--ink)}.gr .mvs b{color:var(--dim)}.gr .two{padding:0 16px max(20px,calc(env(safe-area-inset-bottom) + 6px));flex:none;grid-template-columns:1fr 1fr;gap:16px;display:grid}.gr .two.one{grid-template-columns:1fr}.gr .two button.sec,.gr .two button.go{height:56px;font:800 19px/54px var(--font);text-align:center;display:block}.gr .two button:disabled{opacity:.4}.gr .it{text-align:left;width:100%;min-height:52px;font:600 16px/1.25 var(--font);border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:12px;padding:6px 0;display:grid}.gr .it svg{width:20px;height:20px;color:var(--g)}.gr .it.at{color:var(--g)}.gr .sh{font:800 14px/1 var(--font);color:var(--mute);margin:18px 0 10px}@media (height<=700px) and (width<=899px){.gr .mvs{height:36px}.gr .two button.sec,.gr .two button.go{height:44px;line-height:42px}.gr.tr{--bs:min(100vw,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 262px))}}@media (width>=900px),(orientation:landscape) and (height<=560px){.gr.tr[data-v=pick]{align-items:center;display:flex}.gr.tr[data-v=pick]>*{background:0 0;width:min(560px,100%)}.gr.tr[data-v=pick] .bdw{display:none!important}.gr.tr .segs{grid-row:2;height:19px;margin:0;padding:14px 16px 0}.gr.tr .coach{grid-row:3}.gr .mvs{white-space:normal;flex-wrap:wrap;grid-row:5;align-content:flex-start;height:auto;padding:12px 16px}.gr .two{grid-row:8;padding:12px 16px 16px}}", Mo = [
+var Bo = ".gr[data-v=pick] :is(.segs,.coach,.bdw,.mvs,.two){display:none!important}.gr[data-v=learn] .pane{display:none}.gr.tr .hd h1 span{text-overflow:ellipsis;white-space:nowrap;line-height:1.35;overflow:hidden}.gr[data-v=learn] .hd{grid-template-columns:52px 1fr 52px}.gr[data-v=learn] .hd h1{min-width:0;font-size:21px}.gr[data-v=learn] .hd div{padding-right:4px}.gr.tr .pane{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}.gr.tr .pane .cr{margin-bottom:18px}.gr .card{background:var(--card);border-radius:var(--rad);margin-bottom:18px;overflow:hidden}.gr .now{grid-template-columns:minmax(0,1fr) 128px;align-items:center;gap:14px;padding:14px;display:grid}.gr .now+.now{border-top:1px solid var(--line)}.gr .now b,.gr .on b{font:700 16px/1.25 var(--font);text-overflow:ellipsis;white-space:nowrap;display:block;overflow:hidden}.gr .now small,.gr .on small{color:var(--mute);text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.35;display:block;overflow:hidden}.gr .now button.go,.gr .now button.sec{height:46px;font-size:17px;line-height:44px}.gr .seg2{background:var(--card);border-radius:var(--rad);grid-template-columns:1fr 1fr;gap:4px;margin-bottom:18px;padding:4px;display:grid}.gr .seg2 button{border-radius:calc(var(--rad) - 2px);height:44px;font:700 15px/1 var(--font);color:var(--t2)}.gr .seg2 [aria-pressed=true]{background:var(--ink);color:var(--bg)}.gr .gh{font:800 17px/1 var(--font);margin:0 0 10px}.gr .on{text-align:left;grid-template-columns:40px minmax(0,1fr) 44px;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 14px;display:grid}.gr .op+.op{border-top:1px solid var(--line)}.gr .on i{background:50%/contain no-repeat;width:40px;height:40px}.gr .ring{width:44px;height:44px;font:800 12px/1 var(--font);background:radial-gradient(closest-side,var(--card) 80%,#0000 82%),conic-gradient(var(--g) var(--p),var(--raise) 0);border-radius:50%;place-items:center;display:grid}.gr .op.up .on{background:var(--hover)}.gr .big{color:var(--t2);background:var(--hover);padding:12px 14px;font-size:15px;line-height:1.4}.gr .sr{text-align:left;border-top:1px solid var(--line);background:var(--hover);grid-template-columns:28px minmax(0,1fr) auto 14px;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 14px;display:grid}.gr .sr:active{filter:brightness(1.12)}.gr .sr>svg:first-child{justify-self:center;width:26px;height:26px}.gr .sr b{font:700 15.5px/1.25 var(--font);display:block}.gr .sr small{color:var(--mute);font-size:13.5px;line-height:1.3;display:block}.gr .sr em{font:700 14px/1 var(--font);color:var(--mute)}.gr .sr em.all{color:var(--g)}.gr .sr>svg:last-child{width:14px;height:14px;color:var(--mute)}.gr .src{color:var(--mute);text-align:center;font-size:13px;line-height:1.45}.gr .src a{color:inherit}.gr .segs{flex:none;gap:4px;height:5px;margin:6px 16px 0;display:flex}.gr .segs i{background:var(--raise);border-radius:3px;flex:1}.gr .segs i.d{background:var(--g)}.gr .segs i.n{background:var(--ink)}.gr.tr .coach .bub .bt p+p{margin-top:7px}.gr .bt .q{font-weight:700}.gr .mvs{scrollbar-width:none;white-space:nowrap;flex:none;align-items:center;height:52px;padding:0 16px;display:flex;overflow-x:auto}.gr .mvs::-webkit-scrollbar{display:none}.gr .mvs span{color:var(--mute);margin:0 3px 0 12px;font-size:15px}.gr .mvs span:first-child{margin-left:0}.gr .mvs button,.gr .mvs b{font:600 16px/28px var(--font);color:var(--t2);border-radius:5px;flex:none;padding:0 7px}.gr .mvs .cur{background:var(--raise);color:var(--ink)}.gr .mvs b{color:var(--dim)}.gr .two{padding:0 16px max(20px,calc(env(safe-area-inset-bottom) + 6px));flex:none;grid-template-columns:1fr 1fr;gap:16px;display:grid}.gr .two.one{grid-template-columns:1fr}.gr .two button.sec,.gr .two button.go{height:56px;font:800 19px/54px var(--font);text-align:center;display:block}.gr .two button:disabled{opacity:.4}.gr .it{text-align:left;width:100%;min-height:52px;font:600 16px/1.25 var(--font);border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:12px;padding:6px 0;display:grid}.gr .it svg{width:20px;height:20px;color:var(--g)}.gr .it.at{color:var(--g)}.gr .sh{font:800 14px/1 var(--font);color:var(--mute);margin:18px 0 10px}@media (height<=700px) and (width<=899px){.gr .mvs{height:36px}.gr .two button.sec,.gr .two button.go{height:44px;line-height:42px}.gr.tr{--bs:min(100vw,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 262px))}}@media (width>=900px),(orientation:landscape) and (height<=560px){.gr.tr[data-v=pick]{align-items:center;display:flex}.gr.tr[data-v=pick]>*{background:0 0;width:min(560px,100%)}.gr.tr[data-v=pick] .bdw{display:none!important}.gr.tr .segs{grid-row:2;height:19px;margin:0;padding:14px 16px 0}.gr.tr .coach{grid-row:3}.gr .mvs{white-space:normal;flex-wrap:wrap;grid-row:5;align-content:flex-start;height:auto;padding:12px 16px}.gr .two{grid-row:8;padding:12px 16px 16px}}", Vo = [
 	{
 		k: "main",
 		name: "Main Line",
@@ -5394,7 +5516,7 @@ var jo = ".gr[data-v=pick] :is(.segs,.coach,.bdw,.mvs,.two){display:none!importa
 		of: ["set", "avoid"],
 		sub: () => "Ones to set and ones to avoid"
 	}
-], No = [
+], Ho = [
 	["After 1. e4 e5", [
 		"italian",
 		"evans",
@@ -5441,7 +5563,7 @@ var jo = ".gr[data-v=pick] :is(.segs,.coach,.bdw,.mvs,.two){display:none!importa
 		"dutch",
 		"budapest"
 	]]
-], Po = [
+], Uo = [
 	1,
 	1,
 	3,
@@ -5449,24 +5571,24 @@ var jo = ".gr[data-v=pick] :is(.segs,.coach,.bdw,.mvs,.two){display:none!importa
 	16,
 	35,
 	90
-], Fo = "brilliancy.openings", Io = {
+], Wo = "brilliancy.openings", J = {
 	l: {},
 	side: "w"
 };
 try {
-	let e = JSON.parse(Wr(Fo) ?? "{}");
-	e.l && typeof e.l == "object" && Object.assign(Io, e);
+	let e = JSON.parse(Jr(Wo) ?? "{}");
+	e.l && typeof e.l == "object" && Object.assign(J, e);
 } catch {}
-var Lo = () => Gr(Fo, JSON.stringify(Io)), Ro = (e = 0) => {
+var Go = () => Yr(Wo, JSON.stringify(J)), Ko = (e = 0) => {
 	let t = /* @__PURE__ */ new Date();
 	return new Date(t.getFullYear(), t.getMonth(), t.getDate() + e).getTime();
-}, zo = null, Y = null, Bo, Vo, Ho, Uo = "", Wo = 0, X = null, Z = "learn", Q = 0, Go = [], $ = [], Ko = 0, qo = 0, Jo = !1, Yo = 0, Xo = "", Zo = null, Qo = 0, $o = null, es = 0, ts = 0, ns = !1, rs = "", is = "", as = /* @__PURE__ */ new Set(), os = (e) => Y.querySelector(e), ss = (e) => e.replace(/[&<>"]/g, (e) => ({
+}, qo = null, Y = null, Jo, Yo, Xo, Zo = "", Qo = 0, X = null, Z = "learn", Q = 0, $o = [], $ = [], es = 0, ts = [], ns = 0, rs = !1, is = 0, as = "", os = null, ss = 0, cs = null, ls = 0, us = 0, ds = !1, fs = "", ps = "", ms = /* @__PURE__ */ new Set(), hs = (e) => Y.querySelector(e), gs = (e) => e.replace(/[&<>"]/g, (e) => ({
 	"&": "&amp;",
 	"<": "&lt;",
 	">": "&gt;",
 	"\"": "&quot;"
-})[e]), cs = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`, ls = (e, t) => {
-	let n = Mo.find((e) => e.k === t).of;
+})[e]), _s = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`, vs = (e) => e.startsWith("Alekhine") ? e : `the ${e}`, ys = (e, t) => {
+	let n = Vo.find((e) => e.k === t).of;
 	return (t === "ideas" ? e.ideas.map((n) => ({
 		key: `${e.id}/idea/${n.name}`,
 		o: e,
@@ -5480,78 +5602,85 @@ var Lo = () => Gr(Fo, JSON.stringify(Io)), Ro = (e = 0) => {
 		name: n.name,
 		line: n
 	})));
-}, us = (e) => Mo.flatMap((t) => ls(e, t.k)), ds = (e) => !!Io.l[e.key], fs = () => zo.flatMap(us).filter((e) => e.line && ds(e) && Io.l[e.key].due <= Date.now()).sort((e, t) => Io.l[e.key].due - Io.l[t.key].due), ps = (e) => e ? zo.flatMap(us).find((t) => t.key === e) ?? null : null;
-function ms(e) {
-	let t = Io.l[e.key], n = e.line ? qo ? 0 : Jo ? t?.n ?? 0 : Math.min((t?.n ?? 0) + 1, Po.length - 1) : 1;
-	Io.l[e.key] = {
+}, bs = (e) => Vo.flatMap((t) => ys(e, t.k)), xs = (e) => !!J.l[e.key], Ss = () => qo.flatMap(bs).filter((e) => e.line && xs(e) && J.l[e.key].due <= Date.now()).sort((e, t) => J.l[e.key].due - J.l[t.key].due), Cs = (e) => e ? qo.flatMap(bs).find((t) => t.key === e) ?? null : null;
+function ws(e) {
+	let t = J.l[e.key], n = e.line ? ns ? 0 : rs ? t?.n ?? 0 : Math.min((t?.n ?? 0) + 1, Uo.length - 1) : 1;
+	J.l[e.key] = {
 		n,
-		due: e.line ? Ro(qo || Jo ? 1 : Po[n]) : Infinity
-	}, Lo();
+		due: e.line ? Ko(ns || rs ? 1 : Uo[n]) : Infinity,
+		...ts.length && !Ns() ? { x: ts[0] } : {}
+	}, Go();
 }
-var hs = (e) => {
-	let t = us(e.o);
+var Ts = (e) => {
+	let t = bs(e.o);
 	return t[t.findIndex((t) => t.key === e.key) + 1] ?? null;
-}, gs = () => `<button class="face" data-a="coach" aria-label="Choose your coach">${T.coach()}</button>`;
-function _s() {
-	if (!zo) return;
-	let e = fs(), t = ps(Io.last), n = Object.keys(Io.l).length > 0, r = e.length ? `${cs(e.length, "line")} ${e.length === 1 ? "is" : "are"} ready to go over again. A few minutes now will make ${e.length === 1 ? "it" : "them"} stick.` : n ? "Pick up where you left off, or try something new." : "Pick an opening and I'll show you why every move is played.", i = (e.length ? `<div class="now"><div><b>Today's Practice</b><small>${cs(e.length, "line")} from memory</small></div><button class="go" data-a="practice">Practice</button></div>` : "") + (t ? `<div class="now"><div><b>${ss(t.o.name)}</b><small>${Mo.find((e) => e.k === t.sec).name}${t.sec === "main" ? "" : `: ${ss(t.name)}`}</small></div><button class="${e.length ? "sec" : "go"}" data-a="resume">Continue</button></div>` : ""), a = (e) => {
-		let t = us(e), n = Math.round(t.filter(ds).length / t.length * 100), r = e.id === Uo;
-		return `<div class="op ${r ? "up" : ""}" data-op="${e.id}"><button class="on" data-o="${e.id}" aria-expanded="${r}"><i style="${Me(e.pic)}"></i><span><b>${ss(e.name)}</b><small>${ss(e.mv)}</small></span><span class="ring" style="--p:${n}%" aria-label="${n}% learned">${n}%</span></button>${r ? `<p class="big">${ss(e.big)}</p>` + Mo.map((t) => {
-			let n = ls(e, t.k), r = n.filter(ds).length;
-			return `<button class="sr" data-s="${t.k}">${vs(t.k)}<span><b>${t.name}</b><small>${t.sub(e)}</small></span><em class="${r === n.length ? "all" : ""}">${t.k === "main" ? r ? "Learned" : "" : `${r} of ${n.length}`}</em>${E.right}</button>`;
+}, Es = () => `<button class="face" data-a="coach" aria-label="Choose your coach">${Oe.coach()}</button>`;
+function Ds() {
+	if (!qo) return;
+	let e = Ss(), t = Cs(J.last), n = Object.keys(J.l).length > 0, r = (e) => e.sec === "main" ? `${vs(e.o.name)} main line` : `“${e.name}” in ${vs(e.o.name)}`, i = e.find((e) => J.l[e.key].x != null), a = qo.flatMap(bs).filter((e) => e.line && xs(e)).sort((e, t) => J.l[e.key].due - J.l[t.key].due), o = (e) => {
+		let t = Math.round((e - Ko()) / 864e5);
+		return t <= 1 ? "Tomorrow" : t < 7 ? new Date(e).toLocaleDateString("en-US", { weekday: "long" }) : `In ${t} days`;
+	}, s = t ? bs(t.o).filter((e) => !xs(e)).length : 0, c = i ? `Last time ${Hs(J.l[i.key].x + 1)}${i.line.m[J.l[i.key].x]} gave you trouble in ${vs(i.o.name)}. Let's see if it stuck.` : e.length ? `Today it's ${r(e[0])}${e.length > 1 ? ` and ${_s(e.length - 1, "other line")}` : ""}, from memory.` : a.length ? `${o(J.l[a[0].key].due)} I'll ask you about ${r(a[0])}. ${s ? `${((e) => e[0].toUpperCase() + e.slice(1))(vs(t.o.name))} still has ${_s(s, "lesson")} you haven't done.` : ""}` : n ? `You were looking at ${t ? vs(t.o.name) : "the ideas"}. The main line is next.` : "Tell me what you play and I'll show you why each move is there.", l = (e.length ? `<div class="now"><div><b>Today's Practice</b><small>${_s(e.length, "line")} from memory</small></div><button class="go" data-a="practice">Practice</button></div>` : "") + (t ? `<div class="now"><div><b>${gs(t.o.name)}</b><small>${Vo.find((e) => e.k === t.sec).name}${t.sec === "main" ? "" : `: ${gs(t.name)}`}</small></div><button class="${e.length ? "sec" : "go"}" data-a="resume">Continue</button></div>` : ""), u = (e) => {
+		let t = bs(e), n = Math.round(t.filter(xs).length / t.length * 100), r = e.id === Zo;
+		return `<div class="op ${r ? "up" : ""}" data-op="${e.id}"><button class="on" data-o="${e.id}" aria-expanded="${r}"><i style="${Ne(e.pic)}"></i><span><b>${gs(e.name)}</b><small>${gs(e.mv)}</small></span><span class="ring" style="--p:${n}%" aria-label="${n}% learned">${n}%</span></button>${r ? `<p class="big">${gs(e.big)}</p>` + Vo.map((t) => {
+			let n = ys(e, t.k), r = n.filter(xs).length;
+			return `<button class="sr" data-s="${t.k}">${Os(t.k)}<span><b>${t.name}</b><small>${t.sub(e)}</small></span><em class="${r === n.length ? "all" : ""}">${t.k === "main" ? r ? "Learned" : "" : `${r} of ${n.length}`}</em>${T.right}</button>`;
 		}).join("") : ""}</div>`;
-	}, o = No.map(([e, t]) => [e, t.map((e) => zo.find((t) => t.id === e)).filter((e) => e.side === Io.side)]).filter((e) => e[1].length);
-	os(".pane").innerHTML = `<div class="cr">${gs()}<div class="bub"><div class="bt">${r}</div></div></div>${i ? `<div class="card">${i}</div>` : ""}
-<div class="seg2" role="group" aria-label="Your color"><button data-side="w" aria-pressed="${Io.side === "w"}">Play as White</button><button data-side="b" aria-pressed="${Io.side === "b"}">Play as Black</button></div>
-${o.map(([e, t]) => `<h2 class="gh">${e}</h2><div class="card">${t.map(a).join("")}</div>`).join("")}
+	}, d = Ho.map(([e, t]) => [e, t.map((e) => qo.find((t) => t.id === e)).filter((e) => e.side === J.side)]).filter((e) => e[1].length);
+	hs(".pane").innerHTML = `<div class="cr">${Es()}<div class="bub"><div class="bt">${c}</div></div></div>${l ? `<div class="card">${l}</div>` : ""}
+<div class="seg2" role="group" aria-label="Your color"><button data-side="w" aria-pressed="${J.side === "w"}">Play as White</button><button data-side="b" aria-pressed="${J.side === "b"}">Play as Black</button></div>
+${d.map(([e, t]) => `<h2 class="gh">${e}</h2><div class="card">${t.map(u).join("")}</div>`).join("")}
 <p class="src">Explanations drawn from Wikipedia and Wikibooks' Chess Opening Theory. Every line was checked with Stockfish.</p>`;
 }
-var vs = (e) => e === "main" ? Ae("Book") : e === "tactic" ? Ae("Brilliant") : `<svg viewBox="0 0 24 24" ${e === "side" ? "style=\"color:#6fa3dc\"" : e === "ideas" ? "style=\"color:#e9c64d\"" : "style=\"color:#e0a24c\""}>${(e === "side" ? E.compass : e === "ideas" ? E.hint : E.target).replace(/^<svg/, "<svg x=\"0\" y=\"0\" width=\"24\" height=\"24\"")}</svg>`;
-function ys() {
-	bs();
+var Os = (e) => e === "main" ? je("Book") : e === "tactic" ? je("Brilliant") : `<svg viewBox="0 0 24 24" ${e === "side" ? "style=\"color:#6fa3dc\"" : e === "ideas" ? "style=\"color:#e9c64d\"" : "style=\"color:#e0a24c\""}>${(e === "side" ? T.compass : e === "ideas" ? T.hint : T.target).replace(/^<svg/, "<svg x=\"0\" y=\"0\" width=\"24\" height=\"24\"")}</svg>`;
+function ks() {
+	As();
 	let e = X?.o;
-	X = null, $o = null, e && (Uo = e.id, e.side !== Io.side && (Io.side = e.side, Wo = -1)), Is();
-	let t = os(".pane"), n = Y.querySelector(".op.up");
-	if (t.scrollTop = Math.max(0, Wo), n) {
+	X = null, cs = null, e && (Zo = e.id, e.side !== J.side && (J.side = e.side, Qo = -1)), Ks();
+	let t = hs(".pane"), n = Y.querySelector(".op.up");
+	if (t.scrollTop = Math.max(0, Qo), n) {
 		let e = n.getBoundingClientRect(), r = t.getBoundingClientRect();
 		(e.bottom > r.bottom || e.top < r.top) && (t.scrollTop += Math.min(e.top - r.top - 12, e.bottom - r.bottom + 24 > e.top - r.top ? e.top - r.top - 12 : e.bottom - r.bottom + 24));
 	}
 }
-var bs = () => {
-	clearTimeout(Qo), Qo = 0;
+var As = () => {
+	clearTimeout(ss), ss = 0;
 	try {
 		speechSynthesis.cancel();
 	} catch {}
 };
-function xs(e, t = !1) {
-	bs(), X || (Wo = os(".pane").scrollTop), X = e, t || (Io.last = e.key, Lo());
+function js(e, t = !1) {
+	As(), X || (Qo = hs(".pane").scrollTop), X = e, t || (J.last = e.key, Go());
 	let n = new w();
-	Go = [n.fen()], $ = [];
-	for (let t of e.idea ? e.idea.mv.split(" ") : e.line.m) $.push(n.move(t)), Go.push(n.fen());
-	qo = 0, Jo = !1, Yo = 0, Xo = "", Zo = null, rs = "", ns = !1;
+	$o = [n.fen()], $ = [];
+	for (let t of e.idea ? e.idea.mv.split(" ") : e.line.m) $.push(n.move(t)), $o.push(n.fen());
+	ns = 0, ts = [], rs = !1, is = 0, as = "", os = null, fs = "", ds = !1;
 	let r = e.line;
-	Ko = r ? r.ask ?? r.from ?? 0 : $.length, r ? r.ask == null ? t ? (Z = "ask", Q = Ko) : (Z = "learn", Q = Ko) : (Z = "ask", Q = Math.max(0, r.ask - 1)) : (Z = "learn", Q = $.length), Vo.flip(e.o.side === "b"), Is(), Z === "ask" && ws(r.ask == null ? 500 : 550);
+	es = r ? r.ask ?? r.from ?? 0 : $.length, r ? r.ask == null ? t ? (Z = "ask", Q = es) : (Z = "learn", Q = es) : (Z = "ask", Q = Math.max(0, r.ask - 1)) : (Z = "learn", Q = $.length), Yo.flip(e.o.side === "b"), Ks(), Z === "ask" && Ps(r.ask == null ? 500 : 550);
 }
-var Ss = (e = Q) => Go[e].split(" ")[1] === X.o.side, Cs = () => X?.line?.k === "avoid";
-function ws(e = 700) {
-	if (clearTimeout(Qo), Z === "ask") {
+var Ms = (e = Q) => $o[e].split(" ")[1] === X.o.side, Ns = () => X?.line?.k === "avoid";
+function Ps(e = 700) {
+	if (clearTimeout(ss), Z === "ask") {
 		if (Q >= $.length) {
-			Ts();
+			Fs();
 			return;
 		}
-		(!Ss() || Q < (X.line.ask ?? 0)) && (Qo = window.setTimeout(() => {
-			Qo = 0, !(!Y || Z !== "ask") && (Q++, Oe.move($[Q - 1]), Is(), ws());
+		(!Ms() || Q < (X.line.ask ?? 0)) && (ss = window.setTimeout(() => {
+			ss = 0, !(!Y || Z !== "ask") && (Q++, ke.move($[Q - 1]), Ks(), Ps());
 		}, e));
 	}
 }
-function Ts() {
-	Z = "done", ms(X), $o && (qo || Jo) && !as.has(X.key) && (as.add(X.key), qo && $o.push(X)), Oe.play("right"), Is();
+function Fs() {
+	Z = "done", ws(X), cs && (ns || rs) && !ms.has(X.key) && (ms.add(X.key), ns && cs.push(X)), ke.play("right"), Ks();
 }
-function Es(e, t, n) {
+var Is = () => {
+	ns++, ts.includes(Q) || ts.push(Q);
+};
+function Ls(e, t, n) {
 	if (!X) return;
 	let r;
 	try {
-		r = new w(Go[Q]).move({
+		r = new w($o[Q]).move({
 			from: e,
 			to: t,
 			promotion: n ?? "q"
@@ -5561,71 +5690,66 @@ function Es(e, t, n) {
 	}
 	let i = X.line, a = $[Q]?.san;
 	if (Z === "learn") {
-		r.san === a ? ks(1) : (Xo = "learn", Oe.play("wrong"), Is());
+		r.san === a ? Bs(1) : (as = "learn", ke.play("wrong"), Ks());
 		return;
 	}
 	if (Z === "ask") {
-		if (Cs()) {
+		if (Ns()) {
 			if (r.san === i.right.m) {
-				Os(r), ns = !0, Ts();
+				zs(r), ds = !0, Fs();
 				return;
 			}
-			if (qo++, r.san === a) {
-				Z = "trap", Q++, Xo = "", Oe.move(r, !0), Is();
+			if (Is(), r.san === a) {
+				Z = "trap", Q++, as = "", ke.move(r, !0), Ks();
 				return;
 			}
-		} else if (r.san === a) return Xo = "", Yo = 0, Q++, rs = i.n[Q - 1], Oe.move(r, !0), Is(), ws(rs.length > 60 ? 1e3 : 800), $.length, void 0;
-		else qo++;
-		Xo = r.san, Oe.play("wrong"), Is();
+		} else if (r.san === a) {
+			as = "", is = 0, Q++, fs = i.n[Q - 1], ke.move(r, !0), Ks(), Ps();
+			return;
+		} else Is();
+		as = r.san, ke.play("wrong"), Ks();
 	}
 }
-var Ds = null, Os = (e) => {
-	Ds = {
+var Rs = null, zs = (e) => {
+	Rs = {
 		fen: e.after,
 		m: e
-	}, Oe.move(e, !0);
+	}, ke.move(e, !0);
 };
-function ks(e) {
+function Bs(e) {
 	let t = Q + e;
-	t < 0 || t > $.length || (Q = t, Xo = "", e > 0 && Oe.move($[Q - 1], !Ss()), Is());
+	t < 0 || t > $.length || (Q = t, as = "", e > 0 && ke.move($[Q - 1], !Ms()), Ks());
 }
-function As() {
-	if ($o) {
-		ts++;
-		let e = $o[ts];
-		if (e) xs(e, !0);
+function Vs() {
+	if (cs) {
+		us++;
+		let e = cs[us];
+		if (e) js(e, !0);
 		else {
-			let e = es - as.size, t = es;
-			ys(), Ws(`Practice done. ${e} of ${t} without help.`);
+			let e = ls - ms.size, t = ls;
+			ks(), nc(`Practice done. ${e} of ${t} without help.`);
 		}
 		return;
 	}
-	let e = hs(X);
-	e ? xs(e) : ys();
+	let e = Ts(X);
+	e ? js(e) : ks();
 }
-var js = (e) => `${Math.ceil(e / 2)}${e % 2 ? "." : "..."} `, Ms = (e) => (e.piece === "p" || e.san.startsWith("O") ? "" : je(e.piece, e.color === "b")) + (e.piece === "p" || e.san.startsWith("O") ? e.san : e.san.slice(1)), Ns = {
-	p: "pawn",
-	n: "knight",
-	b: "bishop",
-	r: "rook",
-	q: "queen",
-	k: "king"
-}, Ps = () => Cs() ? new w(Go[Q]).move(X.line.right.m) : $[Q], Fs = (e) => e === "w" ? "White" : "Black";
-function Is() {
+var Hs = (e) => `${Math.ceil(e / 2)}${e % 2 ? "." : "..."}\u00a0`, Us = (e) => (e.piece === "p" || e.san.startsWith("O") ? "" : Me(e.piece, e.color === "b")) + (e.piece === "p" || e.san.startsWith("O") ? e.san : e.san.slice(1)), Ws = () => Ns() ? new w($o[Q]).move(X.line.right.m) : $[Q], Gs = (e) => e === "w" ? "White" : "Black";
+function Ks() {
 	if (!Y) return;
 	let e = !X;
-	Y.dataset.v = e ? "pick" : "learn", Y.classList.toggle("flip", !1), os(".hd").innerHTML = `<button data-a="back" aria-label="Back">${E.back}</button><h1><span>${e ? "Openings" : ss(X.o.name)}</span></h1><div>${e ? "" : `<button data-a="menu" aria-label="All lessons in this opening">${E.menu}</button>`}</div>`, e ? _s() : Ls();
+	Y.dataset.v = e ? "pick" : "learn", Y.classList.toggle("flip", !1), hs(".hd").innerHTML = `<button data-a="back" aria-label="Back">${T.back}</button><h1><span>${e ? "Openings" : gs(X.o.name)}</span></h1><div>${e ? "" : `<button data-a="menu" aria-label="All lessons in this opening">${T.menu}</button>`}</div>`, e ? Ds() : qs();
 }
-function Ls() {
-	let e = X, t = e.line, n = $o ? [] : ls(e.o, e.sec), r = Zo ?? Q, i = $.length, a = $o ? ts + 1 < $o.length || Z === "done" && !!qo && $o.length > ts + 1 : !!hs(e);
-	os(".segs").innerHTML = $o ? $o.map((e, t) => `<i class="${t < ts ? "d" : t === ts ? "n" : ""}"></i>`).join("") : e.sec === "main" ? $.map((e, t) => `<i class="${t < Q ? "d" : t === Q ? "n" : ""}"></i>`).join("") : n.map((t) => `<i class="${t.key === e.key ? "n" : ds(t) ? "d" : ""}"></i>`).join("");
-	let o = "", s = null, c = "", l = `${e.key}${Z}${r}${Yo}${Xo}${qo}`, u = "", d = "", f = "", p = "", m = !1, h = {
-		fen: Go[r],
+function qs() {
+	let e = X, t = e.line, n = cs ? [] : ys(e.o, e.sec), r = os ?? Q, i = $.length, a = cs ? us + 1 < cs.length || Z === "done" && !!ns && cs.length > us + 1 : !!Ts(e);
+	hs(".segs").innerHTML = cs ? cs.map((e, t) => `<i class="${t < us ? "d" : t === us ? "n" : ""}"></i>`).join("") : e.sec === "main" ? $.map((e, t) => `<i class="${t < Q ? "d" : t === Q ? "n" : ""}"></i>`).join("") : n.map((t) => `<i class="${t.key === e.key ? "n" : xs(t) ? "d" : ""}"></i>`).join("");
+	let o = "", s = null, c = "", l = `${e.key}${Z}${r}${is}${as}${ns}`, u = "", d = "", f = "", p = "", m = !1, h = {
+		fen: $o[r],
 		last: $[r - 1] ?? null
-	}, g = (e, t = !1) => e ? `<p class="${t ? "q" : ""}">${ss(e)}</p>` : "", _ = hs(e), v = (e) => Mo.find((t) => t.k === e).name, y = () => $o ? a ? "Next Line" : "Finish" : _ ? _.sec === e.sec ? "Next" : v(_.sec) : "Finish", b = (e) => js(e) + Ms($[e - 1]);
-	if (Zo != null) o = Zo ? b(Zo) : "The start", c = g(Zo ? t.n[Zo - 1] : e.o.big), d = "Back to the Move", p = "unpeek";
+	}, g = (e, t = !1) => e ? `<p class="${t ? "q" : ""}">${gs(e)}</p>` : "", _ = Ts(e), v = (e) => Vo.find((t) => t.k === e).name, y = () => cs ? a ? "Next Line" : "Finish" : _ ? _.sec === e.sec ? "Next" : v(_.sec) : "Finish", b = (e) => Hs(e) + Us($[e - 1]);
+	if (os != null) o = os ? b(os) : "The start", c = g(os ? t.n[os - 1] : e.o.big), d = "Back to the Move", p = "unpeek";
 	else if (e.idea) {
-		o = ss(e.name), c = g(e.idea.text), h = {
+		o = gs(e.name), c = g(e.idea.text), h = {
 			...h,
 			last: null,
 			arrows: e.idea.ar.map((e) => ({
@@ -5643,72 +5767,109 @@ function Ls() {
 		u = "Back", f = "prev", m = t <= 0, d = y(), p = "next";
 	} else if (Z === "learn") {
 		let n = Q >= i;
-		Xo ? (o = "Not in this line", c = g(`The move here is ${$[Q].san}. ${t.n[Q]}`), h.arrows = [Rs($[Q])]) : Q === Ko ? (o = e.sec === "main" ? "The big idea" : ss(e.name), c = e.sec === "main" ? g(e.o.big) + g("Tap Next and I will explain each move.") : g("The first moves are the same.") + g(`Now ${Fs(Go[Q].split(" ")[1])} goes another way. Tap Next to see it.`)) : (o = b(Q), c = g(t.n[Q - 1]) + (n ? g("That is the whole line. Now play it from memory.", !0) : "")), h.movable = Ss() && !n ? e.o.side : null, u = "Back", f = "less", m = Q === 0, d = n ? "Practice It" : "Next", p = n ? "drill" : "more";
+		as ? (o = "Not in this line", c = g(`The move here is ${$[Q].san}. ${t.n[Q]}`), h.arrows = [Xs($[Q])]) : Q === es ? (o = e.sec === "main" ? "The big idea" : gs(e.name), c = e.sec === "main" ? g(e.o.big) + g(`It takes ${Math.ceil(i / 2)} moves to set up.`) : g(Js())) : (o = b(Q), c = g(t.n[Q - 1]) + ""), h.movable = Ms() && !n ? e.o.side : null, u = "Back", f = "less", m = Q === 0, d = n ? "Practice It" : "Next", p = n ? "drill" : "more";
 	} else if (Z === "trap") {
 		let e = Q >= i;
-		o = b(Q), s = t.bad?.includes(Q - 1) ? "Mistake" : null, c = g(t.n[Q - 1]), u = "Back", f = "less", m = Q <= Ko + 1, d = e ? ns ? y() : "Try Again" : "Next", p = e ? ns ? "next" : "again" : "more";
+		o = b(Q), s = t.bad?.includes(Q - 1) ? "Mistake" : null, c = g(t.n[Q - 1]), u = "Back", f = "less", m = Q <= es + 1, d = e ? ds ? y() : "Try Again" : "Next", p = e ? ds ? "next" : "again" : "more";
 	} else if (Z === "done") {
-		if (Cs()) o = Ms(Ds.m), s = "Right", c = g(t.right.n), h = {
-			fen: Ds.fen,
-			last: Ds.m,
+		if (Ns()) o = Us(Rs.m), s = "Right", c = g(t.right.n), h = {
+			fen: Rs.fen,
+			last: Rs.m,
 			mark: "Right"
 		}, u = "See the Trap", f = "trap";
 		else {
-			let n = t.ask != null;
-			o = qo ? "Good, you got there" : Jo ? "Done with a hint" : n ? "Well played" : "Remembered", s = "Right";
-			let r = Io.l[e.key], a = Math.round((r.due - Ro()) / 864e5);
-			c = g(t.n[i - 1]) + g(qo || Jo ? "It will come back tomorrow." : `It will come back ${a === 1 ? "tomorrow" : `in ${a} days`}.`), u = "Again", f = "again";
+			let n = $.map((e, t) => t).filter((e) => e >= es && Ms(e)), r = n.filter((e) => !ts.includes(e)).length, a = n.length < 2, l = ts[0];
+			o = ts.length ? a ? `${$[n[0]].san} is the one` : `${r} of ${n.length} without help` : a ? `${$[n[0]].san}, first try` : `All ${n.length} moves, no help`, s = ts.length ? "Book" : "Right";
+			let d = e.o.ideas.filter((e) => !/script/i.test(e.name)), p = d[Math.max(0, e.o.lines.indexOf(t)) % d.length];
+			c = l == null ? t.ask == null ? g(`From here: ${p.text}`) : g(t.n[i - 1]) : ts.slice(0, 2).map((e) => g(`${a ? "" : `${Hs(e + 1)}${$[e].san}: `}${t.n[e]}`)).join(""), u = "Again", f = "again";
 		}
 		d = y(), p = "next";
 	} else {
-		let n = !Ss() || Q < (t.ask ?? 0), r = Q ? $[Q - 1] : null, i = Q === Ko && !rs, a = n ? null : Ps();
-		if (n && rs) o = b(Q), s = "Right", c = g(rs);
-		else if (n) o = ss(e.name), c = g(Q ? t.n[Q - 1] : "Watch the first move.");
+		let n = !Ms() || Q < (t.ask ?? 0), r = Q ? $[Q - 1] : null, i = Q === es && !fs, a = n ? null : Ws();
+		if (n && fs) o = b(Q), s = "Right", c = g(fs);
+		else if (n) o = gs(e.name), c = g(Q ? t.n[Q - 1] : "Watch the first move.");
 		else {
-			let n = i && t.q ? t.q : "What do you play?";
-			Xo ? (o = "Not that one", s = "Wrong", c = g(Cs() ? "There is something safer." : "It may be playable, but there is a better idea here.")) : i ? (o = r ? b(Q) : ss(e.name), c = r ? g(t.n[Q - 1]) : "") : (o = b(Q), c = g(t.n[Q - 1])), c += g(Yo ? Yo > 1 ? `Play ${a.san}.` : `Look at your ${Ns[a.piece]} on ${a.from}.` : n, !0), Yo && (h.tints = [{
+			let n = i && t.q ? t.q : r ? i ? `What do you play against ${r.san}?` : "" : `How does ${vs(e.o.name)} start?`;
+			as ? (o = `Not ${gs(as)}`, s = "Wrong", c = g(Ys(a))) : i ? (o = r ? b(Q) : gs(e.name), c = r ? g(t.n[Q - 1]) : "") : (o = b(Q), c = g(t.n[Q - 1])), c += g(is ? is > 1 ? `Play ${a.san}.` : `Look at your ${k[a.piece]} on ${a.from}.` : n, !0), is && (h.tints = [{
 				sq: a.from,
 				color: "#e9c64d"
-			}]), Yo > 1 && (h.arrows = [Rs(a)]);
+			}]), is > 1 && (h.arrows = [Xs(a)]);
 		}
-		h.movable = n ? null : e.o.side, u = Yo ? "Show Me" : "Hint", f = Yo ? "show" : "hint", m = n, d = "", Yo > 1 && (u = "");
+		h.movable = n && Ms() ? null : e.o.side, u = is ? "Show Me" : "Hint", f = is ? "show" : "hint", m = n, d = "", is > 1 && (u = "");
 	}
-	Vo.set(h), Hs(o, s, c, l);
-	let x = os(".two");
-	x.className = `two ${u && d ? "" : "one"}`, x.innerHTML = (u ? `<button class="sec" data-a="${f}" ${m ? "disabled" : ""}>${u}</button>` : "") + (d ? `<button class="go" data-a="${p}">${d}</button>` : "") + (!u && !d ? "<button class=\"sec\" disabled>Your Move</button>" : ""), zs(r);
+	Yo.set(h), ec(o, s, c, l);
+	let x = hs(".two");
+	x.className = `two ${u && d ? "" : "one"}`, x.innerHTML = (u ? `<button class="sec" data-a="${f}" ${m ? "disabled" : ""}>${u}</button>` : "") + (d ? `<button class="go" data-a="${p}">${d}</button>` : "") + (!u && !d ? "<button class=\"sec\" disabled>Your Move</button>" : ""), Zs(r);
 }
-var Rs = (e) => ({
+function Js() {
+	let e = X.line, t = X.o.lines.find((e) => e.k === "main"), n = Gs($o[es].split(" ")[1]), r = e.m.slice(0, es).every((e, n) => e === t.m[n]);
+	return `${es ? `Everything is the same up to ${Hs(es)}${$[es - 1].san}. ` : ""}Then ${n} plays ${$[es].san}${r && t.m[es] ? ` instead of ${t.m[es]}` : ""}.`;
+}
+function Ys(e) {
+	let t;
+	try {
+		t = new w($o[Q]).move(as);
+	} catch {
+		return "";
+	}
+	let n = Q ? $[Q - 1] : void 0, r = Ut(t, n)[0], i = Ut(e, n)[0];
+	if (Ns()) return `It would ${r.to}, but look again at what ${n ? `${n.san} ` : "the last move "}is aiming at.`;
+	let a = Ue(t.after, t.to) >= 1 ? `On ${t.to} the ${k[t.piece]} can simply be taken.` : r.ing[0].map((e) => typeof e == "string" ? e : e.t).join("");
+	if (r.to === i.to) return `Right idea, but this line does it with ${e.piece === t.piece ? `a different ${k[e.piece]} move` : `the ${k[e.piece]}`}.`;
+	let o = k[e.piece], s = i.to.replace(/^\S+ (the )?/, ""), c = e.captured ? k[e.captured] : "";
+	return `${a} ${{
+		mate: "There is a checkmate on the board.",
+		fork: "One move hits two things at once.",
+		pin: `The ${s} can be pinned.`,
+		discover: "One of your pieces is standing in front of an attack.",
+		wins: `Is every ${c} on the other side protected?`,
+		recapture: `There is still a ${c} to take back on ${e.to}.`,
+		trade: `The ${c} on ${e.to} can be traded off first.`,
+		sac: "Think about giving something up.",
+		promote: "A pawn is nearly there.",
+		check: "A check comes first.",
+		attack: `The ${s} is a target.`,
+		escape: `Your ${o} on ${e.from} can't stay where it is.`,
+		defend: `Your ${s}${i.hint.arrows[0] ? ` on ${i.hint.arrows[0].to}` : ""} needs cover first.`,
+		castle: "Your king is still in the middle.",
+		develop: `The ${o} on ${e.from} hasn't moved yet.`,
+		fianchetto: "A bishop is ready for the long diagonal.",
+		center: "A pawn belongs in the center first.",
+		openb: "One of your bishops has no way out yet."
+	}[i.kind] ?? `The move here is with ${e.piece === "p" ? `the ${e.from[0]}-pawn` : `the ${o}`}.`}`;
+}
+var Xs = (e) => ({
 	from: e.from,
 	to: e.to,
 	tone: "green"
 });
-function zs(e) {
-	let t = Z === "ask" || Z === "done" && Cs() || Z === "trap" ? Q : $.length, n = !!X.line, r = "";
+function Zs(e) {
+	let t = Z === "ask" || Z === "done" && Ns() || Z === "trap" ? Q : $.length, n = !!X.line, r = "";
 	for (let i = 1; i <= t; i++) i % 2 && (r += `<span>${(i + 1) / 2}.</span>`), r += n ? `<button data-p="${i}" class="${i === e ? "cur" : ""}">${$[i - 1].san}</button>` : `<b class="${i === e ? "cur" : ""}">${$[i - 1].san}</b>`;
-	let i = os(".mvs");
+	let i = hs(".mvs");
 	i.innerHTML = r || "<span>The moves show up here.</span>";
 	let a = i.querySelector(".cur");
 	i.scrollLeft = a ? a.offsetLeft - i.clientWidth / 2 + a.offsetWidth / 2 : Z === "ask" ? i.scrollWidth : 0;
 }
-function Bs(e) {
+function Qs(e) {
 	if (Z === "learn" || Z === "trap") {
-		Q = e, Xo = "", Is();
+		Q = e, as = "", Ks();
 		return;
 	}
-	Qo || (Zo = e === Q && Z === "ask" ? null : e, Is());
+	ss || (os = e === Q && Z === "ask" ? null : e, Ks());
 }
-var Vs = () => {
+var $s = () => {
 	try {
-		return JSON.parse(Wr("brilliancy.review") ?? "{}");
+		return JSON.parse(Jr("brilliancy.review") ?? "{}");
 	} catch {
 		return {};
 	}
 };
-function Hs(e, t, n, r) {
-	let i = os(".coach"), a = Vs(), o = a.face !== !1;
-	i.classList.toggle("noface", !o), i.innerHTML = `${o ? gs() : ""}<div class="bub"><div class="bh">${t ? Ae(t) : ""}<span>${e}</span></div><div class="bt">${n}</div></div>`;
-	let s = os(".coach .bub");
-	if (is !== r && (s.classList.add("pop"), is = r, a.voice && Us(s)), matchMedia("(min-width:900px)").matches) return;
+function ec(e, t, n, r) {
+	let i = hs(".coach"), a = $s(), o = a.face !== !1;
+	i.classList.toggle("noface", !o), i.innerHTML = `${o ? Es() : ""}<div class="bub"><div class="bh">${t ? je(t) : ""}<span>${e}</span></div><div class="bt">${n}</div></div>`;
+	let s = hs(".coach .bub");
+	if (ps !== r && (s.classList.add("pop"), ps = r, a.voice && tc(s)), matchMedia("(min-width:900px)").matches) return;
 	let c = i.getBoundingClientRect().height - 24;
 	for (let e of [
 		"t1",
@@ -5721,117 +5882,119 @@ function Hs(e, t, n, r) {
 	}
 	s.style.maxHeight = `${Math.max(56, c)}px`;
 }
-function Us(e) {
+function tc(e) {
 	try {
 		speechSynthesis.cancel();
 		let t = new SpeechSynthesisUtterance(e.querySelector(".bt").textContent);
 		t.rate = 1.05, t.lang = "en-US", speechSynthesis.speak(t);
 	} catch {}
 }
-function Ws(e) {
+function nc(e) {
 	Y.querySelector(".toast")?.remove();
 	let t = document.createElement("div");
 	t.className = "toast", t.setAttribute("role", "status"), t.style.bottom = "calc(env(safe-area-inset-bottom) + 24px)", t.textContent = e, Y.append(t), setTimeout(() => t.remove(), 3200);
 }
-function Gs() {
+function rc() {
 	let e = X.o, t = document.createElement("div");
-	t.className = "shade", t.innerHTML = `<div class="sheet" role="dialog" aria-label="${ss(e.name)}"><h2 class="big">${ss(e.name)}<button data-a="x" aria-label="Close">${E.close}</button></h2>${Mo.map((t) => `<div class="sh">${t.name}</div>${ls(e, t.k).map((e) => `<button class="it ${e.key === X.key ? "at" : ""}" data-i="${ss(e.key)}">${ss(e.name)}${ds(e) ? Ae("Right") : ""}</button>`).join("")}`).join("")}</div>`, Y.append(t);
+	t.className = "shade", t.innerHTML = `<div class="sheet" role="dialog" aria-label="${gs(e.name)}"><h2 class="big">${gs(e.name)}<button data-a="x" aria-label="Close">${T.close}</button></h2>${Vo.map((t) => `<div class="sh">${t.name}</div>${ys(e, t.k).map((e) => `<button class="it ${e.key === X.key ? "at" : ""}" data-i="${gs(e.key)}">${gs(e.name)}${xs(e) ? je("Right") : ""}</button>`).join("")}`).join("")}</div>`, Y.append(t);
 	let n = t.querySelector(".at");
 	n && (t.firstElementChild.scrollTop = n.offsetTop - 180);
 }
-var Ks = () => Y.querySelector(".shade")?.remove(), qs = {
-	back: () => X ? ys() : $s(),
-	coach: () => T.open("coach"),
-	menu: Gs,
-	x: Ks,
+var ic = () => Y.querySelector(".shade")?.remove(), ac = {
+	back: () => X ? ks() : dc(),
+	coach: () => Oe.open("coach"),
+	menu: rc,
+	x: ic,
 	practice: () => {
-		let e = fs().slice(0, 12);
-		e.length && ($o = e, es = e.length, ts = 0, as.clear(), xs(e[0], !0));
+		let e = Ss().slice(0, 12);
+		e.length && (cs = e, ls = e.length, us = 0, ms.clear(), js(e[0], !0));
 	},
 	resume: () => {
-		let e = ps(Io.last);
-		e && (Uo = e.o.id, xs(e));
+		let e = Cs(J.last);
+		e && (Zo = e.o.id, js(e));
 	},
-	more: () => ks(1),
-	less: () => ks(-1),
+	more: () => Bs(1),
+	less: () => Bs(-1),
 	next: () => {
-		X.idea && ms(X), As();
+		X.idea && ws(X), Vs();
 	},
 	prev: () => {
-		let e = ls(X.o, X.sec), t = e.findIndex((e) => e.key === X.key);
-		t > 0 && xs(e[t - 1]);
+		let e = ys(X.o, X.sec), t = e.findIndex((e) => e.key === X.key);
+		t > 0 && js(e[t - 1]);
 	},
 	drill: () => {
-		Z = "ask", Q = Ko, qo = 0, Jo = !1, Yo = 0, Xo = "", rs = "", Is(), ws(500);
+		Z = "ask", Q = es, ns = 0, ts = [], rs = !1, is = 0, as = "", fs = "", Ks(), Ps(500);
 	},
 	again: () => {
-		X.line.ask == null ? qs.drill() : xs(X, !!$o);
+		X.line.ask == null ? ac.drill() : js(X, !!cs);
 	},
 	hint: () => {
-		Yo = 1, Xo = "", Jo = !0, Is();
+		is = 1, as = "", rs = !0, ts.includes(Q) || ts.push(Q), Ks();
 	},
 	show: () => {
-		Yo = 2, Xo = "", qo++, Is();
+		is = 2, as = "", Is(), Ks();
 	},
 	trap: () => {
-		Z = "trap", Q = Ko + 1, Oe.move($[Q - 1]), Is();
+		Z = "trap", Q = es + 1, ke.move($[Q - 1]), Ks();
 	},
 	unpeek: () => {
-		Zo = null, Is();
+		os = null, Ks();
 	}
 };
-function Js(e) {
+function oc(e) {
 	let t = e.target;
 	if (t.classList.contains("shade")) {
-		Ks();
+		ic();
 		return;
 	}
 	let n = t.closest("button");
-	if (!n || !zo && n.dataset.a !== "back") return;
+	if (!n || !qo && n.dataset.a !== "back") return;
 	let r = n.dataset;
-	if (!n.closest(".bd")) if (r.a) qs[r.a]?.();
-	else if (r.side) Io.side = r.side, Uo = "", Lo(), Is();
+	if (!n.closest(".bd")) if (r.a) ac[r.a]?.();
+	else if (r.side) J.side = r.side, Zo = "", Go(), Ks();
 	else if (r.o) {
 		let e = n.getBoundingClientRect().top;
-		Uo = Uo === r.o ? "" : r.o, _s();
-		let t = Y.querySelector(`[data-o="${r.o}"]`), i = os(".pane");
+		Zo = Zo === r.o ? "" : r.o, Ds();
+		let t = Y.querySelector(`[data-o="${r.o}"]`), i = hs(".pane");
 		i.scrollTop += t.getBoundingClientRect().top - e;
 		let a = t.parentElement.getBoundingClientRect(), o = i.getBoundingClientRect();
-		Uo && a.bottom > o.bottom && i.scrollBy({
+		Zo && a.bottom > o.bottom && i.scrollBy({
 			top: Math.min(a.bottom - o.bottom + 40, a.top - o.top - 12),
 			behavior: "smooth"
 		});
 	} else if (r.s && !X) {
-		let e = ls(zo.find((e) => e.id === Uo), r.s);
-		xs(e.find((e) => !ds(e)) ?? e[0]);
+		let e = ys(qo.find((e) => e.id === Zo), r.s);
+		js(e.find((e) => !xs(e)) ?? e[0]);
 	} else if (r.i) {
-		let e = ps(r.i);
-		Ks(), e && ($o = null, xs(e));
-	} else r.p && Bs(+r.p);
+		let e = Cs(r.i);
+		ic(), e && (cs = null, js(e));
+	} else r.p && Qs(+r.p);
 }
-function Ys(e) {
-	!Y || T.isOpen() || (e.key === "Escape" ? (e.stopPropagation(), Y.querySelector(".shade") ? Ks() : qs.back()) : X && (Z === "learn" || Z === "trap") && !X.idea && /^Arrow(Left|Right)$/.test(e.key) && (e.preventDefault(), ks(e.key === "ArrowRight" ? 1 : -1)));
+function sc(e) {
+	!Y || Oe.isOpen() || (e.key === "Escape" ? (e.stopPropagation(), Y.querySelector(".shade") ? ic() : ac.back()) : X && (Z === "learn" || Z === "trap") && !X.idea && /^Arrow(Left|Right)$/.test(e.key) && (e.preventDefault(), Bs(e.key === "ArrowRight" ? 1 : -1)));
 }
-var Xs = () => {
-	Y && (Vo.redraw(), Is());
+var cc = () => {
+	Y && (Yo.redraw(), Ks());
 };
-async function Zs(e = {}) {
+async function lc(e = {}) {
 	if (Y) return;
-	if (!zo) {
+	if (!qo) {
 		let e = await fetch("review/lessons.json");
 		if (!e.ok) throw Error("lessons");
-		zo = await e.json();
+		qo = await e.json();
 	}
-	Ho = e.onClose, X = null, $o = null, Uo = "", Wo = 0, is = "", Y = document.createElement("div"), Y.className = "gr tr", Y.setAttribute("role", "dialog"), Y.setAttribute("aria-label", "Openings"), Y.innerHTML = "<header class=\"hd\"></header><div class=\"segs\" aria-hidden=\"true\"></div><div class=\"coach\" aria-live=\"polite\"></div><div class=\"bdw\"><div class=\"bd\"></div></div><div class=\"mvs\"></div><div class=\"two\"></div><div class=\"pane\"></div>", Bo = document.createElement("div"), Bo.id = "trainer";
-	let t = Bo.attachShadow({ mode: "open" }), n = document.createElement("style");
-	n.textContent = De + jo, t.append(n, Y), document.body.append(Bo), Vo = new Be(os(".bd")), Vo.onMove = Es, Vo.dots = e.dots ?? !0, Vo.coords = e.coords ?? !0, Y.addEventListener("click", Js), addEventListener("keydown", Ys, !0), addEventListener("look", Xs), addEventListener("resize", Xs), document.documentElement.dataset.rv = "train", Is(), Y.tabIndex = -1, Y.focus({ preventScroll: !0 });
+	Xo = e.onClose, X = null, cs = null, Zo = "", Qo = 0, ps = "", Y = document.createElement("div"), Y.className = "gr tr", Y.setAttribute("role", "dialog"), Y.setAttribute("aria-label", "Openings"), Y.innerHTML = "<header class=\"hd\"></header><div class=\"segs\" aria-hidden=\"true\"></div><div class=\"coach\" aria-live=\"polite\"></div><div class=\"bdw\"><div class=\"bd\"></div></div><div class=\"mvs\"></div><div class=\"two\"></div><div class=\"pane\"></div>", Jo = document.createElement("div"), Jo.id = "trainer";
+	let t = Jo.attachShadow({ mode: "open" }), n = document.createElement("style");
+	n.textContent = De + Bo, t.append(n, Y), document.body.append(Jo), Yo = new Ve(hs(".bd")), Yo.onMove = Ls, Yo.onEarly = () => {
+		ss && Ps(0);
+	}, Yo.dots = e.dots ?? !0, Yo.coords = e.coords ?? !0, Y.addEventListener("click", oc), addEventListener("keydown", sc, !0), addEventListener("look", cc), addEventListener("resize", cc), document.documentElement.dataset.rv = "train", Ks(), Y.tabIndex = -1, Y.focus({ preventScroll: !0 });
 }
-function Qs() {
+function uc() {
 	if (!Y) return;
-	bs();
-	let e = Y, t = Bo;
-	Y = null, X = null, delete document.documentElement.dataset.rv, removeEventListener("keydown", Ys, !0), removeEventListener("look", Xs), removeEventListener("resize", Xs), e.classList.add("bye"), setTimeout(() => t.remove(), 240), Ho?.();
+	As();
+	let e = Y, t = Jo;
+	Y = null, X = null, delete document.documentElement.dataset.rv, removeEventListener("keydown", sc, !0), removeEventListener("look", cc), removeEventListener("resize", cc), e.classList.add("bye"), setTimeout(() => t.remove(), 240), Xo?.();
 }
-var $s = Qs;
+var dc = uc;
 //#endregion
-export { Do as close, Qs as closeTrainer, Oo as isOpen, wo as open, Zs as openTrainer, Ao as recentGames };
+export { Io as close, uc as closeTrainer, Lo as isOpen, No as open, lc as openTrainer, zo as recentGames };

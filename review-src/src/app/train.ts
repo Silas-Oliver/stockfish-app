@@ -5,6 +5,8 @@ import css from './review.css?inline'
 import own from './train.css?inline'
 import { Board, type Arrow, type Tone, type View } from './board'
 import { IC, Look, Sounds, fig, mark, pieceImg, type Mark } from './art'
+import { NAME, facts } from './coach'
+import { seeGain } from '../lib/analysis/see'
 import { readStorage, writeStorage } from '../lib/storage'
 
 type Kind = 'main' | 'side' | 'off' | 'tactic' | 'set' | 'avoid'
@@ -13,7 +15,7 @@ interface Line { k: Kind; name: string; m: string[]; n: string[]; ask?: number; 
 interface Idea { name: string; mv: string; ar: string[]; text: string }
 interface Opening { id: string; side: 'w' | 'b'; name: string; pic: string; mv: string; big: string; ideas: Idea[]; lines: Line[] }
 interface Item { key: string; o: Opening; sec: Sec; name: string; line?: Line; idea?: Idea }
-interface Mem { n: number; due: number } // n: how many times in a row it was remembered
+interface Mem { n: number; due: number; x?: number } // n: how many times in a row it was remembered, x: the move that was missed last time
 interface Save { l: Record<string, Mem>; side: 'w' | 'b'; last?: string }
 type Phase = 'learn' | 'ask' | 'done' | 'trap'
 
@@ -39,11 +41,12 @@ const today = (add = 0) => { const d = new Date(); return new Date(d.getFullYear
 
 let data: Opening[] | null = null, root: HTMLElement | null = null, holder: HTMLElement, bd: Board, onClose: (() => void) | undefined
 let openId = '', top = 0, it: Item | null = null, phase: Phase = 'learn', ply = 0, fens: string[] = [], mvs: Move[] = [], start = 0
-let misses = 0, helped = false, hint = 0, wrong = '', peek: number | null = null, reply = 0, queue: Item[] | null = null, qn = 0, qi = 0, solved = false, shown = '', seen = ''
+let slips: number[] = [], misses = 0, helped = false, hint = 0, wrong = '', peek: number | null = null, reply = 0, queue: Item[] | null = null, qn = 0, qi = 0, solved = false, shown = '', seen = ''
 const shaky = new Set<string>() // lines that needed help in this practice
 const $ = <T extends HTMLElement>(s: string) => root!.querySelector<T>(s)!
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`
+const the = (n: string) => (n.startsWith('Alekhine') ? n : `the ${n}`)
 
 // ---------- lessons and progress ----------
 const itemsOf = (o: Opening, s: Sec): Item[] => {
@@ -56,7 +59,7 @@ const due = () => data!.flatMap(allOf).filter(i => i.line && did(i) && save.l[i.
 const find = (key?: string) => key ? data!.flatMap(allOf).find(i => i.key === key) ?? null : null
 function remember(i: Item) {
   const was = save.l[i.key], n = !i.line ? 1 : misses ? 0 : helped ? was?.n ?? 0 : Math.min((was?.n ?? 0) + 1, WAIT.length - 1)
-  save.l[i.key] = { n, due: i.line ? today(misses || helped ? 1 : WAIT[n]) : Infinity }; keep()
+  save.l[i.key] = { n, due: i.line ? today(misses || helped ? 1 : WAIT[n]) : Infinity, ...(slips.length && !isAvoid() ? { x: slips[0] } : {}) }; keep()
 }
 const following = (i: Item): Item | null => { const a = allOf(i.o); return a[a.findIndex(x => x.key === i.key) + 1] ?? null }
 
@@ -65,7 +68,11 @@ const face = () => `<button class="face" data-a="coach" aria-label="Choose your 
 function pick() {
   if (!data) return
   const d = due(), last = find(save.last), any = Object.keys(save.l).length > 0
-  const say = d.length ? `${plural(d.length, 'line')} ${d.length === 1 ? 'is' : 'are'} ready to go over again. A few minutes now will make ${d.length === 1 ? 'it' : 'them'} stick.` : any ? 'Pick up where you left off, or try something new.' : "Pick an opening and I'll show you why every move is played."
+  const label = (i: Item) => i.sec === 'main' ? `${the(i.o.name)} main line` : `“${i.name}” in ${the(i.o.name)}`
+  const slip = d.find(i => save.l[i.key].x != null), later = data.flatMap(allOf).filter(i => i.line && did(i)).sort((a, b) => save.l[a.key].due - save.l[b.key].due)
+  const day = (t: number) => { const n = Math.round((t - today()) / 864e5); return n <= 1 ? 'Tomorrow' : n < 7 ? new Date(t).toLocaleDateString('en-US', { weekday: 'long' }) : `In ${n} days` }
+  const left = last ? allOf(last.o).filter(i => !did(i)).length : 0
+  const say = slip ? `Last time ${num(save.l[slip.key].x! + 1)}${slip.line!.m[save.l[slip.key].x!]} gave you trouble in ${the(slip.o.name)}. Let's see if it stuck.` : d.length ? `Today it's ${label(d[0])}${d.length > 1 ? ` and ${plural(d.length - 1, 'other line')}` : ''}, from memory.` : later.length ? `${day(save.l[later[0].key].due)} I'll ask you about ${label(later[0])}. ${left ? `${(n => n[0].toUpperCase() + n.slice(1))(the(last!.o.name))} still has ${plural(left, 'lesson')} you haven't done.` : ''}` : any ? `You were looking at ${last ? the(last.o.name) : 'the ideas'}. The main line is next.` : "Tell me what you play and I'll show you why each move is there."
   const now = (d.length ? `<div class="now"><div><b>Today's Practice</b><small>${plural(d.length, 'line')} from memory</small></div><button class="go" data-a="practice">Practice</button></div>` : '') +
     (last ? `<div class="now"><div><b>${esc(last.o.name)}</b><small>${SECS.find(s => s.k === last.sec)!.name}${last.sec === 'main' ? '' : `: ${esc(last.name)}`}</small></div><button class="${d.length ? 'sec' : 'go'}" data-a="resume">Continue</button></div>` : '')
   const row = (o: Opening) => {
@@ -95,7 +102,7 @@ function load(i: Item, practice = false) {
   it = i; if (!practice) { save.last = i.key; keep() }
   const c = new Chess(); fens = [c.fen()]; mvs = []
   for (const s of i.idea ? i.idea.mv.split(' ') : i.line!.m) { mvs.push(c.move(s)); fens.push(c.fen()) }
-  misses = 0; helped = false; hint = 0; wrong = ''; peek = null; shown = ''; solved = false
+  misses = 0; slips = []; helped = false; hint = 0; wrong = ''; peek = null; shown = ''; solved = false
   const l = i.line; start = l ? l.ask ?? l.from ?? 0 : mvs.length
   if (!l) { phase = 'learn'; ply = mvs.length } else if (l.ask != null) { phase = 'ask'; ply = Math.max(0, l.ask - 1) } else if (practice) { phase = 'ask'; ply = start } else { phase = 'learn'; ply = start }
   bd.flip(i.o.side === 'b'); render(); if (phase === 'ask') turn(l!.ask != null ? 550 : 500)
@@ -109,6 +116,7 @@ function turn(ms = 700) {
   if (!mine() || ply < (it!.line!.ask ?? 0)) reply = window.setTimeout(() => { reply = 0; if (!root || phase !== 'ask') return; ply++; Sounds.move(mvs[ply - 1]); render(); turn() }, ms)
 }
 function finish() { phase = 'done'; remember(it!); if (queue && (misses || helped) && !shaky.has(it!.key)) { shaky.add(it!.key); if (misses) queue.push(it!) } Sounds.play('right'); render() }
+const miss = () => { misses++; if (!slips.includes(ply)) slips.push(ply) }
 function played(a: string, b: string, promo?: string) {
   if (!it) return; let m: Move; try { m = new Chess(fens[ply]).move({ from: a, to: b, promotion: promo ?? 'q' }) } catch { return }
   const l = it.line!, want = mvs[ply]?.san
@@ -116,8 +124,8 @@ function played(a: string, b: string, promo?: string) {
   if (phase !== 'ask') return
   if (isAvoid()) {
     if (m.san === l.right!.m) { ran(m); solved = true; finish(); return }
-    misses++; if (m.san === want) { phase = 'trap'; ply++; wrong = ''; Sounds.move(m, true); render(); return }
-  } else if (m.san === want) { wrong = ''; hint = 0; ply++; shown = l.n[ply - 1]; Sounds.move(m, true); render(); turn(shown.length > 60 ? 1000 : 800); if (ply >= mvs.length) return; return } else misses++
+    miss(); if (m.san === want) { phase = 'trap'; ply++; wrong = ''; Sounds.move(m, true); render(); return }
+  } else if (m.san === want) { wrong = ''; hint = 0; ply++; shown = l.n[ply - 1]; Sounds.move(m, true); render(); turn(); return } else miss()
   wrong = m.san; Sounds.play('wrong'); render()
 }
 // The right answer to a trap isn't part of the trap's own moves, so it is shown as its own position.
@@ -130,9 +138,8 @@ function next() {
   if (queue) { qi++; const n = queue[qi]; if (n) load(n, true); else { const t = qn - shaky.size, of = qn; toPick(); toast(`Practice done. ${t} of ${of} without help.`) } return }
   const n = following(it!); if (n) load(n); else toPick()
 }
-const num = (p: number) => `${Math.ceil(p / 2)}${p % 2 ? '.' : '...'} `
+const num = (p: number) => `${Math.ceil(p / 2)}${p % 2 ? '.' : '...'}\u00a0`
 const san = (m: Move) => (m.piece === 'p' ? '' : m.san.startsWith('O') ? '' : fig(m.piece, m.color === 'b')) + (m.piece === 'p' || m.san.startsWith('O') ? m.san : m.san.slice(1))
-const NAMES: Record<string, string> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }
 const target = () => isAvoid() ? new Chess(fens[ply]).move(it!.line!.right!.m) : mvs[ply]
 const who = (c: string) => c === 'w' ? 'White' : 'Black'
 
@@ -155,8 +162,8 @@ function lesson() {
   } else if (phase === 'learn') {
     const end = ply >= len
     if (wrong) { head = 'Not in this line'; body = p(`The move here is ${mvs[ply].san}. ${l!.n[ply]}`); v.arrows = [arrow(mvs[ply])] }
-    else if (ply === start) { head = i.sec === 'main' ? 'The big idea' : esc(i.name); body = i.sec === 'main' ? p(i.o.big) + p('Tap Next and I will explain each move.') : p('The first moves are the same.') + p(`Now ${who(fens[ply].split(' ')[1])} goes another way. Tap Next to see it.`) }
-    else { head = mv(ply); body = p(l!.n[ply - 1]) + (end ? p('That is the whole line. Now play it from memory.', true) : '') }
+    else if (ply === start) { head = i.sec === 'main' ? 'The big idea' : esc(i.name); body = i.sec === 'main' ? p(i.o.big) + p(`It takes ${Math.ceil(len / 2)} moves to set up.`) : p(branch()) }
+    else { head = mv(ply); body = p(l!.n[ply - 1]) + '' }
     v.movable = mine() && !end ? i.o.side : null
     left = 'Back'; la = 'less'; off = ply === 0; right = end ? 'Practice It' : 'Next'; ra = end ? 'drill' : 'more'
   } else if (phase === 'trap') {
@@ -164,8 +171,10 @@ function lesson() {
   } else if (phase === 'done') {
     if (isAvoid()) { head = san(after!.m); mk = 'Right'; body = p(l!.right!.n); v = { fen: after!.fen, last: after!.m, mark: 'Right' }; left = 'See the Trap'; la = 'trap' }
     else {
-      const pz = l!.ask != null; head = misses ? 'Good, you got there' : helped ? 'Done with a hint' : pz ? 'Well played' : 'Remembered'; mk = 'Right'
-      const d = save.l[i.key], days = Math.round((d.due - today()) / 864e5); body = p(l!.n[len - 1]) + p(misses || helped ? 'It will come back tomorrow.' : `It will come back ${days === 1 ? 'tomorrow' : `in ${days} days`}.`)
+      const mineAll = mvs.map((_, k) => k).filter(k => k >= start && mine(k)), ok = mineAll.filter(k => !slips.includes(k)).length, one = mineAll.length < 2, s0 = slips[0]
+      head = !slips.length ? (one ? `${mvs[mineAll[0]].san}, first try` : `All ${mineAll.length} moves, no help`) : one ? `${mvs[mineAll[0]].san} is the one` : `${ok} of ${mineAll.length} without help`; mk = slips.length ? 'Book' : 'Right'
+      const ideas = i.o.ideas.filter(x => !/script/i.test(x.name)), idea = ideas[Math.max(0, i.o.lines.indexOf(l!)) % ideas.length]
+      body = s0 != null ? slips.slice(0, 2).map(k => p(`${one ? '' : `${num(k + 1)}${mvs[k].san}: `}${l!.n[k]}`)).join('') : l!.ask != null ? p(l!.n[len - 1]) : p(`From here: ${idea.text}`)
       left = 'Again'; la = 'again'
     }
     right = nextWord(); ra = 'next'
@@ -174,19 +183,39 @@ function lesson() {
     if (wait && shown) { head = mv(ply); mk = 'Right'; body = p(shown) }
     else if (wait) { head = esc(i.name); body = ply ? p(l!.n[ply - 1]) : p('Watch the first move.') }
     else {
-      const ask = first && l!.q ? l!.q : 'What do you play?'
-      if (wrong) { head = 'Not that one'; mk = 'Wrong'; body = p(isAvoid() ? 'There is something safer.' : 'It may be playable, but there is a better idea here.') }
+      const ask = first && l!.q ? l!.q   : prev ? (first ? `What do you play against ${prev.san}?` : '') : `How does ${the(i.o.name)} start?`
+      if (wrong) { head = `Not ${esc(wrong)}`; mk = 'Wrong'; body = p(notThat(t!)) }
       else if (first) { head = prev ? mv(ply) : esc(i.name); body = prev ? p(l!.n[ply - 1]) : '' }
       else { head = mv(ply); body = p(l!.n[ply - 1]) }
-      body += hint ? p(hint > 1 ? `Play ${t!.san}.` : `Look at your ${NAMES[t!.piece]} on ${t!.from}.`, true) : p(ask, true)
+      body += hint ? p(hint > 1 ? `Play ${t!.san}.` : `Look at your ${NAME[t!.piece]} on ${t!.from}.`, true) : p(ask, true)
       if (hint) v.tints = [{ sq: t!.from, color: '#e9c64d' }]; if (hint > 1) v.arrows = [arrow(t!)]
     }
-    v.movable = wait ? null : i.o.side; left = hint ? 'Show Me' : 'Hint'; la = hint ? 'show' : 'hint'; off = wait; right = ''; if (hint > 1) left = ''
+    v.movable = wait && mine() ? null : i.o.side; left = hint ? 'Show Me' : 'Hint'; la = hint ? 'show' : 'hint'; off = wait; right = ''; if (hint > 1) left = ''
   }
   bd.set(v); bubble(head, mk, body, key)
   const w = $('.two'); w.className = `two ${left && right ? '' : 'one'}`
   w.innerHTML = (left ? `<button class="sec" data-a="${la}" ${off ? 'disabled' : ''}>${left}</button>` : '') + (right ? `<button class="go" data-a="${ra}">${right}</button>` : '') + (!left && !right ? '<button class="sec" disabled>Your Move</button>' : '')
   moves(at)
+}
+// Where a sideline leaves the main line.
+function branch() {
+  const l = it!.line!, main = it!.o.lines.find(x => x.k === 'main')!, side = who(fens[start].split(' ')[1]), same = l.m.slice(0, start).every((m, k) => m === main.m[k])
+  return `${start ? `Everything is the same up to ${num(start)}${mvs[start - 1].san}. ` : ''}Then ${side} plays ${mvs[start].san}${same && main.m[start] ? ` instead of ${main.m[start]}` : ''}.`
+}
+// Why the move that was tried isn't the one, without giving the answer away.
+function notThat(want: Move) {
+  let m: Move; try { m = new Chess(fens[ply]).move(wrong) } catch { return '' }
+  const prev = ply ? mvs[ply - 1] : undefined, a = facts(m, prev)[0], b = facts(want, prev)[0]
+  if (isAvoid()) return `It would ${a.to}, but look again at what ${prev ? `${prev.san} ` : 'the last move '}is aiming at.`
+  const says = seeGain(m.after, m.to) >= 1 ? `On ${m.to} the ${NAME[m.piece]} can simply be taken.` : a.ing[0].map(x => (typeof x === 'string' ? x : x.t)).join('')
+  if (a.to === b.to) return `Right idea, but this line does it with ${want.piece === m.piece ? `a different ${NAME[want.piece]} move` : `the ${NAME[want.piece]}`}.`
+  const pc = NAME[want.piece], x = b.to.replace(/^\S+ (the )?/, ''), cap = want.captured ? NAME[want.captured] : ''
+  const clue: Record<string, string> = {
+    mate: 'There is a checkmate on the board.', fork: 'One move hits two things at once.', pin: `The ${x} can be pinned.`, discover: 'One of your pieces is standing in front of an attack.', wins: `Is every ${cap} on the other side protected?`,
+    recapture: `There is still a ${cap} to take back on ${want.to}.`, trade: `The ${cap} on ${want.to} can be traded off first.`, sac: 'Think about giving something up.', promote: 'A pawn is nearly there.', check: 'A check comes first.', attack: `The ${x} is a target.`,
+    escape: `Your ${pc} on ${want.from} can't stay where it is.`, defend: `Your ${x}${b.hint.arrows[0] ? ` on ${b.hint.arrows[0].to}` : ''} needs cover first.`, castle: 'Your king is still in the middle.', develop: `The ${pc} on ${want.from} hasn't moved yet.`, fianchetto: 'A bishop is ready for the long diagonal.', center: 'A pawn belongs in the center first.', openb: 'One of your bishops has no way out yet.',
+  }
+  return `${says} ${clue[b.kind] ?? `The move here is with ${want.piece === 'p' ? `the ${want.from[0]}-pawn` : `the ${pc}`}.`}`
 }
 const arrow = (m: Move): Arrow => ({ from: m.from, to: m.to, tone: 'green' })
 // Moves already on the board can be tapped to look back. Moves still to be remembered stay hidden.
@@ -220,9 +249,9 @@ const ACT: Record<string, () => void> = {
   resume: () => { const i = find(save.last); if (i) { openId = i.o.id; load(i) } },
   more: () => step(1), less: () => step(-1), next: () => { if (it!.idea) remember(it!); next() },
   prev: () => { const a = itemsOf(it!.o, it!.sec), k = a.findIndex(x => x.key === it!.key); if (k > 0) load(a[k - 1]) },
-  drill: () => { phase = 'ask'; ply = start; misses = 0; helped = false; hint = 0; wrong = ''; shown = ''; render(); turn(500) },
+  drill: () => { phase = 'ask'; ply = start; misses = 0; slips = []; helped = false; hint = 0; wrong = ''; shown = ''; render(); turn(500) },
   again: () => { if (it!.line!.ask != null) load(it!, !!queue); else ACT.drill() },
-  hint: () => { hint = 1; wrong = ''; helped = true; render() }, show: () => { hint = 2; wrong = ''; misses++; render() },
+  hint: () => { hint = 1; wrong = ''; helped = true; if (!slips.includes(ply)) slips.push(ply); render() }, show: () => { hint = 2; wrong = ''; miss(); render() },
   trap: () => { phase = 'trap'; ply = start + 1; Sounds.move(mvs[ply - 1]); render() }, unpeek: () => { peek = null; render() },
 }
 function click(e: Event) {
@@ -249,7 +278,7 @@ export async function openTrainer(o: TrainOptions = {}) {
   root = document.createElement('div'); root.className = 'gr tr'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Openings')
   root.innerHTML = '<header class="hd"></header><div class="segs" aria-hidden="true"></div><div class="coach" aria-live="polite"></div><div class="bdw"><div class="bd"></div></div><div class="mvs"></div><div class="two"></div><div class="pane"></div>'
   holder = document.createElement('div'); holder.id = 'trainer'; const sh = holder.attachShadow({ mode: 'open' }), st = document.createElement('style'); st.textContent = css + own; sh.append(st, root); document.body.append(holder)
-  bd = new Board($('.bd')); bd.onMove = played; bd.dots = o.dots ?? true; bd.coords = o.coords ?? true
+  bd = new Board($('.bd')); bd.onMove = played; bd.onEarly = () => { if (reply) turn(0) }; bd.dots = o.dots ?? true; bd.coords = o.coords ?? true
   root.addEventListener('click', click); addEventListener('keydown', keys, true); addEventListener('look', relook); addEventListener('resize', relook)
   document.documentElement.dataset.rv = 'train'; render(); root.tabIndex = -1; root.focus({ preventScroll: true })
 }
