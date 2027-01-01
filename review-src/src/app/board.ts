@@ -70,7 +70,6 @@ export class Board {
     const f = this.view.fen.split(' '); f[1] = side; f[3] = '-'
     try { return new Chess(f.join(' ')).moves({ verbose: true, square: from as Square }) } catch { return [] }
   }
-  shake() { this.el.classList.remove('nope'); void this.el.offsetWidth; this.el.classList.add('nope') }
 
   constructor(host: HTMLElement) {
     this.el = host

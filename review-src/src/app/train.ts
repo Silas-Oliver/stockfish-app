@@ -273,8 +273,8 @@ let testing: Move | null = null, judge = 0
 // A move set up while the other side is still to answer, and the last wrong move's squares.
 let pre: Move | null = null, wrongAt: { from: string; to: string } | null = null
 const PRE = 'rgba(77,143,214,.45)'
-// A wrong move is shown on the board and in the coach's bubble, and the board shakes.
-function nope(m: Move | null, word = 'learn') { wrong = m ? m.san : word; wrongAt = m ? { from: m.from, to: m.to } : null; Sounds.play('wrong'); render(); bd.shake() }
+// A wrong move is shown on the board and in the coach's bubble.
+function nope(m: Move | null, word = 'learn') { wrong = m ? m.san : word; wrongAt = m ? { from: m.from, to: m.to } : null; Sounds.play('wrong'); render() }
 function also(m: Move) { const l = it!.line!, w = My.why(m, mvs[ply - 1]); it = { ...it!, line: { ...l, n: l.n.with(ply, `${w ? `${w} ` : ''}${l.t === 'stray' ? `The book also knows ${mvs[ply].san}.` : `${mvs[ply].san} was just as good.`}`) } }; mvs[ply] = m; fens[ply + 1] = m.after; wrong = ''; hint = 0; ply++; Sounds.move(m, true); finish() }
 async function weigh(m: Move) {
   const me = ++judge, l = it!.line!; testing = m; Sounds.move(m, true); render()
