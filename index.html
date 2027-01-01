@@ -992,13 +992,14 @@ function startGame(){
 }
 function cancelPre(){if(!prev)return;({s:startFen,h:hist,p:pos,res:resigned}=prev);prev=null;pre=false;rebuild();st.flip=st.color==='b';save();think()}
 /* ---------- playing strength ----------
-   Each step up adds the same amount of Elo. Stockfish's own weakest setting is still a decent club
+   Each step up adds the same amount of Elo, from about 650 at the bottom to Stockfish's full strength at the top, about 3905 Elo. Its own weakest setting is still a decent club
    player, so weaker levels search for every move's score and then err the way people do: small slips
    often, big ones sometimes, more of both the lower the level. The table was measured by playing the
    levels against each other and against Stockfish's own Elo setting. */
-const eloOf=n=>650+n*120,eloText=n=>n>=20?'Full strength':`About ${eloOf(n)} Elo`;
+const MAX_ELO=3905;
+const eloOf=n=>n>=20?MAX_ELO:Math.round(650+n*(MAX_ELO-650)/20),eloText=n=>n>=20?`Full strength, about ${MAX_ELO} Elo`:`About ${eloOf(n)} Elo`;
 /* Elo, tolerance for error, search depth, moves considered */
-const LEVELS=[[640,110,5,50],[730,28,5,50],[830,17,5,50],[1200,9.5,5,50],[1560,6,5,50],[1850,4.2,5,50],[2020,2.8,5,50],[2450,2,8,20],[2720,1.2,9,16],[3000,.7,11,10]];
+const LEVELS=[[640,110,5,50],[730,28,5,50],[830,17,5,50],[1200,9.5,5,50],[1560,6,5,50],[1850,4.2,5,50],[2020,2.8,5,50],[2450,2,8,20],[2720,1.2,9,16],[3000,.7,11,10],[3905,.3,12,12]];
 function LEVEL(n){
   const e=eloOf(n);let k=1;while(k<LEVELS.length-1&&LEVELS[k][0]<e)k++;const a=LEVELS[k-1],b=LEVELS[k],x=Math.max(0,Math.min(1,(e-a[0])/(b[0]-a[0])));
   return{t:Math.exp(Math.log(a[1])+(Math.log(b[1])-Math.log(a[1]))*x),d:Math.round(a[2]+(b[2]-a[2])*x),k:Math.round(a[3]+(b[3]-a[3])*x)};
@@ -1227,7 +1228,7 @@ function renderResult(){
   const play=st.mode==='play',you=st.color;
   const title=play?(e.winner?(e.winner===you?'You Won!':'Stockfish Won'):'Draw'):(e.winner?(e.winner==='w'?'White':'Black')+' Won':'Draw');
   const tone=!e.winner?'draw':(play?(e.winner===you?'win':'loss'):'win');
-  const side=c=>c==='w'?'White':'Black',name=c=>play?(c===you?`You<small>${side(c)}</small>`:`Stockfish<small>${st.skill>=20?'Full strength':eloOf(st.skill)}</small>`):side(c);
+  const side=c=>c==='w'?'White':'Black',name=c=>play?(c===you?`You<small>${side(c)}</small>`:`Stockfish<small>${eloOf(st.skill)}</small>`):side(c);
   const tile=c=>{if(!play)return glyph('k',c);const k=c===you?'you':'engine',u=Look.url(k);return u?`<img src="${u}" alt="">`:k==='you'?glyph('p',c):Look.IC.bot};
   const av=c=>`<div class="rp"><div class="av${e.winner===c?' win':''}">${tile(c)}${icon(kindFor(c))}</div><div>${name(c)}</div></div>`;
   const order=play&&you==='b'?['b','w']:['w','b'];
@@ -1701,7 +1702,7 @@ const ago=t=>{const d=new Date(t*1000),n=new Date(),k=Math.round((new Date(n.get
 function renderHome(){
   if(!home)return;const g=going(),me=g?st.color:st.pick==='b'?'b':'w',own=!g&&G.play.pre&&G.play.s!==START,full=!!g||own,v=g||new Chess(own?G.play.s:START),n=full?8:4;
   let bd='';for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=full?(me==='w'?x:7-x):(me==='w'?2+x:5-x),k=full?(me==='w'?8-y:1+y):(me==='w'?4-y:5+y),p=v.get('abcdefgh'[f]+k);bd+=`<i class="${(f+k)%2?'d':''}"${p?` style="background-image:var(--${p.color+p.type})"`:''}></i>`}
-  const sub=g?`${g.turn()===st.color?'Your move':"Stockfish's move"}<br>Move ${Math.ceil((G.play.h.length+1)/2)}`:`${st.skill>=20?'Full strength':`${SKILL(st.skill)}, ${eloOf(st.skill)}`}<br>${own?'From your position':st.pick==='r'?'Random color':`You play ${me==='w'?'White':'Black'}`}`;
+  const sub=g?`${g.turn()===st.color?'Your move':"Stockfish's move"}<br>Move ${Math.ceil((G.play.h.length+1)/2)}`:`${st.skill>=20?`Full strength, ${MAX_ELO}`:`${SKILL(st.skill)}, ${eloOf(st.skill)}`}<br>${own?'From your position':st.pick==='r'?'Random color':`You play ${me==='w'?'White':'Black'}`}`;
   const u=myName(),ask=askName||!u;let list;
   if(gamesBusy&&!games)list='<div class="hg wait"><i></i><span></span><em></em></div>'.repeat(4);
   else if(ask)list=`<div class="hask"><p>Add your Chess.com username and your latest games show up here, ready to review.</p>${gamesErr?`<p class="err" role="alert">${esc(gamesErr)}</p>`:''}<form><input type="text" name="u" placeholder="Username" aria-label="Chess.com username" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false"><button class="btn">Find</button></form></div>`;
