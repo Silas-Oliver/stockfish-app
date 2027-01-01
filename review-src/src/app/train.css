@@ -30,3 +30,5 @@
 .gr.tr[data-v=pick]{display:flex;align-items:center}.gr.tr[data-v=pick]>*{width:min(560px,100%);background:none}.gr.tr[data-v=pick] .bdw{display:none!important}
 .gr.tr .segs{grid-row:2;margin:0;padding:14px 16px 0;height:19px}.gr.tr .coach{grid-row:3}.gr .mvs{grid-row:5;flex-wrap:wrap;height:auto;align-content:flex-start;white-space:normal;padding:12px 16px}.gr .two{grid-row:8;padding:12px 16px 16px}
 }
+.bd.nope{animation:nope .32s}@keyframes nope{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+@media (prefers-reduced-motion: reduce){.bd.nope{animation:none}}

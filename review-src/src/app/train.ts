@@ -234,7 +234,7 @@ function load(i: Item, practice = false) {
   if (i.line?.write && !i.line.n.length) i.line.n = i.line.write()
   const c = new Chess(); fens = [c.fen()]; mvs = []
   for (const s of i.idea ? i.idea.mv.split(' ') : i.line!.m) { mvs.push(c.move(s)); fens.push(c.fen()) }
-  misses = 0; slips = []; helped = false; hint = 0; wrong = ''; peek = null; shown = ''; solved = false; testing = null
+  misses = 0; slips = []; helped = false; hint = 0; wrong = ''; peek = null; shown = ''; solved = false; testing = null; pre = null; wrongAt = null; bd.pre = null
   const l = i.line; start = l ? l.ask ?? l.from ?? 0 : mvs.length
   if (!l) { phase = 'learn'; ply = mvs.length } else if (l.ask != null) { phase = 'ask'; ply = Math.max(0, l.ask - 1) } else if (practice) { phase = 'ask'; ply = start } else { phase = 'learn'; ply = start }
   bd.flip(i.o.side === 'b'); render(); if (phase === 'ask') turn(l!.ask != null ? 550 : 500)
@@ -245,29 +245,41 @@ const isAvoid = () => it?.line?.k === 'avoid'
 function turn(ms = 700) {
   clearTimeout(reply); if (phase !== 'ask') return
   if (ply >= mvs.length) { finish(); return }
-  if (!mine() || ply < (it!.line!.ask ?? 0)) reply = window.setTimeout(() => { reply = 0; if (!root || phase !== 'ask') return; ply++; Sounds.move(mvs[ply - 1]); render(); turn() }, ms)
+  if (!mine() || ply < (it!.line!.ask ?? 0)) reply = window.setTimeout(() => { reply = 0; if (!root || phase !== 'ask') return; ply++; Sounds.move(mvs[ply - 1]); render(); if (!firePre()) turn() }, ms)
+}
+// A premove plays itself once the other side has moved, if it still works there.
+function firePre(): boolean {
+  const m = pre; if (!m) return false; pre = null; bd.pre = null
+  let ok = false; try { ok = mine() && new Chess(fens[ply]).moves({ verbose: true }).some(x => x.from === m.from && x.to === m.to && (x.promotion ?? '') === (m.promotion ?? '')) } catch { /* no legal position */ }
+  if (!ok) { toast(`Premove ${san(m)} no longer works here.`); render(); return false }
+  played(m.from, m.to, m.promotion); return true
 }
 function finish() { phase = 'done'; remember(it!); if (queue && (misses || helped) && !shaky.has(it!.key)) { shaky.add(it!.key); if (misses) queue.push(it!) } Sounds.play('right'); render() }
 const miss = () => { misses++; if (!slips.includes(ply)) slips.push(ply) }
 function played(a: string, b: string, promo?: string) {
   if (!it) return; let m: Move; try { m = new Chess(fens[ply]).move({ from: a, to: b, promotion: promo ?? 'q' }) } catch { return }
   const l = it.line!, want = mvs[ply]?.san
-  if (phase === 'learn') { if (m.san === want) step(1); else { wrong = 'learn'; Sounds.play('wrong'); render() } return }
+  if (phase === 'learn') { if (m.san === want) step(1); else nope(m); return }
   if (phase !== 'ask') return
   if (isAvoid()) {
     if (m.san === l.right!.m) { ran(m); solved = true; finish(); return }
     miss(); if (m.san === want) { phase = 'trap'; ply++; wrong = ''; Sounds.move(m, true); render(); return }
-  } else if (l.k === 'mine' && l.ask != null && m.san !== want) { if (l.alt?.includes(m.san)) also(m); else if (l.t === 'fix' && m.san !== l.you) void weigh(m); else { miss(); wrong = m.san; Sounds.play('wrong'); render() } return
+  } else if (l.k === 'mine' && l.ask != null && m.san !== want) { if (l.alt?.includes(m.san)) also(m); else if (l.t === 'fix' && m.san !== l.you) void weigh(m); else { miss(); nope(m) } return
   } else if (m.san === want) { wrong = ''; hint = 0; ply++; shown = l.n[ply - 1]; Sounds.move(m, true); render(); turn(); return } else miss()
-  wrong = m.san; Sounds.play('wrong'); render()
+  nope(m)
 }
 // A different move that is just as good counts too.
 let testing: Move | null = null, judge = 0
+// A move set up while the other side is still to answer, and the last wrong move's squares.
+let pre: Move | null = null, wrongAt: { from: string; to: string } | null = null
+const PRE = 'rgba(77,143,214,.45)'
+// A wrong move is shown on the board and in the coach's bubble, and the board shakes.
+function nope(m: Move | null, word = 'learn') { wrong = m ? m.san : word; wrongAt = m ? { from: m.from, to: m.to } : null; Sounds.play('wrong'); render(); bd.shake() }
 function also(m: Move) { const l = it!.line!, w = My.why(m, mvs[ply - 1]); it = { ...it!, line: { ...l, n: l.n.with(ply, `${w ? `${w} ` : ''}${l.t === 'stray' ? `The book also knows ${mvs[ply].san}.` : `${mvs[ply].san} was just as good.`}`) } }; mvs[ply] = m; fens[ply + 1] = m.after; wrong = ''; hint = 0; ply++; Sounds.move(m, true); finish() }
 async function weigh(m: Move) {
   const me = ++judge, l = it!.line!; testing = m; Sounds.move(m, true); render()
   const e = await My.look(m.after, 14, 700); if (me !== judge || !root || !it) return; testing = null
-  if (e && My.chances(e, it.o.side) >= l.best! - 3) also(m); else { miss(); wrong = m.san; Sounds.play('wrong'); render() }
+  if (e && My.chances(e, it.o.side) >= l.best! - 3) also(m); else { miss(); nope(m) }
 }
 // The right answer to a trap isn't part of the trap's own moves, so it is shown as its own position.
 let after: { fen: string; m: Move } | null = null
@@ -292,7 +304,7 @@ function render() {
 function lesson() {
   const i = it!, l = i.line, sibs = queue ? [] : itemsOf(i.o, i.sec), at = peek ?? ply, len = mvs.length, more = queue ? qi + 1 < queue.length || phase === 'done' && !!misses && queue.length > qi + 1 : !!following(i)
   $('.segs').innerHTML = queue ? queue.map((_, k) => `<i class="${k < qi ? 'd' : k === qi ? 'n' : ''}"></i>`).join('') : i.sec === 'main' ? mvs.map((_, k) => `<i class="${k < ply ? 'd' : k === ply ? 'n' : ''}"></i>`).join('') : sibs.map(s => `<i class="${s.key === i.key ? 'n' : did(s) ? 'd' : ''}"></i>`).join('')
-  let head = '', mk: Mark | null = null, body = '', key = `${i.key}${phase}${at}${hint}${wrong}${misses}${testing?.san ?? ''}`, left = '', right = '', la = '', ra = '', off = false, v: View = { fen: fens[at], last: mvs[at - 1] ?? null }
+  let head = '', mk: Mark | null = null, body = '', key = `${i.key}${phase}${at}${hint}${wrong}${misses}${testing?.san ?? ''}${pre?.san ?? ''}${wrongAt ? wrongAt.from + wrongAt.to : ''}`, left = '', right = '', la = '', ra = '', off = false, v: View = { fen: fens[at], last: mvs[at - 1] ?? null }
   const p = (s: string, q = false) => s ? `<p class="${q ? 'q' : ''}">${esc(s)}</p>` : '', nx = following(i), secn = (s: Sec) => SECS.find(x => x.k === s)!.name
   const nextWord = () => queue ? (more ? 'Next Line' : 'Finish') : !nx ? 'Finish' : nx.sec !== i.sec ? secn(nx.sec) : 'Next'
   const mv = (k: number) => num(k) + san(mvs[k - 1])
@@ -302,7 +314,7 @@ function lesson() {
     const k = sibs.findIndex(s => s.key === i.key); left = 'Back'; la = 'prev'; off = k <= 0; right = nextWord(); ra = 'next'
   } else if (phase === 'learn') {
     const end = ply >= len
-    if (wrong) { head = 'Not in this line'; body = p(`The move here is ${mvs[ply].san}. ${l!.n[ply]}`); v.arrows = [arrow(mvs[ply])] }
+    if (wrong) { head = 'Not in this line'; body = p(`The move here is ${mvs[ply].san}. ${l!.n[ply]}`); v.arrows = [arrow(mvs[ply])]; if (wrongAt) { v.last = wrongAt; v.mark = 'Wrong'; v.arrows = [arrow(mvs[ply]), { ...wrongAt, tone: 'red' }] } }
     else if (ply === start) { head = i.sec === 'main' ? 'The big idea' : esc(i.name); body = l!.k === 'mine' ? p(l!.q!) : i.sec === 'main' ? p(i.o.big) + p(`It takes ${Math.ceil(len / 2)} moves to set up.`) : p(branch()) }
     else { head = mv(ply); body = p(l!.n[ply - 1]) + '' }
     v.movable = mine() && !end ? i.o.side : null
@@ -326,14 +338,17 @@ function lesson() {
     else if (wait) { head = esc(i.name); body = ply ? p(l!.k === 'mine' && ply === l!.ask ? '' : l!.n[ply - 1]) : p('Watch the first move.') }
     else {
       const ask = first && l!.q && l!.t !== 'book' ? l!.q   : prev ? (first ? `What do you play against ${prev.san}?` : '') : `How does ${the(i.o.name)} start?`
-      if (wrong) { head = `Not ${esc(wrong)}`; mk = 'Wrong'; body = p(wrong === l!.you ? `That's what you played in the game. ${l!.say ?? 'The book goes another way.'}` : notThat(t!)) }
+      if (wrong) { head = `Wrong move: ${esc(wrong)}`; mk = 'Wrong'; body = p(wrong === l!.you ? `That's what you played in the game. ${l!.say ?? 'The book goes another way.'}` : notThat(t!)) }
       else if (first) { head = prev ? mv(ply) : esc(i.name); body = prev ? p(l!.n[ply - 1]) : '' }
       else { head = mv(ply); body = p(l!.n[ply - 1]) }
       body += hint ? p(hint > 1 ? `Play ${t!.san}.` : `Look at your ${NAME[t!.piece]} on ${t!.from}.`, true) : p(ask, true)
       if (hint) v.tints = [{ sq: t!.from, color: '#e9c64d' }]; if (hint > 1) v.arrows = [arrow(t!)]
     }
+    if (pre && !mine() && !testing) body += p(`Premove: ${san(pre)}. It plays as soon as they move, if it still works.`, true)
+    if (wrong && wrongAt) { v.last = wrongAt; v.mark = 'Wrong'; v.arrows = [{ ...wrongAt, tone: 'red' }] }
     v.movable = wait && mine() ? null : i.o.side; left = hint ? 'Show Me' : 'Hint'; la = hint ? 'show' : 'hint'; off = wait; right = ''; if (hint > 1) left = ''
   }
+  bd.pre = pre; if (pre && !mine()) v.tints = [...(v.tints ?? []), { sq: pre.from, color: PRE }, { sq: pre.to, color: PRE }]
   bd.set(v); bubble(head, mk, body, key)
   const w = $('.two'); w.className = `two ${left && right ? '' : 'one'}`
   w.innerHTML = (left ? `<button class="sec" data-a="${la}" ${off ? 'disabled' : ''}>${left}</button>` : '') + (right ? `<button class="go" data-a="${ra}">${right}</button>` : '') + (!left && !right ? '<button class="sec" disabled>Your Move</button>' : '')
@@ -427,7 +442,7 @@ export async function openTrainer(o: TrainOptions = {}) {
   root = document.createElement('div'); root.className = 'gr tr'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', 'Openings')
   root.innerHTML = '<header class="hd"></header><div class="segs" aria-hidden="true"></div><div class="coach" aria-live="polite"></div><div class="bdw"><div class="bd"></div></div><div class="mvs"></div><div class="two"></div><div class="pane"></div>'
   holder = document.createElement('div'); holder.id = 'trainer'; const sh = holder.attachShadow({ mode: 'open' }), st = document.createElement('style'); st.textContent = css + own; sh.append(st, root); document.body.append(holder)
-  bd = new Board($('.bd')); bd.onMove = played; bd.onEarly = () => { if (reply) turn(0) }; bd.dots = o.dots ?? true; bd.coords = o.coords ?? true
+  bd = new Board($('.bd')); bd.onMove = played; bd.canPre = () => !!it && phase === 'ask' && !!reply && !mine(); bd.onPre = m => { pre = m; render() }; bd.dots = o.dots ?? true; bd.coords = o.coords ?? true
   root.addEventListener('submit', e => { e.preventDefault(); const u = root!.querySelector<HTMLInputElement>('.uf input')!.value.trim(); if (!u) return; root!.querySelector<HTMLInputElement>('.uf input')!.blur(); writeStorage(USERNAME_KEY, u); void study() })
   root.addEventListener('click', click); addEventListener('keydown', keys, true); addEventListener('look', relook); addEventListener('resize', relook)
   document.documentElement.dataset.rv = 'train'; render(); root.tabIndex = -1; root.focus({ preventScroll: true }); void study()

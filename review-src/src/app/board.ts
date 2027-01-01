@@ -49,7 +49,9 @@ export class Board {
   private moves: Move[] | null = null // worked out when first needed: listing them takes longer than drawing the board
   private early = false // the selected piece was picked up before its turn
   private stopDrag: (() => void) | null = null
-  onEarly: () => void = () => {}
+  canPre: () => boolean = () => false // the other side is to move and has yet to answer, so your next move can be set up now
+  onPre: (m: Move | null) => void = () => {}
+  pre: Move | null = null // set up for after their answer; the trainer shows it
   private uArrows = new Set<string>()
   private marks = new Set<string>()
   private quiet = false
@@ -62,6 +64,13 @@ export class Board {
   }
   // Your own piece, while the other side has yet to answer.
   private waits(s: string) { const v = this.view; return !!v.movable && v.movable !== 'both' && v.movable !== v.fen.split(' ')[1] && this.pcs.get(s)?.[0] === v.movable }
+  // Your moves as if it were your turn now: a premove is worked out before the other side answers.
+  premoves(from: string): Move[] {
+    const side = this.view.movable; if (side !== 'w' && side !== 'b') return []
+    const f = this.view.fen.split(' '); f[1] = side; f[3] = '-'
+    try { return new Chess(f.join(' ')).moves({ verbose: true, square: from as Square }) } catch { return [] }
+  }
+  shake() { this.el.classList.remove('nope'); void this.el.offsetWidth; this.el.classList.add('nope') }
 
   constructor(host: HTMLElement) {
     this.el = host
@@ -106,7 +115,7 @@ export class Board {
   }
   // Only squares that changed are touched, so a slide keeps running while arrows and marks arrive.
   private draw() {
-    const v = this.view, turn = v.fen.split(' ')[1], tint = new Map((v.tints ?? []).map(t => [t.sq, t.color])), to = this.sel ? this.legal.filter(m => m.from === this.sel) : []
+    const v = this.view, turn = v.fen.split(' ')[1], tint = new Map((v.tints ?? []).map(t => [t.sq, t.color])), to = this.sel ? (this.canPre() && this.waits(this.sel) ? this.premoves(this.sel) : this.legal.filter(m => m.from === this.sel)) : []
     let chk = ''; try { const c = new Chess(v.fen); if (c.isCheck()) chk = [...this.pcs].find(([, t]) => t === c.turn() + 'k')?.[0] ?? '' } catch { /* not a legal position */ }
     this.cells.forEach((q, i) => {
       const s = this.name(i), p = this.pcs.get(s) ?? '', r = i >> 3, c = i & 7, co = this.coords
@@ -147,21 +156,29 @@ export class Board {
     if (this.ar.dataset.h !== h) { this.ar.dataset.h = h; this.ar.innerHTML = h }
   }
   private play(from: string, to: string, dragged = false) {
-    const ms = this.legal.filter(m => m.from === from && m.to === to); if (!ms.length) return false
+    const ms = this.legal.filter(m => m.from === from && m.to === to); if (!ms.length) return this.playPre(from, to)
     this.sel = null
     if (ms[0].promotion) { this.draw(); this.promo(from, to, ms[0].color) } else { this.quiet = dragged; this.onMove(from, to); this.quiet = false }
     return true
   }
-  private promo(from: string, to: string, c: 'w' | 'b') {
+  private playPre(from: string, to: string): boolean {
+    if (!this.canPre() || !this.waits(from)) return false
+    const ms = this.premoves(from).filter(m => m.to === to); if (!ms.length) return false
+    this.sel = null
+    if (ms[0].promotion) { this.draw(); this.promo(from, to, ms[0].color, true) } else this.onPre(ms[0])
+    return true
+  }
+  private promo(from: string, to: string, c: 'w' | 'b', pre = false) {
     const b = this.box.firstElementChild!
     b.innerHTML = ['q', 'r', 'b', 'n'].map(p => `<button type="button" data-p="${p}" aria-label="Promote to ${NAMES[p]}">${img(c + p)}</button>`).join('')
     this.box.classList.add('on')
-    this.box.onclick = e => { e.stopPropagation(); const p = (e.target as HTMLElement).closest('button')?.dataset.p; this.box.classList.remove('on'); if (p) this.onMove(from, to, p); else this.draw() }
+    this.box.onclick = e => { e.stopPropagation(); const p = (e.target as HTMLElement).closest('button')?.dataset.p; this.box.classList.remove('on'); if (p) { if (pre) { const m = this.premoves(from).find(x => x.to === to && x.promotion === p); if (m) this.onPre(m) } else this.onMove(from, to, p) } else this.draw() }
   }
   private tap(s: string) {
     if (this.sel && this.sel !== s && this.play(this.sel, s)) return 'moved'
     if (this.legal.some(m => m.from === (s as Square))) { const again = this.sel === s; this.sel = s; this.draw(); return again ? 'again' : 'picked' }
-    if (this.waits(s)) { const again = this.sel === s; this.sel = s; this.early = true; this.draw(); this.onEarly(); return again ? 'again' : 'picked' }
+    if (this.pre && s === this.pre.from && this.canPre()) { this.pre = null; this.sel = null; this.draw(); this.onPre(null); return null }
+    if (this.waits(s) && this.canPre()) { const again = this.sel === s; this.sel = s; this.draw(); return again ? 'again' : 'picked' }
     if (this.sel) { this.sel = null; this.draw() }
     return null
   }

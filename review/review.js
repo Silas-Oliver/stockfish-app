@@ -1971,7 +1971,9 @@ var Ve = class {
 	moves = null;
 	early = !1;
 	stopDrag = null;
-	onEarly = () => {};
+	canPre = () => !1;
+	onPre = () => {};
+	pre = null;
 	uArrows = /* @__PURE__ */ new Set();
 	marks = /* @__PURE__ */ new Set();
 	quiet = !1;
@@ -1989,6 +1991,23 @@ var Ve = class {
 	waits(e) {
 		let t = this.view;
 		return !!t.movable && t.movable !== "both" && t.movable !== t.fen.split(" ")[1] && this.pcs.get(e)?.[0] === t.movable;
+	}
+	premoves(e) {
+		let t = this.view.movable;
+		if (t !== "w" && t !== "b") return [];
+		let n = this.view.fen.split(" ");
+		n[1] = t, n[3] = "-";
+		try {
+			return new w(n.join(" ")).moves({
+				verbose: !0,
+				square: e
+			});
+		} catch {
+			return [];
+		}
+	}
+	shake() {
+		this.el.classList.remove("nope"), this.el.offsetWidth, this.el.classList.add("nope");
 	}
 	constructor(e) {
 		this.el = e, e.innerHTML = "<div class=\"grid\"></div><svg class=\"arrows\" viewBox=\"0 0 8 8\" aria-hidden=\"true\"></svg><div class=\"badge\" hidden></div><div class=\"promo\"><div></div></div>";
@@ -2051,7 +2070,7 @@ var Ve = class {
 		this.badge();
 	}
 	draw() {
-		let e = this.view, t = e.fen.split(" ")[1], n = new Map((e.tints ?? []).map((e) => [e.sq, e.color])), r = this.sel ? this.legal.filter((e) => e.from === this.sel) : [], i = "";
+		let e = this.view, t = e.fen.split(" ")[1], n = new Map((e.tints ?? []).map((e) => [e.sq, e.color])), r = this.sel ? this.canPre() && this.waits(this.sel) ? this.premoves(this.sel) : this.legal.filter((e) => e.from === this.sel) : [], i = "";
 		try {
 			let t = new w(e.fen);
 			t.isCheck() && (i = [...this.pcs].find(([, e]) => e === t.turn() + "k")?.[0] ?? "");
@@ -2103,19 +2122,28 @@ var Ve = class {
 	}
 	play(e, t, n = !1) {
 		let r = this.legal.filter((n) => n.from === e && n.to === t);
-		return r.length ? (this.sel = null, r[0].promotion ? (this.draw(), this.promo(e, t, r[0].color)) : (this.quiet = n, this.onMove(e, t), this.quiet = !1), !0) : !1;
+		return r.length ? (this.sel = null, r[0].promotion ? (this.draw(), this.promo(e, t, r[0].color)) : (this.quiet = n, this.onMove(e, t), this.quiet = !1), !0) : this.playPre(e, t);
 	}
-	promo(e, t, n) {
-		let r = this.box.firstElementChild;
-		r.innerHTML = [
+	playPre(e, t) {
+		if (!this.canPre() || !this.waits(e)) return !1;
+		let n = this.premoves(e).filter((e) => e.to === t);
+		return n.length ? (this.sel = null, n[0].promotion ? (this.draw(), this.promo(e, t, n[0].color, !0)) : this.onPre(n[0]), !0) : !1;
+	}
+	promo(e, t, n, r = !1) {
+		let i = this.box.firstElementChild;
+		i.innerHTML = [
 			"q",
 			"r",
 			"b",
 			"n"
 		].map((e) => `<button type="button" data-p="${e}" aria-label="Promote to ${Ie[e]}">${Le(n + e)}</button>`).join(""), this.box.classList.add("on"), this.box.onclick = (n) => {
 			n.stopPropagation();
-			let r = n.target.closest("button")?.dataset.p;
-			this.box.classList.remove("on"), r ? this.onMove(e, t, r) : this.draw();
+			let i = n.target.closest("button")?.dataset.p;
+			if (this.box.classList.remove("on"), i) if (r) {
+				let n = this.premoves(e).find((e) => e.to === t && e.promotion === i);
+				n && this.onPre(n);
+			} else this.onMove(e, t, i);
+			else this.draw();
 		};
 	}
 	tap(e) {
@@ -2124,9 +2152,10 @@ var Ve = class {
 			let t = this.sel === e;
 			return this.sel = e, this.draw(), t ? "again" : "picked";
 		}
-		if (this.waits(e)) {
+		if (this.pre && e === this.pre.from && this.canPre()) return this.pre = null, this.sel = null, this.draw(), this.onPre(null), null;
+		if (this.waits(e) && this.canPre()) {
 			let t = this.sel === e;
-			return this.sel = e, this.early = !0, this.draw(), this.onEarly(), t ? "again" : "picked";
+			return this.sel = e, this.draw(), t ? "again" : "picked";
 		}
 		return this.sel && (this.sel = null, this.draw()), null;
 	}
@@ -5766,7 +5795,7 @@ async function Fs(e, t) {
 }
 //#endregion
 //#region src/app/train.css?inline
-var Is = ".gr[data-v=pick] :is(.segs,.coach,.bdw,.mvs,.two){display:none!important}.gr[data-v=learn] .pane{display:none}.gr.tr .hd h1 span{text-overflow:ellipsis;white-space:nowrap;line-height:1.35;overflow:hidden}.gr[data-v=learn] .hd{grid-template-columns:52px 1fr 52px}.gr[data-v=learn] .hd h1{min-width:0;font-size:21px}.gr[data-v=learn] .hd div{padding-right:4px}.gr.tr .pane{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}.gr.tr .pane .cr{margin-bottom:18px}.gr .card{background:var(--card);border-radius:var(--rad);margin-bottom:18px;overflow:hidden}.gr .now{grid-template-columns:minmax(0,1fr) 128px;align-items:center;gap:14px;padding:14px;display:grid}.gr .now+.now{border-top:1px solid var(--line)}.gr .now b,.gr .on b{font:700 16px/1.25 var(--font);text-overflow:ellipsis;white-space:nowrap;display:block;overflow:hidden}.gr .now small,.gr .on small{color:var(--mute);text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.35;display:block;overflow:hidden}.gr .now button.go,.gr .now button.sec{height:46px;font-size:17px;line-height:44px}.gr .seg2{background:var(--card);border-radius:var(--rad);grid-template-columns:1fr 1fr;gap:4px;margin-bottom:18px;padding:4px;display:grid}.gr .seg2 button{border-radius:calc(var(--rad) - 2px);height:44px;font:700 15px/1 var(--font);color:var(--t2)}.gr .seg2 [aria-pressed=true]{background:var(--ink);color:var(--bg)}.gr .tabs{border-bottom:2px solid var(--line);grid-template-columns:1fr 1fr;margin-bottom:18px;display:grid}.gr .tabs button{height:46px;font:700 16px/1 var(--font);color:var(--mute);border-bottom:3px solid #0000;margin-bottom:-2px}.gr .tabs [aria-selected=true]{color:var(--ink);border-color:var(--g)}.gr .seg2.s3{grid-template-columns:repeat(3,1fr)}.gr .ring.stray{--rc:#e0a24c}.gr .more{border-top:1px solid var(--line);width:100%;height:52px;font:700 15px/1 var(--font);color:var(--t2);display:block}.gr .uf{grid-template-columns:minmax(0,1fr) 110px;gap:12px;margin-bottom:18px;display:grid}.gr .uf button.go{height:50px;font-size:17px;line-height:48px}.gr .two.in{padding:0 0 18px}.gr .gh{font:800 17px/1 var(--font);margin:0 0 10px}.gr .on{text-align:left;grid-template-columns:40px minmax(0,1fr) 44px;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 14px;display:grid}.gr .op+.op{border-top:1px solid var(--line)}.gr .on i{background:50%/contain no-repeat;width:40px;height:40px}.gr .ring{width:44px;height:44px;font:800 12px/1 var(--font);background:radial-gradient(closest-side,var(--card) 80%,#0000 82%),conic-gradient(var(--rc,var(--g)) var(--p),var(--raise) 0);border-radius:50%;place-items:center;display:grid}.gr .op.up .on{background:var(--hover)}.gr .big{color:var(--t2);background:var(--hover);padding:12px 14px;font-size:15px;line-height:1.4}.gr .sr{text-align:left;border-top:1px solid var(--line);background:var(--hover);grid-template-columns:28px minmax(0,1fr) auto 14px;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 14px;display:grid}.gr .sr:active{filter:brightness(1.12)}.gr .sr>svg:first-child{justify-self:center;width:26px;height:26px}.gr .sr b{font:700 15.5px/1.25 var(--font);display:block}.gr .sr small{color:var(--mute);font-size:13.5px;line-height:1.3;display:block}.gr .sr em{font:700 14px/1 var(--font);color:var(--mute)}.gr .sr em.all{color:var(--g)}.gr .sr>svg:last-child{width:14px;height:14px;color:var(--mute)}.gr .src{color:var(--mute);text-align:center;font-size:13px;line-height:1.45}.gr .src a{color:inherit}.gr .segs{flex:none;gap:4px;height:5px;margin:6px 16px 0;display:flex}.gr .segs i{background:var(--raise);border-radius:3px;flex:1}.gr .segs i.d{background:var(--g)}.gr .segs i.n{background:var(--ink)}.gr.tr .coach .bub .bt p+p{margin-top:7px}.gr .bt .q{font-weight:700}.gr .mvs{scrollbar-width:none;white-space:nowrap;flex:none;align-items:center;height:52px;padding:0 16px;display:flex;overflow-x:auto}.gr .mvs::-webkit-scrollbar{display:none}.gr .mvs span{color:var(--mute);margin:0 3px 0 12px;font-size:15px}.gr .mvs span:first-child{margin-left:0}.gr .mvs button,.gr .mvs b{font:600 16px/28px var(--font);color:var(--t2);border-radius:5px;flex:none;padding:0 7px}.gr .mvs .cur{background:var(--raise);color:var(--ink)}.gr .mvs b{color:var(--dim)}.gr .two{padding:0 16px max(20px,calc(env(safe-area-inset-bottom) + 6px));flex:none;grid-template-columns:1fr 1fr;gap:16px;display:grid}.gr .two.one{grid-template-columns:1fr}.gr .two button.sec,.gr .two button.go{height:56px;font:800 19px/54px var(--font);text-align:center;display:block}.gr .two button:disabled{opacity:.4}.gr .it{text-align:left;width:100%;min-height:52px;font:600 16px/1.25 var(--font);border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:12px;padding:6px 0;display:grid}.gr .it svg{width:20px;height:20px;color:var(--g)}.gr .it.at{color:var(--g)}.gr .sh{font:800 14px/1 var(--font);color:var(--mute);margin:18px 0 10px}@media (height<=700px) and (width<=899px){.gr .mvs{height:36px}.gr .two button.sec,.gr .two button.go{height:44px;line-height:42px}.gr.tr{--bs:min(100vw,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 262px))}}@media (width>=900px),(orientation:landscape) and (height<=560px){.gr.tr[data-v=pick]{align-items:center;display:flex}.gr.tr[data-v=pick]>*{background:0 0;width:min(560px,100%)}.gr.tr[data-v=pick] .bdw{display:none!important}.gr.tr .segs{grid-row:2;height:19px;margin:0;padding:14px 16px 0}.gr.tr .coach{grid-row:3}.gr .mvs{white-space:normal;flex-wrap:wrap;grid-row:5;align-content:flex-start;height:auto;padding:12px 16px}.gr .two{grid-row:8;padding:12px 16px 16px}}", Ls = [
+var Is = ".gr[data-v=pick] :is(.segs,.coach,.bdw,.mvs,.two){display:none!important}.gr[data-v=learn] .pane{display:none}.gr.tr .hd h1 span{text-overflow:ellipsis;white-space:nowrap;line-height:1.35;overflow:hidden}.gr[data-v=learn] .hd{grid-template-columns:52px 1fr 52px}.gr[data-v=learn] .hd h1{min-width:0;font-size:21px}.gr[data-v=learn] .hd div{padding-right:4px}.gr.tr .pane{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}.gr.tr .pane .cr{margin-bottom:18px}.gr .card{background:var(--card);border-radius:var(--rad);margin-bottom:18px;overflow:hidden}.gr .now{grid-template-columns:minmax(0,1fr) 128px;align-items:center;gap:14px;padding:14px;display:grid}.gr .now+.now{border-top:1px solid var(--line)}.gr .now b,.gr .on b{font:700 16px/1.25 var(--font);text-overflow:ellipsis;white-space:nowrap;display:block;overflow:hidden}.gr .now small,.gr .on small{color:var(--mute);text-overflow:ellipsis;white-space:nowrap;font-size:14px;line-height:1.35;display:block;overflow:hidden}.gr .now button.go,.gr .now button.sec{height:46px;font-size:17px;line-height:44px}.gr .seg2{background:var(--card);border-radius:var(--rad);grid-template-columns:1fr 1fr;gap:4px;margin-bottom:18px;padding:4px;display:grid}.gr .seg2 button{border-radius:calc(var(--rad) - 2px);height:44px;font:700 15px/1 var(--font);color:var(--t2)}.gr .seg2 [aria-pressed=true]{background:var(--ink);color:var(--bg)}.gr .tabs{border-bottom:2px solid var(--line);grid-template-columns:1fr 1fr;margin-bottom:18px;display:grid}.gr .tabs button{height:46px;font:700 16px/1 var(--font);color:var(--mute);border-bottom:3px solid #0000;margin-bottom:-2px}.gr .tabs [aria-selected=true]{color:var(--ink);border-color:var(--g)}.gr .seg2.s3{grid-template-columns:repeat(3,1fr)}.gr .ring.stray{--rc:#e0a24c}.gr .more{border-top:1px solid var(--line);width:100%;height:52px;font:700 15px/1 var(--font);color:var(--t2);display:block}.gr .uf{grid-template-columns:minmax(0,1fr) 110px;gap:12px;margin-bottom:18px;display:grid}.gr .uf button.go{height:50px;font-size:17px;line-height:48px}.gr .two.in{padding:0 0 18px}.gr .gh{font:800 17px/1 var(--font);margin:0 0 10px}.gr .on{text-align:left;grid-template-columns:40px minmax(0,1fr) 44px;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 14px;display:grid}.gr .op+.op{border-top:1px solid var(--line)}.gr .on i{background:50%/contain no-repeat;width:40px;height:40px}.gr .ring{width:44px;height:44px;font:800 12px/1 var(--font);background:radial-gradient(closest-side,var(--card) 80%,#0000 82%),conic-gradient(var(--rc,var(--g)) var(--p),var(--raise) 0);border-radius:50%;place-items:center;display:grid}.gr .op.up .on{background:var(--hover)}.gr .big{color:var(--t2);background:var(--hover);padding:12px 14px;font-size:15px;line-height:1.4}.gr .sr{text-align:left;border-top:1px solid var(--line);background:var(--hover);grid-template-columns:28px minmax(0,1fr) auto 14px;align-items:center;gap:12px;width:100%;min-height:58px;padding:7px 14px;display:grid}.gr .sr:active{filter:brightness(1.12)}.gr .sr>svg:first-child{justify-self:center;width:26px;height:26px}.gr .sr b{font:700 15.5px/1.25 var(--font);display:block}.gr .sr small{color:var(--mute);font-size:13.5px;line-height:1.3;display:block}.gr .sr em{font:700 14px/1 var(--font);color:var(--mute)}.gr .sr em.all{color:var(--g)}.gr .sr>svg:last-child{width:14px;height:14px;color:var(--mute)}.gr .src{color:var(--mute);text-align:center;font-size:13px;line-height:1.45}.gr .src a{color:inherit}.gr .segs{flex:none;gap:4px;height:5px;margin:6px 16px 0;display:flex}.gr .segs i{background:var(--raise);border-radius:3px;flex:1}.gr .segs i.d{background:var(--g)}.gr .segs i.n{background:var(--ink)}.gr.tr .coach .bub .bt p+p{margin-top:7px}.gr .bt .q{font-weight:700}.gr .mvs{scrollbar-width:none;white-space:nowrap;flex:none;align-items:center;height:52px;padding:0 16px;display:flex;overflow-x:auto}.gr .mvs::-webkit-scrollbar{display:none}.gr .mvs span{color:var(--mute);margin:0 3px 0 12px;font-size:15px}.gr .mvs span:first-child{margin-left:0}.gr .mvs button,.gr .mvs b{font:600 16px/28px var(--font);color:var(--t2);border-radius:5px;flex:none;padding:0 7px}.gr .mvs .cur{background:var(--raise);color:var(--ink)}.gr .mvs b{color:var(--dim)}.gr .two{padding:0 16px max(20px,calc(env(safe-area-inset-bottom) + 6px));flex:none;grid-template-columns:1fr 1fr;gap:16px;display:grid}.gr .two.one{grid-template-columns:1fr}.gr .two button.sec,.gr .two button.go{height:56px;font:800 19px/54px var(--font);text-align:center;display:block}.gr .two button:disabled{opacity:.4}.gr .it{text-align:left;width:100%;min-height:52px;font:600 16px/1.25 var(--font);border-top:1px solid var(--line);grid-template-columns:minmax(0,1fr) 20px;align-items:center;gap:12px;padding:6px 0;display:grid}.gr .it svg{width:20px;height:20px;color:var(--g)}.gr .it.at{color:var(--g)}.gr .sh{font:800 14px/1 var(--font);color:var(--mute);margin:18px 0 10px}@media (height<=700px) and (width<=899px){.gr .mvs{height:36px}.gr .two button.sec,.gr .two button.go{height:44px;line-height:42px}.gr.tr{--bs:min(100vw,calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 262px))}}@media (width>=900px),(orientation:landscape) and (height<=560px){.gr.tr[data-v=pick]{align-items:center;display:flex}.gr.tr[data-v=pick]>*{background:0 0;width:min(560px,100%)}.gr.tr[data-v=pick] .bdw{display:none!important}.gr.tr .segs{grid-row:2;height:19px;margin:0;padding:14px 16px 0}.gr.tr .coach{grid-row:3}.gr .mvs{white-space:normal;flex-wrap:wrap;grid-row:5;align-content:flex-start;height:auto;padding:12px 16px}.gr .two{grid-row:8;padding:12px 16px 16px}}.bd.nope{animation:.32s nope}@keyframes nope{20%{transform:translate(-5px)}40%{transform:translate(5px)}60%{transform:translate(-3px)}80%{transform:translate(2px)}}@media (prefers-reduced-motion:reduce){.bd.nope{animation:none}}", Ls = [
 	{
 		k: "main",
 		name: "Main Line",
@@ -5951,7 +5980,7 @@ function Pc(e) {
 		let n = e.m.split(" ").slice(0, t.p), a = n.join(" ");
 		if (i.has(a) || r.length >= 8) continue;
 		i.add(a);
-		let s = [...n, t.b], c = `${vl(t.p + 1)}${t.m}`;
+		let s = [...n, t.b], c = `${Cl(t.p + 1)}${t.m}`;
 		r.push({
 			k: "mine",
 			t: "fix",
@@ -5980,7 +6009,7 @@ function Pc(e) {
 		r.push({
 			k: "mine",
 			t: "stray",
-			name: `Book move after ${vl(l)}${t.sans[l - 1]}`,
+			name: `Book move after ${Cl(l)}${t.sans[l - 1]}`,
 			m: c,
 			n: [],
 			write: () => {
@@ -6006,7 +6035,7 @@ function Pc(e) {
 		n: [],
 		write: () => l.map((e, t) => jc(l, t)),
 		from: u,
-		q: c === e.path ? `Here is how the book goes on from ${vl(u)}${c[u - 1]}.` : `This is where you ${Vi(e)[0].n > 1 ? "usually leave" : "left"} the book. Here is how it goes on.`
+		q: c === e.path ? `Here is how the book goes on from ${Cl(u)}${c[u - 1]}.` : `This is where you ${Vi(e)[0].n > 1 ? "usually leave" : "left"} the book. Here is how it goes on.`
 	}), a;
 }
 var Fc = () => {
@@ -6046,7 +6075,7 @@ var Hc = (e) => {
 	return `${Math.floor(t) || (t % 1 ? "" : "0")}${t % 1 ? "½" : ""}`;
 };
 function Uc(e, t = !1) {
-	let n = Vi(e)[0], r = n ? `${vl(n.sans.length + 1)}${n.m}` : "", i = e.score >= .6 && e.n > 2 ? `${Hc(e)} out of ${e.n} as ${Lc(e.s)} in ${pc(e.f)} is a good score, but there are moves to clean up.` : `You've scored ${Hc(e)} out of ${e.n} as ${Lc(e.s)} in ${pc(e.f)}.`, a = Vc(e);
+	let n = Vi(e)[0], r = n ? `${Cl(n.sans.length + 1)}${n.m}` : "", i = e.score >= .6 && e.n > 2 ? `${Hc(e)} out of ${e.n} as ${Lc(e.s)} in ${pc(e.f)} is a good score, but there are moves to clean up.` : `You've scored ${Hc(e)} out of ${e.n} as ${Lc(e.s)} in ${pc(e.f)}.`, a = Vc(e);
 	return `${i} ${n && n.n > 1 ? `${n.n} of those games left the book with ${r}.` : e.left > 1 ? `You left the book first in ${e.left} of them.` : ""}${a && !t ? ` ${a.fact} ${a.tip}` : ""}`.replace(/ +/g, " ").trim();
 }
 function Wc(e) {
@@ -6116,7 +6145,7 @@ function Xc(e) {
 		return [`${t} of ${e.length}`, t === e.length];
 	}, d = [
 		e.n === 1 ? `One game so far, ${e.w ? "won" : e.d ? "drawn" : "lost"}.` : `${e.w} won, ${e.d} drawn, ${e.l} lost.`,
-		o ? `You left the book with ${vl(o.sans.length + 1)}${o.m}${o.n > 1 ? ` ${Bc(o.n)}` : ""}.` : ji() ? "" : "Your moves hold up for as long as the book lasts.",
+		o ? `You left the book with ${Cl(o.sans.length + 1)}${o.m}${o.n > 1 ? ` ${Bc(o.n)}` : ""}.` : ji() ? "" : "Your moves hold up for as long as the book lasts.",
 		c?.fact
 	].filter(Boolean).join(" "), f = !r.length && e.g.some((e) => !e.bad) && Mi();
 	return `<p class="big">${$(d)}${f ? " Your moves here are still being checked." : ""}</p>` + (r.length ? l("data-m=\"fix\"", je("Mistake"), "Puzzles From Your Games", "Find the move you missed", ...u(r)) : "") + (i.length ? l("data-m=\"stray\"", je("Book"), "Where You Leave the Book", i[0].name, ...u(i)) : "") + (a ? l("data-m=\"book\"", el("side"), "The Book Line", `${fc(Math.ceil((a.line.m.length - a.line.from) / 2), "more move")}, each one explained`, vc(a) ? "Learned" : "", vc(a)) : "") + (s.own ? l(`data-go="${s.own.id}/main"`, el("ideas"), $(s.own.name), "The full lesson for your side") + l(`data-go="${s.own.id}/tactic"`, el("tactic"), "Tactics to Know", `Shots that come up in ${pc(s.own.name)}`) : "") + (s.plan ? l(`data-go="${s.plan.id}/main"`, el("ideas"), $(s.plan.name), `A ready plan against ${pc(e.f)}`) : "") + (s.foe ? l(`data-go="${s.foe.id}/main"`, el("trap"), `${Lc(e.s === "w" ? "b" : "w")}'s Side`, `What they want in ${pc(s.foe.name)}`) : "");
@@ -6131,7 +6160,7 @@ function $c() {
 	let e = yc(), t = bc(q.last), n = Object.keys(q.l).length > 0, r = (e) => e.sec === "main" ? `${pc(e.o.name)} main line` : `“${e.name}” in ${pc(e.o.name)}`, i = e.find((e) => q.l[e.key].x != null), a = _c().flatMap(gc).filter((e) => e.line && vc(e)).sort((e, t) => q.l[e.key].due - q.l[t.key].due), o = (e) => {
 		let t = Math.round((e - Hs()) / 864e5);
 		return t <= 1 ? "Tomorrow" : t < 7 ? new Date(e).toLocaleDateString("en-US", { weekday: "long" }) : `In ${t} days`;
-	}, s = t ? gc(t.o).filter((e) => !vc(e)).length : 0, c = Cc && ii() ? Rc() : null, l = !e.length && c ? $(Uc(c.q, !0)) : i ? `Last time ${vl(q.l[i.key].x + 1)}${i.line.m[q.l[i.key].x]} gave you trouble in ${pc(i.o.name)}. Let's see if it stuck.` : e.length ? `Today it's ${r(e[0])}${e.length > 1 ? ` and ${fc(e.length - 1, "other line")}` : ""}, from memory.` : a.length ? `${o(q.l[a[0].key].due)} I'll ask you about ${r(a[0])}. ${s ? `${((e) => e[0].toUpperCase() + e.slice(1))(pc(t.o.name))} still has ${fc(s, "lesson")} you haven't done.` : ""}` : n ? `You were looking at ${t ? pc(t.o.name) : "the ideas"}. The main line is next.` : "Tell me what you play and I'll show you why each move is there.", u = Cc && ii() ? Rc() : null, d = q.tab === "mine", f = (u ? `<div class="now"><div><b>From Your Games</b><small>${fc(u.todo.length, "position")} to solve</small></div><button class="go" data-a="fix">Practice</button></div>` : "") + (e.length ? `<div class="now"><div><b>Today's Practice</b><small>${fc(e.length, "line")} from memory</small></div><button class="${u ? "sec" : "go"}" data-a="practice">Practice</button></div>` : "") + (t && !(d && !hc(t.o)) ? `<div class="now"><div><b>${$(t.o.name)}</b><small>${t.sec === "mine" ? $(t.name) : `${Ls.find((e) => e.k === t.sec).name}${t.sec === "main" ? "" : `: ${$(t.name)}`}`}</small></div><button class="${e.length || u ? "sec" : "go"}" data-a="resume">Continue</button></div>` : ""), p = (e) => {
+	}, s = t ? gc(t.o).filter((e) => !vc(e)).length : 0, c = Cc && ii() ? Rc() : null, l = !e.length && c ? $(Uc(c.q, !0)) : i ? `Last time ${Cl(q.l[i.key].x + 1)}${i.line.m[q.l[i.key].x]} gave you trouble in ${pc(i.o.name)}. Let's see if it stuck.` : e.length ? `Today it's ${r(e[0])}${e.length > 1 ? ` and ${fc(e.length - 1, "other line")}` : ""}, from memory.` : a.length ? `${o(q.l[a[0].key].due)} I'll ask you about ${r(a[0])}. ${s ? `${((e) => e[0].toUpperCase() + e.slice(1))(pc(t.o.name))} still has ${fc(s, "lesson")} you haven't done.` : ""}` : n ? `You were looking at ${t ? pc(t.o.name) : "the ideas"}. The main line is next.` : "Tell me what you play and I'll show you why each move is there.", u = Cc && ii() ? Rc() : null, d = q.tab === "mine", f = (u ? `<div class="now"><div><b>From Your Games</b><small>${fc(u.todo.length, "position")} to solve</small></div><button class="go" data-a="fix">Practice</button></div>` : "") + (e.length ? `<div class="now"><div><b>Today's Practice</b><small>${fc(e.length, "line")} from memory</small></div><button class="${u ? "sec" : "go"}" data-a="practice">Practice</button></div>` : "") + (t && !(d && !hc(t.o)) ? `<div class="now"><div><b>${$(t.o.name)}</b><small>${t.sec === "mine" ? $(t.name) : `${Ls.find((e) => e.k === t.sec).name}${t.sec === "main" ? "" : `: ${$(t.name)}`}`}</small></div><button class="${e.length || u ? "sec" : "go"}" data-a="resume">Continue</button></div>` : ""), p = (e) => {
 		let t = gc(e), n = Math.round(t.filter(vc).length / t.length * 100), r = e.id === qs;
 		return `<div class="op ${r ? "up" : ""}" data-op="${e.id}"><button class="on" data-o="${e.id}" aria-expanded="${r}"><i style="${Ne(e.pic)}"></i><span><b>${$(e.name)}</b><small>${$(e.mv)}</small></span><span class="ring" style="--p:${n}%" aria-label="${n}% learned">${n}%</span></button>${r ? `<p class="big">${$(e.big)}</p>` + Ls.map((t) => {
 			let n = mc(e, t.k), r = n.filter(vc).length;
@@ -6148,7 +6177,7 @@ var el = (e) => e === "main" ? je("Book") : e === "tactic" ? je("Brilliant") : `
 function tl() {
 	nl();
 	let e = Y?.o;
-	Y = null, ic = null, e && hc(e) ? (Dc = e.id.slice(3), Js = Math.max(0, Js)) : e && (qs = e.id, e.side !== q.side && (q.side = e.side, Js = -1)), Sl(), qc();
+	Y = null, ic = null, e && hc(e) ? (Dc = e.id.slice(3), Js = Math.max(0, Js)) : e && (qs = e.id, e.side !== q.side && (q.side = e.side, Js = -1)), Dl(), qc();
 	let t = dc(".pane"), n = J.querySelector(".op.up");
 	if (t.scrollTop = Math.max(0, Js), n) {
 		let e = n.getBoundingClientRect(), r = t.getBoundingClientRect();
@@ -6162,33 +6191,43 @@ var nl = () => {
 	} catch {}
 };
 function rl(e, t = !1) {
-	nl(), Ni(), dl++, Y || (Js = dc(".pane").scrollTop), Y = e, t || (q.last = e.key, Vs()), e.line?.write && !e.line.n.length && (e.line.n = e.line.write());
+	nl(), Ni(), fl++, Y || (Js = dc(".pane").scrollTop), Y = e, t || (q.last = e.key, Vs()), e.line?.write && !e.line.n.length && (e.line.n = e.line.write());
 	let n = new w();
 	Ys = [n.fen()], Q = [];
 	for (let t of e.idea ? e.idea.mv.split(" ") : e.line.m) Q.push(n.move(t)), Ys.push(n.fen());
-	Qs = 0, Zs = [], $s = !1, ec = 0, tc = "", nc = null, cc = "", sc = !1, ul = null;
+	Qs = 0, Zs = [], $s = !1, ec = 0, tc = "", nc = null, cc = "", sc = !1, dl = null, pl = null, ml = null, Gs.pre = null;
 	let r = e.line;
-	Xs = r ? r.ask ?? r.from ?? 0 : Q.length, r ? r.ask == null ? t ? (X = "ask", Z = Xs) : (X = "learn", Z = Xs) : (X = "ask", Z = Math.max(0, r.ask - 1)) : (X = "learn", Z = Q.length), Gs.flip(e.o.side === "b"), Sl(), X === "ask" && ol(r.ask == null ? 500 : 550);
+	Xs = r ? r.ask ?? r.from ?? 0 : Q.length, r ? r.ask == null ? t ? (X = "ask", Z = Xs) : (X = "learn", Z = Xs) : (X = "ask", Z = Math.max(0, r.ask - 1)) : (X = "learn", Z = Q.length), Gs.flip(e.o.side === "b"), Dl(), X === "ask" && ol(r.ask == null ? 500 : 550);
 }
 var il = (e = Z) => Ys[e].split(" ")[1] === Y.o.side, al = () => Y?.line?.k === "avoid";
 function ol(e = 700) {
 	if (clearTimeout(rc), X === "ask") {
 		if (Z >= Q.length) {
-			sl();
+			cl();
 			return;
 		}
 		(!il() || Z < (Y.line.ask ?? 0)) && (rc = window.setTimeout(() => {
-			rc = 0, !(!J || X !== "ask") && (Z++, ke.move(Q[Z - 1]), Sl(), ol());
+			rc = 0, !(!J || X !== "ask") && (Z++, ke.move(Q[Z - 1]), Dl(), sl() || ol());
 		}, e));
 	}
 }
 function sl() {
-	X = "done", xc(Y), ic && (Qs || $s) && !uc.has(Y.key) && (uc.add(Y.key), Qs && ic.push(Y)), ke.play("right"), Sl();
+	let e = pl;
+	if (!e) return !1;
+	pl = null, Gs.pre = null;
+	let t = !1;
+	try {
+		t = il() && new w(Ys[Z]).moves({ verbose: !0 }).some((t) => t.from === e.from && t.to === e.to && (t.promotion ?? "") === (e.promotion ?? ""));
+	} catch {}
+	return t ? (ul(e.from, e.to, e.promotion), !0) : (Ll(`Premove ${wl(e)} no longer works here.`), Dl(), !1);
 }
-var cl = () => {
+function cl() {
+	X = "done", xc(Y), ic && (Qs || $s) && !uc.has(Y.key) && (uc.add(Y.key), Qs && ic.push(Y)), ke.play("right"), Dl();
+}
+var ll = () => {
 	Qs++, Zs.includes(Z) || Zs.push(Z);
 };
-function ll(e, t, n) {
+function ul(e, t, n) {
 	if (!Y) return;
 	let r;
 	try {
@@ -6202,31 +6241,37 @@ function ll(e, t, n) {
 	}
 	let i = Y.line, a = Q[Z]?.san;
 	if (X === "learn") {
-		r.san === a ? gl(1) : (tc = "learn", ke.play("wrong"), Sl());
+		r.san === a ? xl(1) : gl(r);
 		return;
 	}
 	if (X === "ask") {
 		if (al()) {
 			if (r.san === i.right.m) {
-				hl(r), sc = !0, sl();
+				bl(r), sc = !0, cl();
 				return;
 			}
-			if (cl(), r.san === a) {
-				X = "trap", Z++, tc = "", ke.move(r, !0), Sl();
+			if (ll(), r.san === a) {
+				X = "trap", Z++, tc = "", ke.move(r, !0), Dl();
 				return;
 			}
 		} else if (i.k === "mine" && i.ask != null && r.san !== a) {
-			i.alt?.includes(r.san) ? fl(r) : i.t === "fix" && r.san !== i.you ? pl(r) : (cl(), tc = r.san, ke.play("wrong"), Sl());
+			i.alt?.includes(r.san) ? _l(r) : i.t === "fix" && r.san !== i.you ? vl(r) : (ll(), gl(r));
 			return;
 		} else if (r.san === a) {
-			tc = "", ec = 0, Z++, cc = i.n[Z - 1], ke.move(r, !0), Sl(), ol();
+			tc = "", ec = 0, Z++, cc = i.n[Z - 1], ke.move(r, !0), Dl(), ol();
 			return;
-		} else cl();
-		tc = r.san, ke.play("wrong"), Sl();
+		} else ll();
+		gl(r);
 	}
 }
-var ul = null, dl = 0;
-function fl(e) {
+var dl = null, fl = 0, pl = null, ml = null, hl = "rgba(77,143,214,.45)";
+function gl(e, t = "learn") {
+	tc = e ? e.san : t, ml = e ? {
+		from: e.from,
+		to: e.to
+	} : null, ke.play("wrong"), Dl(), Gs.shake();
+}
+function _l(e) {
 	let t = Y.line, n = Wi(e, Q[Z - 1]);
 	Y = {
 		...Y,
@@ -6234,51 +6279,51 @@ function fl(e) {
 			...t,
 			n: t.n.with(Z, `${n ? `${n} ` : ""}${t.t === "stray" ? `The book also knows ${Q[Z].san}.` : `${Q[Z].san} was just as good.`}`)
 		}
-	}, Q[Z] = e, Ys[Z + 1] = e.after, tc = "", ec = 0, Z++, ke.move(e, !0), sl();
+	}, Q[Z] = e, Ys[Z + 1] = e.after, tc = "", ec = 0, Z++, ke.move(e, !0), cl();
 }
-async function pl(e) {
-	let t = ++dl, n = Y.line;
-	ul = e, ke.move(e, !0), Sl();
+async function vl(e) {
+	let t = ++fl, n = Y.line;
+	dl = e, ke.move(e, !0), Dl();
 	let r = await Ei(e.after, 14, 700);
-	t !== dl || !J || !Y || (ul = null, r && wi(r, Y.o.side) >= n.best - 3 ? fl(e) : (cl(), tc = e.san, ke.play("wrong"), Sl()));
+	t !== fl || !J || !Y || (dl = null, r && wi(r, Y.o.side) >= n.best - 3 ? _l(e) : (ll(), gl(e)));
 }
-var ml = null, hl = (e) => {
-	ml = {
+var yl = null, bl = (e) => {
+	yl = {
 		fen: e.after,
 		m: e
 	}, ke.move(e, !0);
 };
-function gl(e) {
+function xl(e) {
 	let t = Z + e;
-	t < 0 || t > Q.length || (Z = t, tc = "", e > 0 && ke.move(Q[Z - 1], !il()), Sl());
+	t < 0 || t > Q.length || (Z = t, tc = "", e > 0 && ke.move(Q[Z - 1], !il()), Dl());
 }
-function _l() {
+function Sl() {
 	if (ic) {
 		oc++;
 		let e = ic[oc];
 		if (e) rl(e, !0);
 		else {
 			let e = ac - uc.size, t = ac;
-			tl(), Ml(`Practice done. ${e} of ${t} without help.`);
+			tl(), Ll(`Practice done. ${e} of ${t} without help.`);
 		}
 		return;
 	}
 	let e = Sc(Y);
 	e ? rl(e) : tl();
 }
-var vl = (e) => `${Math.ceil(e / 2)}${e % 2 ? "." : "..."}\u00a0`, yl = (e) => (e.piece === "p" || e.san.startsWith("O") ? "" : Me(e.piece, e.color === "b")) + (e.piece === "p" || e.san.startsWith("O") ? e.san : e.san.slice(1)), bl = () => al() ? new w(Ys[Z]).move(Y.line.right.m) : Q[Z], xl = (e) => e === "w" ? "White" : "Black";
-function Sl() {
+var Cl = (e) => `${Math.ceil(e / 2)}${e % 2 ? "." : "..."}\u00a0`, wl = (e) => (e.piece === "p" || e.san.startsWith("O") ? "" : Me(e.piece, e.color === "b")) + (e.piece === "p" || e.san.startsWith("O") ? e.san : e.san.slice(1)), Tl = () => al() ? new w(Ys[Z]).move(Y.line.right.m) : Q[Z], El = (e) => e === "w" ? "White" : "Black";
+function Dl() {
 	if (!J) return;
 	let e = !Y;
-	J.dataset.v = e ? "pick" : "learn", J.classList.toggle("flip", !1), dc(".hd").innerHTML = `<button data-a="back" aria-label="Back">${T.back}</button><h1><span>${e ? "Openings" : $(Y.o.name)}</span></h1><div>${e ? "" : `<button data-a="menu" aria-label="All lessons in this opening">${T.menu}</button>`}</div>`, e ? $c() : Cl();
+	J.dataset.v = e ? "pick" : "learn", J.classList.toggle("flip", !1), dc(".hd").innerHTML = `<button data-a="back" aria-label="Back">${T.back}</button><h1><span>${e ? "Openings" : $(Y.o.name)}</span></h1><div>${e ? "" : `<button data-a="menu" aria-label="All lessons in this opening">${T.menu}</button>`}</div>`, e ? $c() : Ol();
 }
-function Cl() {
+function Ol() {
 	let e = Y, t = e.line, n = ic ? [] : mc(e.o, e.sec), r = nc ?? Z, i = Q.length, a = ic ? oc + 1 < ic.length || X === "done" && !!Qs && ic.length > oc + 1 : !!Sc(e);
 	dc(".segs").innerHTML = ic ? ic.map((e, t) => `<i class="${t < oc ? "d" : t === oc ? "n" : ""}"></i>`).join("") : e.sec === "main" ? Q.map((e, t) => `<i class="${t < Z ? "d" : t === Z ? "n" : ""}"></i>`).join("") : n.map((t) => `<i class="${t.key === e.key ? "n" : vc(t) ? "d" : ""}"></i>`).join("");
-	let o = "", s = null, c = "", l = `${e.key}${X}${r}${ec}${tc}${Qs}${ul?.san ?? ""}`, u = "", d = "", f = "", p = "", m = !1, h = {
+	let o = "", s = null, c = "", l = `${e.key}${X}${r}${ec}${tc}${Qs}${dl?.san ?? ""}${pl?.san ?? ""}${ml ? ml.from + ml.to : ""}`, u = "", d = "", f = "", p = "", m = !1, h = {
 		fen: Ys[r],
 		last: Q[r - 1] ?? null
-	}, g = (e, t = !1) => e ? `<p class="${t ? "q" : ""}">${$(e)}</p>` : "", _ = Sc(e), v = (e) => Ls.find((t) => t.k === e).name, y = () => ic ? a ? "Next Line" : "Finish" : _ ? _.sec === e.sec ? "Next" : v(_.sec) : "Finish", b = (e) => vl(e) + yl(Q[e - 1]);
+	}, g = (e, t = !1) => e ? `<p class="${t ? "q" : ""}">${$(e)}</p>` : "", _ = Sc(e), v = (e) => Ls.find((t) => t.k === e).name, y = () => ic ? a ? "Next Line" : "Finish" : _ ? _.sec === e.sec ? "Next" : v(_.sec) : "Finish", b = (e) => Cl(e) + wl(Q[e - 1]);
 	if (nc != null) o = nc ? b(nc) : "The start", c = g(nc ? t.n[nc - 1] : e.o.big), d = "Back to the Move", p = "unpeek";
 	else if (e.idea) {
 		o = $(e.name), c = g(e.idea.text), h = {
@@ -6299,49 +6344,65 @@ function Cl() {
 		u = "Back", f = "prev", m = t <= 0, d = y(), p = "next";
 	} else if (X === "learn") {
 		let n = Z >= i;
-		tc ? (o = "Not in this line", c = g(`The move here is ${Q[Z].san}. ${t.n[Z]}`), h.arrows = [El(Q[Z])]) : Z === Xs ? (o = e.sec === "main" ? "The big idea" : $(e.name), c = t.k === "mine" ? g(t.q) : e.sec === "main" ? g(e.o.big) + g(`It takes ${Math.ceil(i / 2)} moves to set up.`) : g(wl())) : (o = b(Z), c = g(t.n[Z - 1]) + ""), h.movable = il() && !n ? e.o.side : null, u = "Back", f = "less", m = Z === 0, d = n ? "Practice It" : "Next", p = n ? "drill" : "more";
+		tc ? (o = "Not in this line", c = g(`The move here is ${Q[Z].san}. ${t.n[Z]}`), h.arrows = [jl(Q[Z])], ml && (h.last = ml, h.mark = "Wrong", h.arrows = [jl(Q[Z]), {
+			...ml,
+			tone: "red"
+		}])) : Z === Xs ? (o = e.sec === "main" ? "The big idea" : $(e.name), c = t.k === "mine" ? g(t.q) : e.sec === "main" ? g(e.o.big) + g(`It takes ${Math.ceil(i / 2)} moves to set up.`) : g(kl())) : (o = b(Z), c = g(t.n[Z - 1]) + ""), h.movable = il() && !n ? e.o.side : null, u = "Back", f = "less", m = Z === 0, d = n ? "Practice It" : "Next", p = n ? "drill" : "more";
 	} else if (X === "trap") {
 		let e = Z >= i;
 		o = b(Z), s = t.bad?.includes(Z - 1) ? "Mistake" : null, c = g(t.n[Z - 1]), u = "Back", f = "less", m = Z <= Xs + 1, d = e ? sc ? y() : "Try Again" : "Next", p = e ? sc ? "next" : "again" : "more";
 	} else if (X === "done") {
-		if (al()) o = yl(ml.m), s = "Right", c = g(t.right.n), h = {
-			fen: ml.fen,
-			last: ml.m,
+		if (al()) o = wl(yl.m), s = "Right", c = g(t.right.n), h = {
+			fen: yl.fen,
+			last: yl.m,
 			mark: "Right"
 		}, u = "See the Trap", f = "trap";
 		else {
 			let n = Q.map((e, t) => t).filter((e) => e >= Xs && il(e)), r = n.filter((e) => !Zs.includes(e)).length, a = n.length < 2, l = Zs[0];
 			o = Zs.length ? a ? `${Q[n[0]].san} is the one` : `${r} of ${n.length} without help` : a ? `${Q[n[0]].san}, first try` : `All ${n.length} moves, no help`, s = Zs.length ? "Book" : "Right";
 			let d = e.o.ideas.filter((e) => !/script/i.test(e.name)), p = d[Math.max(0, e.o.lines.indexOf(t)) % d.length];
-			c = l == null ? t.ask == null ? g(p ? `From here: ${p.text}` : `That's ${fc(n.length, "move")} further than your games usually follow the book.`) : g(t.n[i - 1]) : Zs.slice(0, 2).map((e) => g(`${a ? "" : `${vl(e + 1)}${Q[e].san}: `}${t.n[e]}`)).join(""), u = "Again", f = "again";
+			c = l == null ? t.ask == null ? g(p ? `From here: ${p.text}` : `That's ${fc(n.length, "move")} further than your games usually follow the book.`) : g(t.n[i - 1]) : Zs.slice(0, 2).map((e) => g(`${a ? "" : `${Cl(e + 1)}${Q[e].san}: `}${t.n[e]}`)).join(""), u = "Again", f = "again";
 		}
 		d = y(), p = "next";
 	} else {
-		let n = !!ul || !il() || Z < (t.ask ?? 0), r = Z ? Q[Z - 1] : null, i = Z === Xs && !cc, a = n ? null : bl();
+		let n = !!dl || !il() || Z < (t.ask ?? 0), r = Z ? Q[Z - 1] : null, i = Z === Xs && !cc, a = n ? null : Tl();
 		if (n && cc) o = b(Z), s = "Right", c = g(cc);
-		else if (ul) o = yl(ul), c = g("Checking that one."), h = {
-			fen: ul.after,
-			last: ul
+		else if (dl) o = wl(dl), c = g("Checking that one."), h = {
+			fen: dl.after,
+			last: dl
 		};
 		else if (n) o = $(e.name), c = g(Z ? t.k === "mine" && Z === t.ask ? "" : t.n[Z - 1] : "Watch the first move.");
 		else {
 			let n = i && t.q && t.t !== "book" ? t.q : r ? i ? `What do you play against ${r.san}?` : "" : `How does ${pc(e.o.name)} start?`;
-			tc ? (o = `Not ${$(tc)}`, s = "Wrong", c = g(tc === t.you ? `That's what you played in the game. ${t.say ?? "The book goes another way."}` : Tl(a))) : i ? (o = r ? b(Z) : $(e.name), c = r ? g(t.n[Z - 1]) : "") : (o = b(Z), c = g(t.n[Z - 1])), c += g(ec ? ec > 1 ? `Play ${a.san}.` : `Look at your ${k[a.piece]} on ${a.from}.` : n, !0), ec && (h.tints = [{
+			tc ? (o = `Wrong move: ${$(tc)}`, s = "Wrong", c = g(tc === t.you ? `That's what you played in the game. ${t.say ?? "The book goes another way."}` : Al(a))) : i ? (o = r ? b(Z) : $(e.name), c = r ? g(t.n[Z - 1]) : "") : (o = b(Z), c = g(t.n[Z - 1])), c += g(ec ? ec > 1 ? `Play ${a.san}.` : `Look at your ${k[a.piece]} on ${a.from}.` : n, !0), ec && (h.tints = [{
 				sq: a.from,
 				color: "#e9c64d"
-			}]), ec > 1 && (h.arrows = [El(a)]);
+			}]), ec > 1 && (h.arrows = [jl(a)]);
 		}
-		h.movable = n && il() ? null : e.o.side, u = ec ? "Show Me" : "Hint", f = ec ? "show" : "hint", m = n, d = "", ec > 1 && (u = "");
+		pl && !il() && !dl && (c += g(`Premove: ${wl(pl)}. It plays as soon as they move, if it still works.`, !0)), tc && ml && (h.last = ml, h.mark = "Wrong", h.arrows = [{
+			...ml,
+			tone: "red"
+		}]), h.movable = n && il() ? null : e.o.side, u = ec ? "Show Me" : "Hint", f = ec ? "show" : "hint", m = n, d = "", ec > 1 && (u = "");
 	}
-	Gs.set(h), Al(o, s, c, l);
+	Gs.pre = pl, pl && !il() && (h.tints = [
+		...h.tints ?? [],
+		{
+			sq: pl.from,
+			color: hl
+		},
+		{
+			sq: pl.to,
+			color: hl
+		}
+	]), Gs.set(h), Fl(o, s, c, l);
 	let x = dc(".two");
-	x.className = `two ${u && d ? "" : "one"}`, x.innerHTML = (u ? `<button class="sec" data-a="${f}" ${m ? "disabled" : ""}>${u}</button>` : "") + (d ? `<button class="go" data-a="${p}">${d}</button>` : "") + (!u && !d ? "<button class=\"sec\" disabled>Your Move</button>" : ""), Dl(r);
+	x.className = `two ${u && d ? "" : "one"}`, x.innerHTML = (u ? `<button class="sec" data-a="${f}" ${m ? "disabled" : ""}>${u}</button>` : "") + (d ? `<button class="go" data-a="${p}">${d}</button>` : "") + (!u && !d ? "<button class=\"sec\" disabled>Your Move</button>" : ""), Ml(r);
 }
-function wl() {
-	let e = Y.line, t = Y.o.lines.find((e) => e.k === "main"), n = xl(Ys[Xs].split(" ")[1]), r = e.m.slice(0, Xs).every((e, n) => e === t.m[n]);
-	return `${Xs ? `Everything is the same up to ${vl(Xs)}${Q[Xs - 1].san}. ` : ""}Then ${n} plays ${Q[Xs].san}${r && t.m[Xs] ? ` instead of ${t.m[Xs]}` : ""}.`;
+function kl() {
+	let e = Y.line, t = Y.o.lines.find((e) => e.k === "main"), n = El(Ys[Xs].split(" ")[1]), r = e.m.slice(0, Xs).every((e, n) => e === t.m[n]);
+	return `${Xs ? `Everything is the same up to ${Cl(Xs)}${Q[Xs - 1].san}. ` : ""}Then ${n} plays ${Q[Xs].san}${r && t.m[Xs] ? ` instead of ${t.m[Xs]}` : ""}.`;
 }
-function Tl(e) {
+function Al(e) {
 	let t;
 	try {
 		t = new w(Ys[Z]).move(tc);
@@ -6374,12 +6435,12 @@ function Tl(e) {
 		openb: "One of your bishops has no way out yet."
 	}[i.kind] ?? `The move here is with ${e.piece === "p" ? `the ${e.from[0]}-pawn` : `the ${o}`}.`}`;
 }
-var El = (e) => ({
+var jl = (e) => ({
 	from: e.from,
 	to: e.to,
 	tone: "green"
 });
-function Dl(e) {
+function Ml(e) {
 	let t = X === "ask" || X === "done" && al() || X === "trap" ? Z : Q.length, n = !!Y.line, r = "";
 	for (let i = 1; i <= t; i++) i % 2 && (r += `<span>${(i + 1) / 2}.</span>`), r += n ? `<button data-p="${i}" class="${i === e ? "cur" : ""}">${Q[i - 1].san}</button>` : `<b class="${i === e ? "cur" : ""}">${Q[i - 1].san}</b>`;
 	let i = dc(".mvs");
@@ -6387,25 +6448,25 @@ function Dl(e) {
 	let a = i.querySelector(".cur");
 	i.scrollLeft = a ? a.offsetLeft - i.clientWidth / 2 + a.offsetWidth / 2 : X === "ask" ? i.scrollWidth : 0;
 }
-function Ol(e) {
+function Nl(e) {
 	if (X === "learn" || X === "trap") {
-		Z = e, tc = "", Sl();
+		Z = e, tc = "", Dl();
 		return;
 	}
-	rc || (nc = e === Z && X === "ask" ? null : e, Sl());
+	rc || (nc = e === Z && X === "ask" ? null : e, Dl());
 }
-var kl = () => {
+var Pl = () => {
 	try {
 		return JSON.parse(Zr("brilliancy.review") ?? "{}");
 	} catch {
 		return {};
 	}
 };
-function Al(e, t, n, r) {
-	let i = dc(".coach"), a = kl(), o = a.face !== !1;
+function Fl(e, t, n, r) {
+	let i = dc(".coach"), a = Pl(), o = a.face !== !1;
 	i.classList.toggle("noface", !o), i.innerHTML = `${o ? Qc() : ""}<div class="bub"><div class="bh">${t ? je(t) : ""}<span>${e}</span></div><div class="bt">${n}</div></div>`;
 	let s = dc(".coach .bub");
-	if (lc !== r && (s.classList.add("pop"), lc = r, a.voice && jl(s)), matchMedia("(min-width:900px)").matches) return;
+	if (lc !== r && (s.classList.add("pop"), lc = r, a.voice && Il(s)), matchMedia("(min-width:900px)").matches) return;
 	let c = i.getBoundingClientRect().height - 24;
 	for (let e of [
 		"t1",
@@ -6418,19 +6479,19 @@ function Al(e, t, n, r) {
 	}
 	s.style.maxHeight = `${Math.max(56, c)}px`;
 }
-function jl(e) {
+function Il(e) {
 	try {
 		speechSynthesis.cancel();
 		let t = new SpeechSynthesisUtterance(e.querySelector(".bt").textContent);
 		t.rate = 1.05, t.lang = "en-US", speechSynthesis.speak(t);
 	} catch {}
 }
-function Ml(e) {
+function Ll(e) {
 	J.querySelector(".toast")?.remove();
 	let t = document.createElement("div");
 	t.className = "toast", t.setAttribute("role", "status"), t.style.bottom = "calc(env(safe-area-inset-bottom) + 24px)", t.textContent = e, J.append(t), setTimeout(() => t.remove(), 3200);
 }
-function Nl() {
+function Rl() {
 	let e = Y.o, t = document.createElement("div");
 	t.className = "shade", t.innerHTML = `<div class="sheet" role="dialog" aria-label="${$(e.name)}"><h2 class="big">${$(e.name)}<button data-a="x" aria-label="Close">${T.close}</button></h2>${(hc(e) ? [{
 		k: "mine",
@@ -6439,11 +6500,11 @@ function Nl() {
 	let n = t.querySelector(".at");
 	n && (t.firstElementChild.scrollTop = n.offsetTop - 180);
 }
-var Pl = () => J.querySelector(".shade")?.remove(), Fl = {
-	back: () => Y ? tl() : Vl(),
+var zl = () => J.querySelector(".shade")?.remove(), Bl = {
+	back: () => Y ? tl() : Kl(),
 	coach: () => Oe.open("coach"),
-	menu: Nl,
-	x: Pl,
+	menu: Rl,
+	x: zl,
 	practice: () => {
 		let e = yc().slice(0, 12);
 		e.length && (ic = e, ac = e.length, oc = 0, uc.clear(), rl(e[0], !0));
@@ -6460,44 +6521,44 @@ var Pl = () => J.querySelector(".shade")?.remove(), Fl = {
 	rare: () => Zc(() => {
 		kc = !0;
 	}),
-	more: () => gl(1),
-	less: () => gl(-1),
+	more: () => xl(1),
+	less: () => xl(-1),
 	next: () => {
-		Y.idea && xc(Y), _l();
+		Y.idea && xc(Y), Sl();
 	},
 	prev: () => {
 		let e = mc(Y.o, Y.sec), t = e.findIndex((e) => e.key === Y.key);
 		t > 0 && rl(e[t - 1]);
 	},
 	drill: () => {
-		X = "ask", Z = Xs, Qs = 0, Zs = [], $s = !1, ec = 0, tc = "", cc = "", Sl(), ol(500);
+		X = "ask", Z = Xs, Qs = 0, Zs = [], $s = !1, ec = 0, tc = "", cc = "", Dl(), ol(500);
 	},
 	again: () => {
-		Y.line.ask == null ? Fl.drill() : rl(Y, !!ic);
+		Y.line.ask == null ? Bl.drill() : rl(Y, !!ic);
 	},
 	hint: () => {
-		ec = 1, tc = "", $s = !0, Zs.includes(Z) || Zs.push(Z), Sl();
+		ec = 1, tc = "", $s = !0, Zs.includes(Z) || Zs.push(Z), Dl();
 	},
 	show: () => {
-		ec = 2, tc = "", cl(), Sl();
+		ec = 2, tc = "", ll(), Dl();
 	},
 	trap: () => {
-		X = "trap", Z = Xs + 1, ke.move(Q[Z - 1]), Sl();
+		X = "trap", Z = Xs + 1, ke.move(Q[Z - 1]), Dl();
 	},
 	unpeek: () => {
-		nc = null, Sl();
+		nc = null, Dl();
 	}
 };
-function Il(e) {
+function Vl(e) {
 	let t = e.target;
 	if (t.classList.contains("shade")) {
-		Pl();
+		zl();
 		return;
 	}
 	let n = t.closest("button");
 	if (!n || !Us && n.dataset.a !== "back") return;
 	let r = n.dataset;
-	if (!n.closest(".bd")) if (r.a) Fl[r.a]?.();
+	if (!n.closest(".bd")) if (r.a) Bl[r.a]?.();
 	else if (r.tab != null) q.tab = r.tab === "mine" ? "mine" : void 0, Vs(), dc(".pane").scrollTop = 0, $c(), r.tab && Kc();
 	else if (r.sort) Zc(() => {
 		q.sort = r.sort, Vs();
@@ -6521,7 +6582,7 @@ function Il(e) {
 	} else if (r.go) {
 		let [e, t] = r.go.split("/"), n = mc(Us.find((t) => t.id === e), t);
 		ic = null, rl(n.find((e) => !vc(e)) ?? n[0]);
-	} else if (r.side) q.side = r.side, qs = "", Vs(), Sl();
+	} else if (r.side) q.side = r.side, qs = "", Vs(), Dl();
 	else if (r.o) {
 		let e = n.getBoundingClientRect().top;
 		qs = qs === r.o ? "" : r.o, $c();
@@ -6537,16 +6598,16 @@ function Il(e) {
 		rl(e.find((e) => !vc(e)) ?? e[0]);
 	} else if (r.i) {
 		let e = bc(r.i);
-		Pl(), e && (ic = null, rl(e));
-	} else r.p && Ol(+r.p);
+		zl(), e && (ic = null, rl(e));
+	} else r.p && Nl(+r.p);
 }
-function Ll(e) {
-	!J || Oe.isOpen() || (e.key === "Escape" ? (e.stopPropagation(), J.querySelector(".shade") ? Pl() : Fl.back()) : Y && (X === "learn" || X === "trap") && !Y.idea && /^Arrow(Left|Right)$/.test(e.key) && (e.preventDefault(), gl(e.key === "ArrowRight" ? 1 : -1)));
+function Hl(e) {
+	!J || Oe.isOpen() || (e.key === "Escape" ? (e.stopPropagation(), J.querySelector(".shade") ? zl() : Bl.back()) : Y && (X === "learn" || X === "trap") && !Y.idea && /^Arrow(Left|Right)$/.test(e.key) && (e.preventDefault(), xl(e.key === "ArrowRight" ? 1 : -1)));
 }
-var Rl = () => {
-	J && (Gs.redraw(), Sl());
+var Ul = () => {
+	J && (Gs.redraw(), Dl());
 };
-async function zl(e = {}) {
+async function Wl(e = {}) {
 	if (J) return;
 	if (!Us) {
 		let e = await fetch("review/lessons.json");
@@ -6555,20 +6616,20 @@ async function zl(e = {}) {
 	}
 	Ks = e.onClose, Y = null, ic = null, qs = "", Dc = "", kc = !1, Js = 0, lc = "", Cc = e.book && Object.keys(e.book).length ? e.book : null, Ec = null, J = document.createElement("div"), J.className = "gr tr", J.setAttribute("role", "dialog"), J.setAttribute("aria-label", "Openings"), J.innerHTML = "<header class=\"hd\"></header><div class=\"segs\" aria-hidden=\"true\"></div><div class=\"coach\" aria-live=\"polite\"></div><div class=\"bdw\"><div class=\"bd\"></div></div><div class=\"mvs\"></div><div class=\"two\"></div><div class=\"pane\"></div>", Ws = document.createElement("div"), Ws.id = "trainer";
 	let t = Ws.attachShadow({ mode: "open" }), n = document.createElement("style");
-	n.textContent = De + Is, t.append(n, J), document.body.append(Ws), Gs = new Ve(dc(".bd")), Gs.onMove = ll, Gs.onEarly = () => {
-		rc && ol(0);
+	n.textContent = De + Is, t.append(n, J), document.body.append(Ws), Gs = new Ve(dc(".bd")), Gs.onMove = ul, Gs.canPre = () => !!Y && X === "ask" && !!rc && !il(), Gs.onPre = (e) => {
+		pl = e, Dl();
 	}, Gs.dots = e.dots ?? !0, Gs.coords = e.coords ?? !0, J.addEventListener("submit", (e) => {
 		e.preventDefault();
 		let t = J.querySelector(".uf input").value.trim();
 		t && (J.querySelector(".uf input").blur(), Qr(Xr, t), Kc());
-	}), J.addEventListener("click", Il), addEventListener("keydown", Ll, !0), addEventListener("look", Rl), addEventListener("resize", Rl), document.documentElement.dataset.rv = "train", Sl(), J.tabIndex = -1, J.focus({ preventScroll: !0 }), Kc();
+	}), J.addEventListener("click", Vl), addEventListener("keydown", Hl, !0), addEventListener("look", Ul), addEventListener("resize", Ul), document.documentElement.dataset.rv = "train", Dl(), J.tabIndex = -1, J.focus({ preventScroll: !0 }), Kc();
 }
-function Bl() {
+function Gl() {
 	if (!J) return;
-	nl(), Ni(), dl++, Jr.kill(), Ac.clear();
+	nl(), Ni(), fl++, Jr.kill(), Ac.clear();
 	let e = J, t = Ws;
-	J = null, Y = null, delete document.documentElement.dataset.rv, removeEventListener("keydown", Ll, !0), removeEventListener("look", Rl), removeEventListener("resize", Rl), e.classList.add("bye"), setTimeout(() => t.remove(), 240), Ks?.();
+	J = null, Y = null, delete document.documentElement.dataset.rv, removeEventListener("keydown", Hl, !0), removeEventListener("look", Ul), removeEventListener("resize", Ul), e.classList.add("bye"), setTimeout(() => t.remove(), 240), Ks?.();
 }
-var Vl = Bl;
+var Kl = Gl;
 //#endregion
-export { Ms as close, Bl as closeTrainer, Ns as isOpen, ks as open, zl as openTrainer, Fs as recentGames };
+export { Ms as close, Gl as closeTrainer, Ns as isOpen, ks as open, Wl as openTrainer, Fs as recentGames };
